@@ -6,10 +6,38 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
-    "jsx": "react",
-    "types": ["node"],
+    "jsx": "react-jsx",
     "noEmit": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "incremental": true,
+    "allowJs": false,
+    "types": [
+      "node"
+    ],
+    "esModuleInterop": true,
+    "isolatedModules": true
   },
-  "include": ["src", "spikes", "tests", "scripts"]
+  "include": [
+    "next-env.d.ts",
+    "src",
+    "spikes",
+    "tests",
+    "scripts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

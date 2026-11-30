@@ -6,3 +6,4 @@ export * from "./migrate.ts";
 export * from "./envelope.ts";
 export * from "./snapshot.ts";
 export * from "./variants.ts";
+export * from "./project.ts";

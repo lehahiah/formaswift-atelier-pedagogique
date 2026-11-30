@@ -1,6 +1,6 @@
 # Recette : état après G1
 
-Version : spikes G1 (branche `g1/faisabilite`). Environnement : Node 22.23.5, Chromium 158.0.8127.36, LibreOffice 24.2.7.2. Commande globale : `npm test` (175 tests, 175 réussis). **Aucune application complète n'existe** : les cas T01 à T15 sont des cas de bout en bout de l'application, G1 n'en prouve que les briques. Statuts : voir AGENTS.md §5.
+Version : spikes G1 (branche `g1/faisabilite`). Environnement : Node 22.23.5, Chromium 158.0.8127.36, LibreOffice 24.2.7.2. Commande globale : `npm test` (188 tests, 188 réussis). **Aucune application complète n'existe** : les cas T01 à T15 sont des cas de bout en bout de l'application, G1 n'en prouve que les briques. Statuts : voir AGENTS.md §5.
 
 | Test | Attendu (cahier V0.2) | Statut G1 | Obtenu et preuve |
 |---|---|---|---|
@@ -11,13 +11,13 @@ Version : spikes G1 (branche `g1/faisabilite`). Environnement : Node 22.23.5, Ch
 | T05 | Ressource référencée trois fois = une ligne de production | **Prouvé au niveau données et exports** | r1 utilisée 3 fois, 2 ressources distinctes, une ligne chacune dans DOCX et PDF |
 | T06 | 150 nœuds, repli, clavier, sous-cartes lisibles | **Prouvé pour le modèle, le SVG et l'arbre** | 150 nœuds chargés en 5 ms (JS), 40 flèches en 1,3 s dans Chromium ; 17 sous-cartes ≤ 21 nœuds, corps effectif ≥ 12 px en A4 paysage ; carte entière 8,8 px (illisible). `artifacts/g1-03/T06-mesures-lisibilite.json`. **Hauteur de page, 500 nœuds et plus, non testés** |
 | T07 | Évaluation intégrée 30 min = 30 min | **Prouvé** (calcul) | `tests/data-model/validate.test.ts` |
-| T08 | JSON malformé ou lien orphelin : refus sans écraser | **Prouvé** | Données et persistance : projet courant inchangé après import invalide |
+| T08 | JSON malformé ou lien orphelin : refus sans écraser | **Prouvé**, y compris dans l'application (G2-03) | Données, persistance et interface : 5 fichiers invalides et un fichier trop gros refusés, enregistrement strictement identique ; un test échoue si la vérification de somme de contrôle est retirée |
 | T09 | Variante dupliquée | **Prouvé au niveau données et instantané** (G2-01) | Objectifs communs, activités et évaluations séparées, source intacte, alerte propre à la variante, liens entre variantes refusés, copie de copie valide |
 | T10 | Export brouillon explicite | **Prouvé** | Statut « Brouillon », total partiel `1 h 40`, « Non renseigné », alertes, DOCX et PDF |
 | T11 | Test novice réel | **Non exécuté** | Exige une personne réelle (G6) |
 | T12 | Export apprenant sans note interne ni donnée sensible | **Prouvé** sur la fixture et sur le brouillon | Absence de la note et des alertes de conception dans DOCX et PDF. Aucune donnée de santé n'existe dans le schéma |
 | T13 | Renommage propagé dans toutes les vues | **Partiel** | Arbre, SVG, outline et modèle cohérents ; objectifs liés conservés. Propagation vers les exports non testée après renommage |
-| T14 | Suppression liée : avertissement, annulation, restauration | **Prouvé** (carte) | Aperçu des dépendances, confirmation, Échap annule, objectif détaché non supprimé, Ctrl+Z restaure. Autres entités (ressources, activités) non couvertes |
+| T14 | Suppression liée : avertissement, annulation, restauration | **Prouvé** (carte ; et projets dans l'application depuis G2-03 : avertissement avec le nombre de révisions, Échap annule, restauration à l'identique) | Aperçu des dépendances, confirmation, Échap annule, objectif détaché non supprimé, Ctrl+Z restaure. Autres entités (ressources, activités) non couvertes |
 | T15 | Word/PDF ouverts, mêmes données, accents, tableaux multipages | **Prouvé avec réserve** | LibreOffice et pdftotext, 60 activités supplémentaires : en-têtes répétés, aucun mot hors page, 18 pages après bornage des listes (33 avant). Cinq pages pour T01 (couverture comprise). **Ouverture dans Microsoft Word non testée** |
 
 ## Essais G1 complémentaires

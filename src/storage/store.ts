@@ -99,6 +99,43 @@ export async function importIntoStore(text: string, opts: { replace?: boolean } 
   return { ok: true, id, replaced: opts.replace === true, warnings: r.warnings };
 }
 
+
+/**
+ * Suppression annulable (T14) : renvoie l'enregistrement complet (révisions comprises) pour que l'appelant puisse le restaurer.
+ * Rien n'est supprimé en cascade : un projet n'a pas de dépendant en dehors de lui-même.
+ */
+export async function deleteProject(id: string): Promise<StoredRecord | undefined> {
+  const db = await openDb();
+  try {
+    const rec = (await tx<StoredRecord | undefined>(db, "readonly", (s) => s.get(id))) as StoredRecord | undefined;
+    if (!rec) return undefined;
+    await tx(db, "readwrite", (s) => s.delete(id));
+    return rec;
+  } finally {
+    db.close();
+  }
+}
+
+/** Restaure un enregistrement supprimé ; refuse d'écraser un projet de même identifiant créé entre-temps. */
+export async function restoreRecord(rec: StoredRecord): Promise<{ ok: true } | { ok: false; message: string }> {
+  const db = await openDb();
+  try {
+    const existing = await tx(db, "readonly", (s) => s.get(rec.id));
+    if (existing) return { ok: false, message: "Un projet portant le même identifiant existe déjà : restauration refusée." };
+    await tx(db, "readwrite", (s) => s.put(rec));
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, message: `Restauration impossible : ${(e as Error).name}` };
+  } finally {
+    db.close();
+  }
+}
+
+/** Demande au navigateur de ne pas effacer les données de ce site (réponse non garantie ; l'export JSON reste la vraie protection). */
+export async function requestPersistence(): Promise<boolean | null> {
+  try { return navigator.storage?.persist ? await navigator.storage.persist() : null; } catch { return null; }
+}
+
 /** Utilitaires de test uniquement : écriture brute, sans validation. */
 export async function __rawPut(rec: StoredRecord): Promise<void> {
   const db = await openDb();

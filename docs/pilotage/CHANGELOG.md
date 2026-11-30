@@ -1,5 +1,11 @@
 # Journal
 
+## G2-03 : 30/11/2026 (branche `g2/production`)
+- Décisions de la direction (formulaire du 30/11) consignées : DEC-G2-004 à 010. Schéma complet supprimé ; messages d'erreur en français ; domaine déplacé dans `src/domain`, stockage dans `src/storage`.
+- Application Next.js 16.4.6 en export statique : accueil (nouveau projet, reprise, exemple, import, export, duplication, suppression annulable) et fiche projet (édition avec enregistrement automatique, synthèse, contrôles, export, copie). Charte V1.4, Manrope embarquée, aucune requête externe.
+- Domaine : création de projet, duplication avec remappage de tous les identifiants, synthèse. Stockage : suppression annulable, restauration, demande de persistance.
+- 18 tests de bout en bout (Chromium), 10 tests de domaine ; gardes d'indépendance du domaine. Nom de fichier d'export sans accents (voir K20).
+
 ## G2-02 : 30/11/2026 (branche `g2/zod-mini`)
 - `schema.ts` réexporte `zod/mini` ; `schema-full.ts` (Zod complet) devient la référence de test. Aucun test existant modifié (152 verts). Messages et chemins d'erreur identiques (21 comparaisons).
 - Garde `tests/bundle.test.ts` (bundles réels esbuild, aucun module `zod/v4/classic`, plafonds). Carte mentale : 98 Ko gzip vers 14 Ko ; persistance 97 vers 15 ; noyau 17 Ko. 175 tests.

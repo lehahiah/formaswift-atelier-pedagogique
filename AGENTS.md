@@ -56,12 +56,14 @@ Définition de terminé : exigences traçables, fichiers présents, tests applic
 | `references/` | Registre des sources et licences (liens, auteurs, conditions), pas les documents tiers |
 | `fixtures/` | Jeux de données **fictifs** uniquement |
 | `spikes/` | Expérimentations jetables, distinctes du futur code de production |
-| `src/` | Code de production (vide en G1) |
+| `src/domain` | Domaine : schéma `zod/mini`, validation, calculs, migration, projets. **Indépendant de Next.js et de React** (garde dans `tests/bundle.test.ts`) |
+| `src/storage` | Stockage local IndexedDB (révisions, suppression annulable) |
+| `src/app` | Application Next.js (App Router) en **export statique**, aucun serveur applicatif |
 | `tests/` | Tests automatisés (Vitest, Chromium réel via Playwright) |
 | `reports/` | Rapports, mesures, registre des dépendances |
 | `artifacts/` | Fichiers réellement produits par les essais (DOCX, PDF, SVG, PNG, JSON) |
 
-Les spikes n'alimentent pas `src/` par import : on réécrit proprement en G2 à partir des enseignements. `spikes/shared` ne contient que des aides de test.
+Les spikes peuvent importer `src/domain` et `src/storage`, **jamais l'inverse** (garde automatique). `spikes/shared` ne contient que des aides de test.
 
 ## 7. Conventions
 
@@ -69,8 +71,9 @@ Les spikes n'alimentent pas `src/` par import : on réécrit proprement en G2 à
 - **Copyright** : tout document téléchargeable (Word, PDF, Excel, visuel) porte « © 2026 FormaSwift, www.formaswift.com. Tous droits réservés. » (pied de page de chaque page).
 - Identifiants techniques distincts par domaine (D009, K11) pour éviter les collisions entre catalogues.
 - **Charte graphique** : appliquer la charte FormaSwift V1.4 (skill `formaswift-charte`) : Manrope, turquoise profond #007A6E pour le texte et les en-têtes, anthracite #2F3E46, rose #F497AB jamais pour du texte, logo officiel non recomposé. Constantes dans `spikes/shared/charte.ts`.
+- **Pas de télémétrie** : `NEXT_TELEMETRY_DISABLED=1` dans les scripts ; aucune requête externe depuis l'application (vérifié par les tests).
 - Aucune clé, aucun secret, aucune donnée personnelle ou de santé dans le code et les fixtures.
-- **Validation** : utiliser `zod/mini` uniquement. `schema-full.ts` (Zod complet) est une référence de test : ne jamais l'importer en production (`tests/bundle.test.ts` le vérifie).
+- **Validation** : utiliser `zod/mini` uniquement, avec les messages en français (`zod/v4/locales/fr.js`). Zod complet est interdit (`tests/bundle.test.ts` le vérifie).
 - Dépendances : versions **exactes** (`--save-exact`), licence vérifiée (`npm run g1:licences`), pas de dépendance structurante introduite silencieusement.
 - Commits : messages en français, une intention par commit. Pas de publication ni de déploiement public sans arbitrage.
 
@@ -82,8 +85,10 @@ Mission et objectif ; documents effectivement consultés ; travaux réellement r
 
 ```bash
 npm install            # versions exactes, aucun téléchargement de navigateur
-npm test               # 175 tests (Vitest), dont Chromium réel pour la carte, la persistance et la génération cliente
+npm test               # 188 tests (Vitest), dont Chromium réel pour la carte, la persistance et la génération cliente
 npm run typecheck
+npm run dev            # application en développement (télémétrie Next.js désactivée)
+npm run build          # export statique dans out/ (télémétrie Next.js désactivée)
 npm run g1:exports     # régénère les DOCX et PDF dans artifacts/
 npm run g1:licences    # régénère reports/REGISTRE_DEPENDANCES_LICENCES.md
 ```

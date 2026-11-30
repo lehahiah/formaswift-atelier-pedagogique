@@ -39,6 +39,21 @@ describe("G2-02 : le code de production n'embarque jamais Zod complet", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("indépendance du domaine : src/domain et src/storage n'importent ni Next.js ni React, et src n'importe jamais les spikes (DEC-G2-006)", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string, forbid: RegExp) => {
+      for (const name of readdirSync(dir)) {
+        const p = join(dir, name);
+        if (statSync(p).isDirectory()) walk(p, forbid);
+        else if (/\.tsx?$/.test(name) && forbid.test(readFileSync(p, "utf8"))) offenders.push(relative(ROOT, p));
+      }
+    };
+    walk(join(ROOT, "src/domain"), /from\s+["'](next|react|react-dom)(\/[^"']*)?["']/);
+    walk(join(ROOT, "src/storage"), /from\s+["'](next|react|react-dom)(\/[^"']*)?["']/);
+    walk(join(ROOT, "src"), /from\s+["'](\.\.\/)+spikes\//);
+    expect(offenders).toEqual([]);
+  });
+
   it("poids des bundles : aucun module `zod/v4/classic`, noyau et interfaces sous le plafond", async () => {
     const out: Record<string, unknown> = {};
     for (const [name, entry] of Object.entries(ENTRIES)) {

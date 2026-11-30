@@ -20,10 +20,10 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 
 | ID | Pri. | Mission | Dépendance | Acceptation |
 |---|---|---|---|---|
-| G2-00 | P0 | Arbitrages de la direction (PDF, écart modèle V0.1, charte) | G1 | décisions consignées |
+| G2-00 | P0 | Arbitrages de la direction (PDF, écart modèle V0.1, charte) | G1 | décisions consignées. **Fait le 30/11/2026** (formulaire) : DEC-G2-004 à 010 |
 | G2-01 | P0 | Compléter le schéma : Variant, Module, PathEdge, Session, Adaptation, SupportAction, Scale, Criterion par objectif, tables de liaison ou équivalent | G2-00 | tests T04, T09, T02 au niveau données. **Accepté techniquement (30/11)** : schéma `atelier-0.2`, migration, 99 tests de données ; lancé sans attendre G2-00 (arbitrages ouverts) : voir `reports/G2-01_RAPPORT.md` |
 | G2-02 | P0 | Brancher `validate.ts` et `envelope.ts` sur `schema-mini.ts` (équivalence déjà prouvée en G1 : 18 tests, 8,7 Ko gzip) ; surveiller les imports qui réembarquent le schéma complet | G2-01 | bundle de base ≤ 100 Ko gzip, tests inchangés. **Accepté techniquement (30/11)** : voir `reports/G2-02_RAPPORT.md` |
-| G2-03 | P0 | A01 F01 projets, import, sauvegarde en code de production (`src/`) | G2-01 | T08, T14 |
+| G2-03 | P0 | A01 F01 projets, import, sauvegarde en code de production (`src/`) | G2-01 | T08, T14. **Accepté techniquement (30/11)** : application Next.js statique, 18 tests de bout en bout ; voir `reports/G2-03_RAPPORT.md` |
 | G2-04 | P0 | A02 F02 carte et granularisation en production | G2-03 | T06, T13, T14 |
 | G2-05 | P0 | A03 F03 objectifs et grains | G2-04 | T01 |
 | G2-06 | P0 | Essais d'accessibilité réels : lecteur d'écran (NVDA, VoiceOver), zoom 200 %, contrastes | G2-04 | rapport avec captures et versions |
@@ -33,6 +33,11 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-10 | P1 | Polices : **Manrope Regular et Bold reçus, licence OFL 1.1 fournie, intégrés aux exports en G1 (30/11)**. **Charte V1.4 appliquée aux exports (30/11).** Reste : validation de la direction, impression, variante italique, charte dans l'interface | charte | exports à la charte |
 | G2-11 | P2 | Relecture indépendante (agent distinct ou humain) de G1 et G2 | | rapport de revue |
 | G2-12 | P1 | Tableaux d'alignement qui passent à l'échelle : listes bornées **faites en G1 (33 vers 18 pages)**, reste la matrice D07 (anomalie A-09) | G2-01 | T15 : document de 60 activités proportionné |
+
+| G2-13 | P1 | Retirer l'italique des exports (notes, avertissements) : DEC-G2-009 | | aucun italique dans Word et PDF |
+| G2-14 | P1 | Étudier l'impression du navigateur comme voie « PDF balisé » (DEC-G2-004) | G2-03 | PDF obtenu, balisage vérifié avec un outil, ou abandon motivé |
+| G2-15 | P1 | Fiche projet : mode guidé et mode libre, navigation entre espaces (cahier §2) | G2-04 | T11 préparé |
+| G2-16 | P1 | Suppression d'une variante, comparaison de variantes (hors G2-01) | G2-03 | T09 complet |
 
 ## Reste du backlog G0 (inchangé)
 

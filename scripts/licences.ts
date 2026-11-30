@@ -33,6 +33,12 @@ const walk = (name: string, prod: boolean) => {
 for (const [n, kind] of Object.entries(direct)) if (kind === "production") walk(n, true);
 for (const [n, kind] of Object.entries(direct)) if (kind === "développement") walk(n, false);
 
+/** Licences non permissives examinées à la main (30/11/2026). Toute nouvelle entrée sans note reste « À EXAMINER ». */
+const REVIEWED: Record<string, string> = {
+  "@img/sharp-libvips-linux-x64": "binaire libvips de `sharp` (optimisation d'images de Next.js), outil de compilation. Non inclus dans `out/` : l'export statique utilise des images non optimisées. Si un jour distribué, les obligations de la LGPL s'appliquent (à instruire).",
+  "caniuse-lite": "données de compatibilité des navigateurs lues à la compilation (browserslist). Non incluses dans `out/`. Attribution à prévoir si elles étaient redistribuées.",
+};
+
 const rows = [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
 const permissive = /^(MIT|ISC|BSD-[23]-Clause|Apache-2\.0|0BSD|BlueOak-1\.0\.0|Unlicense|CC0-1\.0|Python-2\.0|MIT-0)$/;
 const ok = (l: string) => l.replace(/[()]/g, "").split(/ OR | AND /).some((x) => permissive.test(x.trim()));
@@ -48,6 +54,8 @@ const lines = [
   ...rows.map((r) => `| ${r.name} | ${r.version} | ${r.license} | ${prodSet.has(r.name) ? "production" : "développement"} | ${direct[r.name] ? "oui" : "non"} | ${ok(r.license) ? "oui" : "À EXAMINER"} |`),
   "",
   `À examiner : ${rows.filter((r) => !ok(r.license)).map((r) => `${r.name} (${r.license})`).join(", ") || "aucun"}.`,
+  "",
+  ...(rows.filter((r) => !ok(r.license)).length ? ["## Notes d'examen des licences non permissives", "", ...rows.filter((r) => !ok(r.license)).map((r) => `- **${r.name}** (${r.license}) : ${REVIEWED[r.name] ?? "AUCUNE NOTE : à examiner avant toute distribution."}`), ""] : []),
   "",
   "## Actifs hors npm",
   "",
