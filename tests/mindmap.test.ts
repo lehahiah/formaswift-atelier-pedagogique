@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateProject } from "../src/domain/index.ts";
-import { addNode, buildView, countNodes, deleteNode, flatten, moveNode, nodeCoverage, previewDelete, renameNode, reorderNode, toOutline } from "../src/domain/mindmap/model.ts";
-import { layout, renderSvg, splitSubmaps, wrapLabel } from "../src/domain/mindmap/svg.ts";
+import { addNode, addSiblingAfter, buildView, countNodes, deleteNode, flatten, insertParent, moveNode, nodeCoverage, previewDelete, renameNode, reorderNode, toOutline } from "../src/domain/mindmap/model.ts";
+import { layout, mapGeometry, renderSvg, splitSubmaps, wrapLabel } from "../src/domain/mindmap/svg.ts";
 import { bigMap } from "../spikes/mindmap/src/gen.ts";
 import { dropAssessment, t01 } from "./helpers.ts";
 
@@ -187,5 +187,68 @@ describe("G1-02 SVG et grande carte (T06)", () => {
     expect(lines.join(" ")).toBe(label);
     expect(lines.length).toBeGreaterThan(1);
     expect(lines.every((l) => l.length <= 30)).toBe(true);
+  });
+});
+
+describe("G2-04 ajouter un frère après, ou un parent au-dessus (comme un logiciel de carte mentale)", () => {
+  const order = (d: any, parent: string) => d.relations.nodeRelations.filter((r: any) => r.type === "decompose" && r.sourceId === parent).map((r: any) => d.entities.nodes.find((n: any) => n.id === r.targetId).label);
+
+  it("un frère s'insère juste après le nœud, pas à la fin", () => {
+    const d = okData(addSiblingAfter(t01(), "c2", "Nouveau frère", "k1"));
+    expect(order(d, "c1")).toEqual(["Identifier les faits", "Nouveau frère", "Reformuler sans jugement", "Convenir d’une action"]);
+    expect(validateProject(d).ok).toBe(true);
+  });
+
+  it("frère d'une racine : une nouvelle racine juste après elle, ordre des racines conservé", () => {
+    let d = okData(addNode(t01(), null, "Seconde racine", "r2"));
+    d = okData(addSiblingAfter(d, "c1", "Racine intermédiaire", "r1b"));
+    expect(buildView(d).roots.map((r) => r.id)).toEqual(["c1", "r1b", "r2"]);
+  });
+
+  it("un parent s'insère au-dessus : il prend la place du nœud parmi ses frères et garde toute sa descendance", () => {
+    let d = okData(moveNode(t01(), "c4", "c3")); // c1 → [c2, c3 → c4]
+    d = okData(insertParent(d, "c3", "Étape intermédiaire", "k2"));
+    expect(order(d, "c1")).toEqual(["Identifier les faits", "Étape intermédiaire"]);
+    expect(order(d, "k2")).toEqual(["Reformuler sans jugement"]);
+    expect(order(d, "c3")).toEqual(["Convenir d’une action"]);
+    expect(validateProject(d).ok).toBe(true);
+    expect(d.entities.nodes.map((n: any) => n.id).sort()).toEqual(["c1", "c2", "c3", "c4", "k2"]);
+  });
+
+  it("le parent inséré garde les identifiants, les objectifs liés restent liés au même nœud", () => {
+    const before = t01();
+    const d = okData(insertParent(before, "c3", "Au-dessus", "k3"));
+    expect(d.entities.objectives).toEqual(before.entities.objectives);
+    expect(d.entities.nodes.filter((n: any) => n.id !== "k3")).toEqual(before.entities.nodes);
+  });
+
+  it("parent d'une racine : une nouvelle racine au-dessus, à la même place parmi les racines", () => {
+    let d = okData(addNode(t01(), null, "Autre racine", "r2"));
+    d = okData(insertParent(d, "c1", "Super compétence", "k4"));
+    expect(buildView(d).roots.map((r) => r.id)).toEqual(["k4", "r2"]);
+    expect(buildView(d).roots[0]!.children.map((c) => c.id)).toEqual(["c1"]);
+    expect(buildView(d).roots[0]!.children[0]!.children).toHaveLength(3);
+    expect(validateProject(d).ok).toBe(true);
+  });
+
+  it("refus : intitulé vide, nœud inconnu, identifiant déjà utilisé ; données source intactes", () => {
+    const d = t01();
+    const snap = JSON.stringify(d);
+    expect(insertParent(d, "c2", "  ").ok).toBe(false);
+    expect(insertParent(d, "zz", "x").ok).toBe(false);
+    expect(insertParent(d, "c2", "x", "c3").ok).toBe(false);
+    expect(addSiblingAfter(d, "c2", "").ok).toBe(false);
+    expect(addSiblingAfter(d, "zz", "x").ok).toBe(false);
+    expect(addSiblingAfter(d, "c2", "x", "c1").ok).toBe(false);
+    expect(JSON.stringify(d)).toBe(snap);
+  });
+
+  it("la géométrie correspond au SVG rendu : même nombre de nœuds, mêmes dimensions", () => {
+    const d = t01();
+    const g = mapGeometry(d);
+    const svg = renderSvg(d);
+    expect(g.placed.size).toBe(4);
+    expect(svg).toContain(`width="${g.width}" height="${g.height}"`);
+    for (const p of g.placed.values()) expect(svg).toContain(`x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"`);
   });
 });

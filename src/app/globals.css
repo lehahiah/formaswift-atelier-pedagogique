@@ -44,7 +44,7 @@ dl.sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1
 @media (max-width: 560px) { dl.sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 dl.sum div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
 dl.sum dt { color: var(--muted); font-size: .85rem; }
-dl.sum dd { margin: 0; font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+dl.sum dd { margin: 0; font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
 dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); max-width: min(520px, calc(100vw - 32px)); padding: 22px; }
 dialog::backdrop { background: rgba(10, 20, 24, .55); }
 dialog h2 { margin-bottom: 8px; }
@@ -74,3 +74,11 @@ details.keys, details.outline { border: 1px solid var(--line); border-radius: 8p
 details summary { cursor: pointer; font-weight: 700; }
 details.keys ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: .93rem; }
 details.outline pre { margin: 8px 0 0; overflow: auto; font-family: inherit; font-size: .93rem; white-space: pre; }
+
+/* Carte graphique interactive : « + » sur le nœud actif, anneau de sélection, saisie sur la carte */
+.mapwrap { position: relative; }
+.mapwrap [data-node] { cursor: pointer; }
+.mapwrap .ring { position: absolute; border: 3px solid var(--accent); border-radius: 10px; pointer-events: none; }
+/* 24 px : taille minimale d'une cible tactile (WCAG 2.2). Les « + » restent hors du centre du nœud pour ne jamais intercepter ses clics. */
+.mapwrap .plus { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; line-height: 1; z-index: 3; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.mapwrap input.maprename { position: absolute; z-index: 4; font: inherit; font-weight: 400; padding: 4px 8px; border: 2px solid var(--accent); border-radius: 8px; background: #fff; color: #2F3E46; }

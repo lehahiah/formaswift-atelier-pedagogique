@@ -81,6 +81,48 @@ export function addNode(d: ProjectData, parentId: string | null, label: string, 
   return { ok: true, data: next, id: nid };
 }
 
+/**
+ * Ajoute un frère JUSTE APRÈS le nœud (comme les logiciels de carte mentale). Pour une racine : une nouvelle racine juste après elle.
+ */
+export function addSiblingAfter(d: ProjectData, id: string, label: string, newId?: string): OpResult & { id?: string } {
+  const text = label.trim();
+  if (!text) return { ok: false, reason: "Intitulé vide." };
+  const at = d.entities.nodes.findIndex((n) => n.id === id);
+  if (at < 0) return { ok: false, reason: `Nœud « ${id} » introuvable.` };
+  const nid = newId ?? freshId(d);
+  if (d.entities.nodes.some((n) => n.id === nid)) return { ok: false, reason: `Identifiant « ${nid} » déjà utilisé.` };
+  const next = clone(d);
+  const rels = next.relations.nodeRelations;
+  const ri = rels.findIndex((r) => r.type === "decompose" && r.targetId === id);
+  if (ri >= 0) {
+    next.entities.nodes.push({ id: nid, label: text });
+    rels.splice(ri + 1, 0, { sourceId: rels[ri]!.sourceId, targetId: nid, type: "decompose" });
+  } else {
+    next.entities.nodes.splice(at + 1, 0, { id: nid, label: text }); // l'ordre des racines suit celui des nœuds
+  }
+  return { ok: true, data: next, id: nid };
+}
+
+/**
+ * Insère un NOUVEAU PARENT au-dessus d'un nœud (« ascendant ») : il prend la place du nœud parmi ses frères, et le nœud devient son enfant
+ * avec toute sa descendance. Pour une racine : une nouvelle racine au-dessus. Identifiants, liens aux objectifs et ordre sont conservés.
+ */
+export function insertParent(d: ProjectData, id: string, label: string, newId?: string): OpResult & { id?: string } {
+  const text = label.trim();
+  if (!text) return { ok: false, reason: "Intitulé vide." };
+  const at = d.entities.nodes.findIndex((n) => n.id === id);
+  if (at < 0) return { ok: false, reason: `Nœud « ${id} » introuvable.` };
+  const nid = newId ?? freshId(d);
+  if (d.entities.nodes.some((n) => n.id === nid)) return { ok: false, reason: `Identifiant « ${nid} » déjà utilisé.` };
+  const next = clone(d);
+  const rels = next.relations.nodeRelations;
+  const ri = rels.findIndex((r) => r.type === "decompose" && r.targetId === id);
+  next.entities.nodes.splice(at, 0, { id: nid, label: text }); // une racine remplacée garde sa place parmi les racines
+  if (ri >= 0) rels[ri] = { ...rels[ri]!, targetId: nid }; // le nouveau parent prend la place du nœud chez son parent
+  rels.push({ sourceId: nid, targetId: id, type: "decompose" });
+  return { ok: true, data: next, id: nid };
+}
+
 /** Renomme sans changer l'identifiant : les liens et vues restent cohérents (T13). */
 export function renameNode(d: ProjectData, id: string, label: string): OpResult {
   const text = label.trim();

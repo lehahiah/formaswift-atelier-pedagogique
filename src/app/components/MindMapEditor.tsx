@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import type { ProjectData } from "../../domain";
-import { addNode, buildView, deleteNode, flatten, moveNode, nodeCoverage, previewDelete, renameNode, reorderNode, toOutline, type TreeNode } from "../../domain/mindmap/model";
-import { renderSvg } from "../../domain/mindmap/svg";
+import { addNode, addSiblingAfter, buildView, deleteNode, flatten, insertParent, moveNode, nodeCoverage, previewDelete, renameNode, reorderNode, toOutline, type TreeNode } from "../../domain/mindmap/model";
+import { mapGeometry, renderSvg } from "../../domain/mindmap/svg";
 import { downloadText, safeFilename } from "../lib/home";
 
 export interface MindMapProps {
@@ -20,7 +20,7 @@ export interface MindMapProps {
 /**
  * Éditeur de la carte des compétences (F02). La carte est une PROJECTION des nœuds et relations du projet : aucune seconde saisie.
  * Trois vues synchronisées : arbre éditable (référence, accessible au clavier), carte graphique SVG, version textuelle équivalente.
- * Aucun glisser-déposer n'est requis : clavier, boutons et liste « Déplacer sous » font tout.
+ * Aucun glisser-déposer n'est requis : clavier, boutons, liste « Déplacer sous » et petits « + » sur la carte font tout.
  */
 export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo }: MindMapProps) {
   const [selected, setSelected] = useState("");
@@ -28,6 +28,10 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
   const [renaming, setRenaming] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [toDelete, setToDelete] = useState<string | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
+  const [surface, setSurface] = useState<"tree" | "map">("tree");
+  const [portrait, setPortrait] = useState(false);
+  const [hintHidden, setHintHidden] = useState(false);
   const pendingFocus = useRef(false);
   const justAdded = useRef<string | null>(null);
   const cancelled = useRef(false);
@@ -47,6 +51,17 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
   };
   const node = all.find((n) => n.id === selected);
 
+  // conseil de rotation : petit écran tenu en portrait (la carte graphique et ses « + » y sont à l'étroit)
+  useEffect(() => {
+    try { setHintHidden(sessionStorage.getItem("fs-map-hint") === "1"); } catch { /* stockage indisponible */ }
+    const mq = window.matchMedia("(max-width: 700px) and (orientation: portrait)");
+    const on = () => setPortrait(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const hideHint = () => { setHintHidden(true); try { sessionStorage.setItem("fs-map-hint", "1"); } catch { /* ignoré */ } };
+
   // la sélection reste valide quand les nœuds changent (suppression, annulation)
   useEffect(() => {
     if (selected && all.some((n) => n.id === selected)) return;
@@ -57,9 +72,9 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
   useEffect(() => {
     if (!pendingFocus.current || renaming || toDelete) return;
     pendingFocus.current = false;
-    treeRef.current?.querySelector<HTMLElement>(`li[data-id="${CSS.escape(selected)}"]`)?.focus();
+    treeRef.current?.querySelector<HTMLElement>(`li[data-id="${CSS.escape(selected)}"]`)?.focus({ preventScroll: true });
   });
-  useEffect(() => { if (renaming) { inputRef.current?.focus(); inputRef.current?.select(); } }, [renaming]);
+  useEffect(() => { if (renaming) { inputRef.current?.focus(); inputRef.current?.select(); inputRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" }); } }, [renaming]);
 
   const say = (m: string) => setNotice(m);
   const refocus = () => { pendingFocus.current = true; };
@@ -69,16 +84,30 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
     refocus();
   }
 
-  function addChild(parent: string | null) {
-    const r = addNode(data, parent, "Nouvelle branche");
-    if (!r.ok || !r.id) { say(r.ok ? "Ajout impossible." : r.reason); return; }
-    if (parent) setCollapsed((c) => { const n = new Set(c); n.delete(parent); return n; });
+  /** Applique l'ajout d'un nœud et ouvre la saisie de son intitulé (sur l'arbre ou directement sur la carte). */
+  function finishAdd(r: { ok: boolean; data?: ProjectData; id?: string; reason?: string }, where: "tree" | "map", message: string) {
+    if (!r.ok || !r.id || !r.data) { say(r.reason ?? "Ajout impossible."); return; }
     setSelected(r.id);
     justAdded.current = r.id;
-    onChange(r.data, "Branche ajoutée : saisissez son intitulé");
-    say("Branche ajoutée : saisissez son intitulé");
+    onChange(r.data, `${message} : saisissez son intitulé`);
+    say(`${message} : saisissez son intitulé`);
+    cancelled.current = false;
+    setSurface(where);
     setRenaming(r.id);
   }
+  function addChild(parent: string | null, where: "tree" | "map" = "tree") {
+    if (parent) setCollapsed((c) => { const n = new Set(c); n.delete(parent); return n; });
+    finishAdd(addNode(data, parent, "Nouvelle branche"), where, "Branche ajoutée");
+  }
+  /** Frère juste après le nœud (une nouvelle racine après une racine). */
+  function addSibling(id: string, where: "tree" | "map" = "tree") {
+    finishAdd(addSiblingAfter(data, id, "Nouvelle branche"), where, "Branche ajoutée au même niveau");
+  }
+  /** Nouveau parent au-dessus du nœud : il prend sa place, le nœud et sa descendance deviennent ses enfants. */
+  function addParent(id: string, where: "tree" | "map" = "tree") {
+    finishAdd(insertParent(data, id, "Nouveau parent"), where, "Parent ajouté au-dessus");
+  }
+  function startRename(id: string, where: "tree" | "map") { cancelled.current = false; setSurface(where); setRenaming(id); }
   function commitRename(id: string, value: string) {
     setRenaming(null); refocus();
     if (!value.trim() || value.trim() === labelOf(id)) { justAdded.current = null; return; }
@@ -144,9 +173,10 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
       case "ArrowLeft":
         if (n.children.length && !collapsed.has(id)) { toggle(id); say("Replié"); refocus(); } else { const p = parentOf(id); if (p) select(p); }
         break;
-      case "F2": case "Enter": setSelected(id); cancelled.current = false; setRenaming(id); break;
+      case "F2": case "Enter": setSelected(id); startRename(id, "tree"); break;
       case "Insert": case "a": addChild(id); break;
-      case "A": { addChild(parentOf(id)); break; }
+      case "A": addSibling(id); break;
+      case "p": case "P": addParent(id); break;
       case "Delete": startDelete(id); break;
       default: return;
     }
@@ -160,7 +190,7 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
       <li key={n.id} role="treeitem" data-id={n.id} aria-level={level} aria-posinset={pos} aria-setsize={size}
         aria-selected={n.id === selected} aria-expanded={n.children.length ? !collapsed.has(n.id) : undefined}
         tabIndex={n.id === selected ? 0 : -1} onClick={(e) => { e.stopPropagation(); setSelected(n.id); }}>
-        {renaming === n.id ? (
+        {renaming === n.id && surface === "tree" ? (
           <input ref={inputRef} type="text" defaultValue={n.label} aria-label="Intitulé du nœud" className="rename"
             onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") commitRename(n.id, e.currentTarget.value); if (e.key === "Escape") { cancelled.current = true; setRenaming(null); refocus(); } }}
             onBlur={(e) => { if (cancelled.current) { cancelled.current = false; return; } if (renaming === n.id) commitRename(n.id, e.currentTarget.value); }} />
@@ -175,6 +205,9 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
 
   const delPreview = toDelete ? previewDelete(data, toDelete) : null;
   const svg = useMemo(() => renderSvg(data, { collapsed }), [data, collapsed]);
+  const geo = useMemo(() => mapGeometry(data, collapsed), [data, collapsed]);
+  const activeId = hover && geo.placed.has(hover) ? hover : selected && geo.placed.has(selected) ? selected : null;
+  const active = activeId ? geo.placed.get(activeId) ?? null : null;
   const empty = data.entities.nodes.length === 0;
   const subtree = node ? { ...node, depth: 0 } : null;
 
@@ -182,11 +215,19 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
     <div className="map">
       <div role="status" aria-live="polite" className="mapnotice">{notice}</div>
 
+      {portrait && !hintHidden && (
+        <p className="notice" role="note">
+          Pour travailler la carte, tournez votre téléphone en mode paysage : la carte graphique et ses boutons «&nbsp;+&nbsp;» y sont plus faciles à utiliser.
+          <span style={{ display: "block", marginTop: 10 }}><button type="button" className="secondary sm" onClick={hideHint}>Masquer ce conseil</button></span>
+        </p>
+      )}
+
       <div className="tools" role="toolbar" aria-label="Actions sur la carte">
         <button type="button" onClick={() => addChild(null)}>Ajouter une compétence principale</button>
         <button type="button" className="secondary sm" disabled={!node} onClick={() => node && addChild(node.id)} aria-keyshortcuts="A Insert">Ajouter une branche</button>
-        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && addChild(parentOf(node.id))} aria-keyshortcuts="Shift+A">Ajouter au même niveau</button>
-        <button type="button" className="secondary sm" disabled={!node} onClick={() => { if (node) { cancelled.current = false; setRenaming(node.id); } }} aria-keyshortcuts="F2 Enter">Renommer</button>
+        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && addParent(node.id)} aria-keyshortcuts="P">Ajouter un parent</button>
+        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && addSibling(node.id)} aria-keyshortcuts="Shift+A">Ajouter au même niveau</button>
+        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && startRename(node.id, "tree")} aria-keyshortcuts="F2 Enter">Renommer</button>
         <button type="button" className="secondary sm" disabled={!node} onClick={() => node && apply(reorderNode(data, node.id, -1), `${node.label} monte`)} aria-keyshortcuts="Alt+ArrowUp">Monter</button>
         <button type="button" className="secondary sm" disabled={!node} onClick={() => node && apply(reorderNode(data, node.id, 1), `${node.label} descend`)} aria-keyshortcuts="Alt+ArrowDown">Descendre</button>
         <button type="button" className="secondary sm" disabled={!node} onClick={() => node && promote(node.id)} aria-keyshortcuts="Alt+ArrowLeft">Remonter d'un niveau</button>
@@ -224,7 +265,7 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
               <li>Flèches haut et bas : se déplacer ; Origine et Fin : premier et dernier élément</li>
               <li>Flèche droite : déplier ou aller au premier enfant ; flèche gauche : replier ou aller au parent</li>
               <li>F2 ou Entrée : renommer (Entrée valide, Échap annule)</li>
-              <li>A ou Insertion : ajouter une branche ; Maj+A : ajouter au même niveau</li>
+              <li>A ou Insertion : ajouter une branche (enfant) ; Maj+A : ajouter un frère juste après ; P : ajouter un parent au-dessus</li>
               <li>Suppr : supprimer (confirmation si des éléments en dépendent)</li>
               <li>Alt+flèche haut ou bas : monter ou descendre ; Alt+flèche gauche : remonter d'un niveau ; Alt+flèche droite : devenir enfant du frère précédent</li>
               <li>Ctrl+Z : annuler ; Ctrl+Y ou Ctrl+Maj+Z : rétablir</li>
@@ -233,7 +274,36 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
         </div>
         <div>
           <h3>Carte graphique</h3>
-          <div className="svgbox" tabIndex={0} role="region" aria-label="Carte graphique : défilement possible au clavier" dangerouslySetInnerHTML={{ __html: svg }} />
+          <div className="svgbox" tabIndex={0} role="region" aria-label="Carte graphique : défilement possible au clavier">
+            <div className="mapwrap" style={{ width: geo.width, height: geo.height }}
+              onMouseOver={(e) => { const g = (e.target as Element).closest("[data-node]"); if (g) setHover(g.getAttribute("data-node")); }}
+              onMouseLeave={() => setHover(null)}
+              onClick={(e) => { const g = (e.target as Element).closest("[data-node]"); if (g) setSelected(g.getAttribute("data-node")!); }}
+              onDoubleClick={(e) => { const g = (e.target as Element).closest("[data-node]"); if (g) { const nid = g.getAttribute("data-node")!; setSelected(nid); startRename(nid, "map"); } }}>
+              <div dangerouslySetInnerHTML={{ __html: svg }} />
+              {active && (
+                <>
+                  <div className="ring" aria-hidden="true" style={{ left: active.x - 4, top: active.y - 4, width: active.w + 8, height: active.h + 8 }} />
+                  <button type="button" className="plus" style={{ left: active.x - 6, top: active.y + active.h / 2 }}
+                    aria-label={`Ajouter un parent au-dessus de « ${labelOf(activeId!)} »`} title="Ajouter un parent au-dessus" onClick={() => addParent(activeId!, "map")}>+</button>
+                  <button type="button" className="plus" style={{ left: active.x + active.w + 6, top: active.y + active.h / 2 }}
+                    aria-label={`Ajouter une branche enfant à « ${labelOf(activeId!)} »`} title="Ajouter une branche enfant" onClick={() => addChild(activeId!, "map")}>+</button>
+                  <button type="button" className="plus" style={{ left: active.x + active.w / 2, top: active.y + active.h + 4 }}
+                    aria-label={`Ajouter une branche au même niveau, après « ${labelOf(activeId!)} »`} title="Ajouter une branche au même niveau" onClick={() => addSibling(activeId!, "map")}>+</button>
+                </>
+              )}
+              {renaming && surface === "map" && geo.placed.get(renaming) && (() => {
+                const r = geo.placed.get(renaming)!;
+                return (
+                  <input ref={inputRef} type="text" className="maprename" aria-label="Intitulé du nœud" defaultValue={labelOf(renaming)}
+                    style={{ left: r.x, top: r.y, width: Math.max(r.w, 200), height: Math.max(r.h, 36) }}
+                    onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") commitRename(renaming, e.currentTarget.value); if (e.key === "Escape") { cancelled.current = true; setRenaming(null); refocus(); } }}
+                    onBlur={(e) => { if (cancelled.current) { cancelled.current = false; return; } commitRename(renaming, e.currentTarget.value); }} />
+                );
+              })()}
+            </div>
+          </div>
+          <p className="meta">Cliquez un nœud pour le sélectionner : trois « + » apparaissent. Gauche : ajouter un parent au-dessus. Droite : ajouter une branche enfant. Dessous : ajouter une branche au même niveau. Double-clic : renommer.</p>
           <div className="row" style={{ marginTop: 10 }}>
             <button type="button" className="secondary sm" disabled={empty} onClick={() => downloadText(renderSvg(data, { collapsed }), safeFilename(`${data.project.title} carte`, "svg"), "image/svg+xml")}>Exporter la carte en SVG</button>
             <button type="button" className="secondary sm" disabled={!subtree} onClick={() => subtree && downloadText(renderSvg(data, { roots: [subtree], collapsed, title: `Branche : ${subtree.label}` }), safeFilename(`${data.project.title} branche ${subtree.label}`, "svg"), "image/svg+xml")}>Exporter la branche sélectionnée en SVG</button>

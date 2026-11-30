@@ -49,6 +49,18 @@ export function layout(roots: TreeNode[], collapsed: ReadonlySet<string> = new S
   return { placed, width, height: maxY + PAD };
 }
 
+/** Libellé affiché d'un nœud : le nombre de nœuds masqués s'ajoute quand la branche est repliée. */
+export const displayLabel = (n: TreeNode, collapsed: ReadonlySet<string>) => n.label + (collapsed.has(n.id) && n.children.length ? ` (+${countNodes(n.children)})` : "");
+
+/**
+ * Géométrie de la carte (positions et dimensions en pixels, identiques à celles du SVG rendu à taille naturelle).
+ * Sert à placer des commandes interactives par-dessus la carte graphique.
+ */
+export function mapGeometry(d: ProjectData, collapsed: ReadonlySet<string> = new Set()) {
+  const { placed, width, height } = layout(buildView(d).roots, collapsed, (n) => displayLabel(n, collapsed));
+  return { placed, width: Math.ceil(width), height: Math.ceil(height) };
+}
+
 /** Rendu SVG autonome : texte réel, titre/description, états en symboles + libellés (pas uniquement couleur). */
 export function renderSvg(d: ProjectData, opts: { collapsed?: ReadonlySet<string>; title?: string; roots?: TreeNode[] } = {}): string {
   const collapsed = opts.collapsed ?? new Set<string>();

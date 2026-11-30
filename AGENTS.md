@@ -85,7 +85,7 @@ Mission et objectif ; documents effectivement consultés ; travaux réellement r
 
 ```bash
 npm install            # versions exactes, aucun téléchargement de navigateur
-npm test               # construit l'application une fois puis lance tout ; 200 tests (Vitest), dont Chromium réel pour la carte, la persistance et la génération cliente
+npm test               # construit l'application une fois puis lance tout ; 216 tests (Vitest), dont Chromium réel pour la carte, la persistance et la génération cliente
 npm run typecheck
 npm run dev            # application en développement (télémétrie Next.js désactivée)
 npm run build          # export statique dans out/ (télémétrie Next.js désactivée)

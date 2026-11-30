@@ -4,13 +4,14 @@
 1. `AGENTS.md`. 2. `reports/G1_RAPPORT_FAISABILITE.md`. 3. `reports/G1_RELECTURE_CONTRADICTOIRE.md`. 4. `docs/pilotage/BACKLOG.md` (section G2). 5. `docs/decisions/`.
 
 ## État réel
-- **G2-04 (30/11)** : carte des compétences en production (éditeur dans la fiche projet : arbre au clavier, boutons, déplacement par liste, SVG, version textuelle, annuler et rétablir). 200 tests (dont 12 de bout en bout pour la carte). Branche `g2/carte` (issue de `g2/production`). Voir `reports/G2-04_RAPPORT.md`.
-- **G2-03 (30/11)** : premier code de production. Application Next.js 16.4.6 en export statique (`src/app`), domaine `src/domain`, stockage `src/storage` ; création, reprise, import, export, duplication et suppression annulable de projets ; 200 tests (dont 18 de bout en bout). Branche `g2/production` (issue de `g2/zod-mini`). Voir `reports/G2-03_RAPPORT.md`. **Décisions de la direction du 30/11 consignées (DEC-G2-004 à 010).**
-- **G2-02 (30/11)** : validateurs et enveloppe sur `zod/mini`, garde de poids automatique. Branche `g2/zod-mini` (issue de `g2/schema-complet`), 200 tests. Voir `reports/G2-02_RAPPORT.md`.
-- **G2-01 (30/11)** : schéma `atelier-0.2` (variantes, parcours, sessions, interventions, accompagnement, plans FOAD et AFEST, liens d'évaluation explicites), migration depuis 0.1, calculs par variante, duplication de variante. Branche `g2/schema-complet` (issue de `g1/faisabilite`), 200 tests. Voir `reports/G2-01_RAPPORT.md` et `docs/specifications/SCHEMA_ATELIER_0.2.md`. **Lancé sans que G2-00 (arbitrages) soit levé.**
+- **G2-04b (30/11)** : petits « + » sur la carte (parent, enfant, frère), saisie sur la carte, conseil de rotation sur téléphone. 216 tests. Branche `g2/carte-plus`. Voir `reports/G2-04b_RAPPORT.md`.
+- **G2-04 (30/11)** : carte des compétences en production (éditeur dans la fiche projet : arbre au clavier, boutons, déplacement par liste, SVG, version textuelle, annuler et rétablir). 216 tests (dont 12 de bout en bout pour la carte). Branche `g2/carte` (issue de `g2/production`). Voir `reports/G2-04_RAPPORT.md`.
+- **G2-03 (30/11)** : premier code de production. Application Next.js 16.4.6 en export statique (`src/app`), domaine `src/domain`, stockage `src/storage` ; création, reprise, import, export, duplication et suppression annulable de projets ; 216 tests (dont 18 de bout en bout). Branche `g2/production` (issue de `g2/zod-mini`). Voir `reports/G2-03_RAPPORT.md`. **Décisions de la direction du 30/11 consignées (DEC-G2-004 à 010).**
+- **G2-02 (30/11)** : validateurs et enveloppe sur `zod/mini`, garde de poids automatique. Branche `g2/zod-mini` (issue de `g2/schema-complet`), 216 tests. Voir `reports/G2-02_RAPPORT.md`.
+- **G2-01 (30/11)** : schéma `atelier-0.2` (variantes, parcours, sessions, interventions, accompagnement, plans FOAD et AFEST, liens d'évaluation explicites), migration depuis 0.1, calculs par variante, duplication de variante. Branche `g2/schema-complet` (issue de `g1/faisabilite`), 216 tests. Voir `reports/G2-01_RAPPORT.md` et `docs/specifications/SCHEMA_ATELIER_0.2.md`. **Lancé sans que G2-00 (arbitrages) soit levé.**
 - Dépôt privé `lehahiah/formaswift-atelier-pedagogique`. `main` : structure initiale. Travail G1 : branche `g1/faisabilite`. **Aucune pull request créée, aucun déploiement, aucune publication.**
 - G1-01 à G1-05 : accepté techniquement avec réserves (voir rapport). G1-06 : rapport produit, **relecture non indépendante**.
-- 200 tests, 200 réussis (`npm test`). Aucune anomalie bloquante ouverte.
+- 216 tests, 216 réussis (`npm test`). Aucune anomalie bloquante ouverte.
 - Aucun code de production : `src/` est vide. Les spikes sont jetables.
 
 ## Fichiers produits

@@ -98,8 +98,8 @@ describe("G2-04 carte des compétences : création et clavier (F02)", () => {
     await createProject(p, "Carte souris");
     await p.getByRole("button", { name: "Ajouter une compétence principale" }).click();
     await typeLabel(p, "Racine");
-    await p.getByRole("button", { name: "Ajouter une branche" }).click(); await typeLabel(p, "Alpha");
-    await p.getByRole("button", { name: "Ajouter au même niveau" }).click(); await typeLabel(p, "Beta");
+    await p.getByRole("button", { name: "Ajouter une branche", exact: true }).click(); await typeLabel(p, "Alpha");
+    await p.getByRole("button", { name: "Ajouter au même niveau", exact: true }).click(); await typeLabel(p, "Beta");
     await p.getByRole("button", { name: "Monter", exact: true }).click();
     expect(await labels(p)).toEqual(["Racine", "Beta", "Alpha"]);
     await p.getByRole("button", { name: "Rendre enfant du frère précédent" }).click(); // Beta est premier : refusé
@@ -281,5 +281,131 @@ describe("G2-04 grande carte (T06) et exports graphiques", () => {
     const lines = (await p.textContent("details.outline pre"))!.split("\n");
     expect(lines).toHaveLength(4);
     expect(await p.$$eval(".svgbox [data-node]", (n) => n.length)).toBe(4);
+  });
+});
+
+const nodeG = (p: Page, label: string) => p.locator(".mapwrap g[data-node]").filter({ hasText: label }).first();
+const plusNames = (p: Page) => p.$$eval(".mapwrap .plus", (b) => b.map((x) => x.getAttribute("aria-label")));
+const mapRename = async (p: Page, text: string) => {
+  await p.waitForSelector("input.maprename");
+  expect(await p.evaluate(() => document.activeElement?.className)).toBe("maprename");
+  await p.keyboard.type(text);
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("input.maprename", { state: "detached" });
+};
+
+describe("G2-04b petits « + » sur la carte : enfant, frère, parent (comme un logiciel de carte mentale)", () => {
+  it("le nœud sélectionné montre trois « + » nommés ; le nœud survolé les montre aussi", async () => {
+    const p = await fresh(app);
+    await openExample(p);
+    await nodeG(p, "Reformuler").click();
+    expect(await plusNames(p)).toEqual([
+      "Ajouter un parent au-dessus de « Reformuler sans jugement »",
+      "Ajouter une branche enfant à « Reformuler sans jugement »",
+      "Ajouter une branche au même niveau, après « Reformuler sans jugement »",
+    ]);
+    await nodeG(p, "Convenir").hover();
+    expect((await plusNames(p))[1]).toContain("Convenir d’une action");
+  });
+
+  it("« + » à droite : une branche enfant, saisie de l'intitulé directement sur la carte", async () => {
+    const p = await fresh(app);
+    await openExample(p);
+    await nodeG(p, "Reformuler").click();
+    await p.getByRole("button", { name: /Ajouter une branche enfant à « Reformuler/ }).click();
+    await mapRename(p, "Écouter sans interrompre");
+    expect(await labels(p)).toContain("Écouter sans interrompre");
+    expect(await p.textContent(".svgbox")).toContain("Écouter sans interrompre");
+    await waitSaved(p, (d) => parentsOf(d)["Écouter sans interrompre"] === "Reformuler sans jugement")();
+  });
+
+  it("« + » dessous : un frère juste APRÈS le nœud, pas à la fin", async () => {
+    const p = await fresh(app);
+    await openExample(p);
+    await nodeG(p, "Identifier").click();
+    await p.getByRole("button", { name: /Ajouter une branche au même niveau, après « Identifier/ }).click();
+    await mapRename(p, "Frère inséré");
+    await waitSaved(p, (d) => childrenOf(d, "Gérer un désaccord professionnel").join("|") === "Identifier les faits|Frère inséré|Reformuler sans jugement|Convenir d’une action")();
+  });
+
+  it("« + » à gauche : un parent au-dessus, qui prend la place du nœud ; identifiants et objectifs conservés", async () => {
+    const p = await fresh(app);
+    await openExample(p);
+    const before = await savedData(p, projectId(p));
+    await nodeG(p, "Convenir").click();
+    await p.getByRole("button", { name: /Ajouter un parent au-dessus de « Convenir/ }).click();
+    await mapRename(p, "Étape intermédiaire");
+    await waitSaved(p, (d) => parentsOf(d)["Convenir d’une action"] === "Étape intermédiaire")();
+    const after = await savedData(p, projectId(p));
+    expect(childrenOf(after, "Gérer un désaccord professionnel")).toEqual(["Identifier les faits", "Reformuler sans jugement", "Étape intermédiaire"]);
+    expect(after.entities.objectives).toEqual(before.entities.objectives);
+    for (const n of before.entities.nodes) expect(after.entities.nodes.find((x: any) => x.id === n.id)).toEqual(n);
+    expect(await labels(p)).toEqual(["Gérer un désaccord professionnel", "Identifier les faits", "Reformuler sans jugement", "Étape intermédiaire", "Convenir d’une action"]);
+  });
+
+  it("parent d'une racine : une nouvelle racine au-dessus ; ajouter puis nommer = une seule annulation", async () => {
+    const p = await fresh(app);
+    await openExample(p);
+    await nodeG(p, "Gérer un désaccord").click();
+    await p.getByRole("button", { name: /Ajouter un parent au-dessus de « Gérer/ }).click();
+    await mapRename(p, "Compétence générale");
+    expect((await labels(p))[0]).toBe("Compétence générale");
+    await p.keyboard.press("Control+z");
+    expect(await labels(p)).toEqual(["Gérer un désaccord professionnel", "Identifier les faits", "Reformuler sans jugement", "Convenir d’une action"]);
+  });
+
+  it("Échap pendant la saisie garde « Nouvelle branche » ; double-clic renomme sur la carte", async () => {
+    const p = await fresh(app);
+    await openExample(p);
+    await nodeG(p, "Identifier").click();
+    await p.getByRole("button", { name: /Ajouter une branche enfant à « Identifier/ }).click();
+    await p.waitForSelector("input.maprename");
+    await p.keyboard.press("Escape");
+    expect(await labels(p)).toContain("Nouvelle branche");
+    await nodeG(p, "Nouvelle branche").dblclick();
+    await mapRename(p, "Nommée à la souris");
+    expect(await labels(p)).toContain("Nommée à la souris");
+    expect(await labels(p)).not.toContain("Nouvelle branche");
+  });
+
+  it("au clavier : P ajoute un parent, Maj+A un frère après, et le bouton « Ajouter un parent » de la barre", async () => {
+    const p = await fresh(app);
+    await createProject(p, "Clavier plus");
+    await p.getByRole("button", { name: "Ajouter une compétence principale" }).click(); await typeLabel(p, "A");
+    await p.keyboard.press("a"); await typeLabel(p, "B");
+    await p.keyboard.press("Shift+A"); await typeLabel(p, "C");
+    await p.keyboard.press("ArrowUp"); // B
+    await p.keyboard.press("Shift+A"); await typeLabel(p, "B2"); // juste après B, avant C
+    await waitSaved(p, (d) => childrenOf(d, "A").join() === "B,B2,C")();
+    await p.keyboard.press("p"); await typeLabel(p, "P1"); // parent de B2
+    await waitSaved(p, (d) => parentsOf(d)["B2"] === "P1" && parentsOf(d)["P1"] === "A")();
+    await p.getByRole("button", { name: "Ajouter un parent", exact: true }).click(); await typeLabel(p, "P2");
+    await waitSaved(p, (d) => parentsOf(d)["P1"] === "P2" && childrenOf(d, "A").join() === "B,P2,C")();
+  });
+
+  it("au toucher en paysage : toucher un nœud puis le « + » enfant", async () => {
+    const p = await fresh(app, { width: 844, height: 390, touch: true });
+    await openExample(p);
+    await nodeG(p, "Identifier").tap();
+    await p.getByRole("button", { name: /Ajouter une branche enfant à « Identifier/ }).tap();
+    await mapRename(p, "Ajouté au doigt");
+    await waitSaved(p, (d) => parentsOf(d)["Ajouté au doigt"] === "Identifier les faits")();
+  });
+
+  it("conseil de rotation : visible sur téléphone en portrait, absent en paysage, masquable et mémorisé", async () => {
+    const p = await fresh(app, { width: 390, height: 844, touch: true });
+    await openExample(p);
+    expect(await p.getByRole("note").textContent()).toContain("tournez votre téléphone en mode paysage");
+    await p.setViewportSize({ width: 844, height: 390 });
+    await p.waitForFunction(() => document.querySelectorAll("[role=note]").length === 0);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForSelector("[role=note]");
+    await p.getByRole("button", { name: "Masquer ce conseil" }).click();
+    expect(await p.locator("[role=note]").count()).toBe(0);
+    await p.reload(); await p.waitForSelector("ul[role=tree]");
+    expect(await p.locator("[role=note]").count()).toBe(0);
+    const desktop = await fresh(app, { width: 1280, height: 900 });
+    await openExample(desktop);
+    expect(await desktop.locator("[role=note]").count()).toBe(0);
   });
 });

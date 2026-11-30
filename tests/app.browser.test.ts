@@ -126,7 +126,8 @@ describe("G2-03 créer, ouvrir, enregistrer (F01)", () => {
     expect(await page.textContent("main")).not.toContain("Aucune sauvegarde externe");
     for (const t of ["Rappel 2", "Rappel 3"]) {
       await page.getByLabel("Titre", { exact: true }).fill(t);
-      await page.waitForFunction((x) => document.querySelector("h1")?.textContent === x, t);
+      // le titre de la page suit la saisie ; l'enregistrement, lui, se constate dans la base
+      await expect.poll(async () => JSON.parse((await rawRecord(page, projectId(page))).current.text).project.title, { timeout: 8000 }).toBe(t);
     }
     await page.reload(); await page.waitForSelector("h1");
     expect(await page.textContent("main")).toContain("Aucune sauvegarde externe");

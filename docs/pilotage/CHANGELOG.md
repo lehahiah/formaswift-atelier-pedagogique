@@ -1,5 +1,8 @@
 # Journal
 
+## G2-04b : 30/11/2026 (branche `g2/carte-plus`)
+- Demandes de la direction : petits « + » sur la carte (parent au-dessus, enfant, frère après) et conseil de rotation sur téléphone en portrait. `insertParent`, `addSiblingAfter`, `mapGeometry` ; carte graphique interactive avec saisie sur la carte ; touche P ; Maj+A insère après le nœud. 216 tests. Voir `reports/G2-04b_RAPPORT.md`.
+
 ## G2-04 : 30/11/2026 (branche `g2/carte`)
 - Carte des compétences en production : modèle et rendu SVG déplacés dans `src/domain/mindmap` ; éditeur `MindMapEditor` dans la fiche projet (arbre ARIA au clavier, barre d'actions, liste « Déplacer sous », carte graphique SVG, version textuelle équivalente, export SVG de la carte et d'une branche).
 - Historique annuler et rétablir (100 étapes, en mémoire) qui ne défait jamais la fiche ; enregistrement différé (une rafale d'opérations donne une sauvegarde) ; ajout puis saisie de l'intitulé = une seule annulation.

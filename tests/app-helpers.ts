@@ -14,8 +14,8 @@ export async function startApp(): Promise<App> {
   return { base: url, browser, contexts, close: async () => { for (const c of contexts) await c.close(); await browser.close(); server.close(); } };
 }
 
-export async function fresh(app: App, opts: { width?: number; height?: number } = {}): Promise<Page> {
-  const ctx = await app.browser.newContext({ acceptDownloads: true, viewport: { width: opts.width ?? 1280, height: opts.height ?? 1000 } });
+export async function fresh(app: App, opts: { width?: number; height?: number; touch?: boolean } = {}): Promise<Page> {
+  const ctx = await app.browser.newContext({ acceptDownloads: true, viewport: { width: opts.width ?? 1280, height: opts.height ?? 1000 }, ...(opts.touch ? { hasTouch: true, isMobile: true } : {}) });
   app.contexts.push(ctx);
   const page = await ctx.newPage();
   await page.goto(app.base + "/");

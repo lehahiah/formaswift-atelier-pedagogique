@@ -43,6 +43,8 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-18 | P1 | Carte et exports Word, PDF dans l'application (aujourd'hui seulement en essais) | G2-05 | lot C |
 | G2-19 | P1 | Persistance de l'historique d'annulation ; avertissement d'édition simultanée entre onglets | G2-04 | tests à deux onglets |
 
+| G2-20 | P1 | Essai des « + » et de la carte sur un téléphone réel (portrait et paysage) ; vérifier le seuil du conseil de rotation | G2-04b | constat sur appareil |
+
 ## Reste du backlog G0 (inchangé)
 
 A01 à D02, Q01 à Q03 : voir le backlog G0 sur le Drive. G1 ne les a pas modifiés.
