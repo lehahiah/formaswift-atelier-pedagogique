@@ -22,7 +22,7 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 |---|---|---|---|---|
 | G2-00 | P0 | Arbitrages de la direction (PDF, écart modèle V0.1, charte) | G1 | décisions consignées |
 | G2-01 | P0 | Compléter le schéma : Variant, Module, PathEdge, Session, Adaptation, SupportAction, Scale, Criterion par objectif, tables de liaison ou équivalent | G2-00 | tests T04, T09, T02 au niveau données. **Accepté techniquement (30/11)** : schéma `atelier-0.2`, migration, 99 tests de données ; lancé sans attendre G2-00 (arbitrages ouverts) : voir `reports/G2-01_RAPPORT.md` |
-| G2-02 | P0 | Brancher `validate.ts` et `envelope.ts` sur `schema-mini.ts` (équivalence déjà prouvée en G1 : 18 tests, 8,7 Ko gzip) ; surveiller les imports qui réembarquent le schéma complet | G2-01 | bundle de base ≤ 100 Ko gzip, tests inchangés |
+| G2-02 | P0 | Brancher `validate.ts` et `envelope.ts` sur `schema-mini.ts` (équivalence déjà prouvée en G1 : 18 tests, 8,7 Ko gzip) ; surveiller les imports qui réembarquent le schéma complet | G2-01 | bundle de base ≤ 100 Ko gzip, tests inchangés. **Accepté techniquement (30/11)** : voir `reports/G2-02_RAPPORT.md` |
 | G2-03 | P0 | A01 F01 projets, import, sauvegarde en code de production (`src/`) | G2-01 | T08, T14 |
 | G2-04 | P0 | A02 F02 carte et granularisation en production | G2-03 | T06, T13, T14 |
 | G2-05 | P0 | A03 F03 objectifs et grains | G2-04 | T01 |

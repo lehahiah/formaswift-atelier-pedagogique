@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EnvelopeSchema, ProjectDataSchema, buildEnvelope } from "../../spikes/data-model/src/index.ts";
+import { buildEnvelope } from "../../spikes/data-model/src/index.ts";
+import { EnvelopeSchema, ProjectDataSchema } from "../../spikes/data-model/src/schema-full.ts";
 import { EnvelopeSchemaMini, ProjectDataSchemaMini } from "../../spikes/data-model/src/schema-mini.ts";
 import { t01 } from "../helpers.ts";
 
@@ -42,6 +43,13 @@ describe("DEC-G1-008 : zod/mini équivalent à zod sur le schéma atelier-0.1", 
     mutate(d);
     const [full, mini] = both(d);
     expect(mini).toBe(full);
+  });
+
+  it.each(mutations)("mêmes messages et chemins d'erreur : %s", (_n, mutate) => {
+    const d = t01() as any;
+    mutate(d);
+    const issues = (r: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) => (r.success ? [] : r.error!.issues.map((i) => `${i.path.join(".")} : ${i.message}`)).sort();
+    expect(issues(ProjectDataSchemaMini.safeParse(d) as any)).toEqual(issues(ProjectDataSchema.safeParse(d) as any));
   });
 
   it("mêmes verdicts sur des entrées qui ne sont pas des objets", () => {

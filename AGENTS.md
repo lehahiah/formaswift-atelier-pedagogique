@@ -70,6 +70,7 @@ Les spikes n'alimentent pas `src/` par import : on réécrit proprement en G2 à
 - Identifiants techniques distincts par domaine (D009, K11) pour éviter les collisions entre catalogues.
 - **Charte graphique** : appliquer la charte FormaSwift V1.4 (skill `formaswift-charte`) : Manrope, turquoise profond #007A6E pour le texte et les en-têtes, anthracite #2F3E46, rose #F497AB jamais pour du texte, logo officiel non recomposé. Constantes dans `spikes/shared/charte.ts`.
 - Aucune clé, aucun secret, aucune donnée personnelle ou de santé dans le code et les fixtures.
+- **Validation** : utiliser `zod/mini` uniquement. `schema-full.ts` (Zod complet) est une référence de test : ne jamais l'importer en production (`tests/bundle.test.ts` le vérifie).
 - Dépendances : versions **exactes** (`--save-exact`), licence vérifiée (`npm run g1:licences`), pas de dépendance structurante introduite silencieusement.
 - Commits : messages en français, une intention par commit. Pas de publication ni de déploiement public sans arbitrage.
 
@@ -81,7 +82,7 @@ Mission et objectif ; documents effectivement consultés ; travaux réellement r
 
 ```bash
 npm install            # versions exactes, aucun téléchargement de navigateur
-npm test               # 152 tests (Vitest), dont Chromium réel pour la carte, la persistance et la génération cliente
+npm test               # 175 tests (Vitest), dont Chromium réel pour la carte, la persistance et la génération cliente
 npm run typecheck
 npm run g1:exports     # régénère les DOCX et PDF dans artifacts/
 npm run g1:licences    # régénère reports/REGISTRE_DEPENDANCES_LICENCES.md

@@ -1,13 +1,13 @@
 /**
- * Variante du schéma « atelier-0.2 » écrite avec `zod/mini` (preuve de DEC-G1-008).
- * Même contenu que schema.ts ; seul change le style d'écriture (fonctions plutôt que méthodes chaînées).
- * Le test `schema-mini.test.ts` vérifie que les deux acceptent et refusent les mêmes entrées.
+ * Schéma « atelier-0.2 » écrit avec `zod/mini` : **c'est la définition utilisée en production** (via `schema.ts`, DEC-G1-008).
+ * Même contenu que `schema-full.ts` (référence, `zod` complet) ; le test `schema-mini.test.ts` vérifie que les deux acceptent
+ * et refusent les mêmes entrées.
  */
 import * as z from "zod/mini";
 import { SCHEMA_VERSION } from "./version.ts";
 import { INTERVENTION_CATEGORIES, INTERVENTION_UNITS, LOCATIONS, SITUATIONS, SUPPORT_FUNCTIONS, SYNCHRONIZATIONS } from "./constants.ts";
 
-const Id = z.string().check(z.minLength(1));
+const Id = z.string().check(z.minLength(1, "identifiant vide"));
 const Ids = z.array(Id);
 const Minutes = z.nullable(z.int().check(z.minimum(0)));
 const Str1 = z.string().check(z.minLength(1));
@@ -52,7 +52,7 @@ export const ProjectDataSchemaMini = z.object({
   project: ProjectSchemaMini,
   entities: z.object({
     nodes: z.array(NodeSchema), objectives: z.array(ObjectiveSchema), grains: z.array(GrainSchema), resources: z.array(ResourceSchema),
-    variants: z.array(VariantSchema).check(z.minLength(1)), modules: z.array(ModuleSchema), sequences: z.array(SequenceSchema),
+    variants: z.array(VariantSchema).check(z.minLength(1, "au moins une variante")), modules: z.array(ModuleSchema), sequences: z.array(SequenceSchema),
     activities: z.array(ActivitySchema), assessments: z.array(AssessmentSchema), criteria: z.array(CriterionSchema), scales: z.array(ScaleSchema),
     sessions: z.array(SessionSchema), interventions: z.array(InterventionSchema), supportActions: z.array(SupportActionSchema),
     adaptations: z.array(AdaptationSchema), distancePlans: z.array(DistancePlanSchema), afestPlans: z.array(AfestPlanSchema),

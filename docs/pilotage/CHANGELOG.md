@@ -1,5 +1,9 @@
 # Journal
 
+## G2-02 : 30/11/2026 (branche `g2/zod-mini`)
+- `schema.ts` réexporte `zod/mini` ; `schema-full.ts` (Zod complet) devient la référence de test. Aucun test existant modifié (152 verts). Messages et chemins d'erreur identiques (21 comparaisons).
+- Garde `tests/bundle.test.ts` (bundles réels esbuild, aucun module `zod/v4/classic`, plafonds). Carte mentale : 98 Ko gzip vers 14 Ko ; persistance 97 vers 15 ; noyau 17 Ko. 175 tests.
+
 ## G2-01 : 30/11/2026 (branche `g2/schema-complet`)
 - Schéma `atelier-0.2` : variantes, modules, parcours alternatifs (`PathEdge`), sessions, interventions, accompagnement, adaptations, plans FOAD et AFEST, échelles, `AssessmentLink` explicite. Migration depuis `atelier-0.1` (somme de contrôle vérifiée avant) et depuis la fixture.
 - Calculs par variante : durée par chemin, couverture, modalités (lieu, synchronisation, situation, P/S/A), charge des intervenants. Duplication de variante avec remappage. Contrôles OM01, OM04, OM08, A06, A10.
