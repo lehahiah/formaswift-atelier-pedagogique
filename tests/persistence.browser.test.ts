@@ -7,7 +7,7 @@ import type { Server } from "node:http";
 import { bundleWeb, playwright, serve, ROOT } from "../scripts/browser.ts";
 import { t01 } from "./helpers.ts";
 import { addNode, moveNode, renameNode } from "../spikes/mindmap/src/model.ts";
-import { canonicalize } from "../spikes/data-model/src/index.ts";
+import { canonicalize } from "../src/domain/index.ts";
 
 let server: Server, url: string;
 const PROFILE = mkdtempSync(join(tmpdir(), "g1-profile-"));
@@ -44,7 +44,7 @@ describe("G1-05 sauvegarde et réversibilité (IndexedDB dans Chromium réel)", 
       return { ok: r.ok, canon: r.ok ? a.canonicalize(r.data) : null, dur: r.ok ? a.computeDuration(r.data) : null, cov: r.ok ? a.computeCoverage(r.data).activities : null, rec: r.recoveredFromPrevious, list: await a.listProjects() };
     });
     expect(res.ok).toBe(true);
-    const { canonicalize } = await import("../spikes/data-model/src/index.ts");
+    const { canonicalize } = await import("../src/domain/index.ts");
     expect(res.canon).toBe(canonicalize(d));
     expect(res.dur.totalMin).toBe(120);
     expect(res.cov).toEqual({ numerator: 3, denominator: 3, value: 1 });
@@ -180,7 +180,7 @@ describe("G1-05 sauvegarde et réversibilité (IndexedDB dans Chromium réel)", 
     expect(bad.errors[0].code).toBe("SOMME_DE_CONTROLE");
     const rep: any = await p2.evaluate(async (t) => (window as any).__api.importIntoStore(t, { replace: true }), text);
     expect(rep).toMatchObject({ ok: true, replaced: true });
-    const { importJson, canonicalize } = await import("../spikes/data-model/src/index.ts");
+    const { importJson, canonicalize } = await import("../src/domain/index.ts");
     const orig = await importJson(text);
     const got: any = await p2.evaluate(async () => { const a = (window as any).__api; const r = await a.loadProject("p1"); return a.canonicalize(r.data); });
     expect(orig.ok && canonicalize(orig.data)).toBe(got);

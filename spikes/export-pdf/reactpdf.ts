@@ -4,7 +4,7 @@
  */
 import { createElement as h, type ReactNode } from "react";
 import { Document, Font, Image, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
-import { compactList, coverText, formatMinutes, type Snapshot } from "../data-model/src/index.ts";
+import { compactList, coverText, formatMinutes, type Snapshot } from "../../src/domain/index.ts";
 import { COPYRIGHT } from "./html.ts";
 
 Font.registerHyphenationCallback((w) => [w]); // pas de césure automatique

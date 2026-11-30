@@ -1,4 +1,4 @@
-import type { ProjectData } from "../../data-model/src/index.ts";
+import type { ProjectData } from "../../../src/domain/index.ts";
 import { t01Like } from "./t01like.ts";
 
 /** Génère une carte volumineuse déterministe (T06 : 150 nœuds), avec libellés accentués et branches longues. */

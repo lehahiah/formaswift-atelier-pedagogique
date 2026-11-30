@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildEnvelope, canonicalize, computeCoverage, computeDuration, computeLoad, computeModality, computePaths, duplicateVariant,
   exportJson, fixtureToAtelier, importJson, validateProject, type ProjectData,
-} from "../../spikes/data-model/src/index.ts";
+} from "../../src/domain/index.ts";
 import { snapshotFor } from "../../spikes/shared/snapshot-for.ts";
 import { dropAssessment, fixtureRaw, t01, t04 } from "../helpers.ts";
 

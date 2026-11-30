@@ -17,23 +17,24 @@ async function measure(entry: string) {
 }
 
 const ENTRIES: Record<string, string> = {
-  "noyau de données (index.ts)": "spikes/data-model/src/index.ts",
+  "noyau de données (index.ts)": "src/domain/index.ts",
   "carte mentale (interface)": "spikes/mindmap/web/app.ts",
   "persistance (interface)": "spikes/persistence/web/app.ts",
   "exports Word et PDF (chargés à la demande)": "spikes/export-word/web/app.ts",
 };
 
 describe("G2-02 : le code de production n'embarque jamais Zod complet", () => {
-  it("aucun fichier de production n'importe `zod` (seul schema-full.ts, référence de test, le fait)", () => {
+  it("aucun fichier de production n'importe `zod` (seul `zod/mini` est autorisé)", () => {
     const offenders: string[] = [];
     const walk = (dir: string) => {
       for (const name of readdirSync(dir)) {
         const p = join(dir, name);
         if (statSync(p).isDirectory()) walk(p);
-        else if (/\.tsx?$/.test(name) && !p.endsWith("schema-full.ts") && /from\s+["']zod["']/.test(readFileSync(p, "utf8"))) offenders.push(relative(ROOT, p));
+        else if (/\.tsx?$/.test(name) && /from\s+["']zod["']/.test(readFileSync(p, "utf8"))) offenders.push(relative(ROOT, p));
       }
     };
     walk(join(ROOT, "spikes"));
+    walk(join(ROOT, "src"));
     walk(join(ROOT, "scripts"));
     expect(offenders).toEqual([]);
   });

@@ -3,7 +3,7 @@
  * Opérations pures sur ProjectData : aucune dépendance à une bibliothèque graphique.
  * La carte est une PROJECTION du graphe nodes + relations « decompose » (jamais une seconde saisie).
  */
-import { findCycle, variantActivities, variantAssessments, type ProjectData } from "../../data-model/src/index.ts";
+import { findCycle, variantActivities, variantAssessments, type ProjectData } from "../../../src/domain/index.ts";
 
 export interface TreeNode {
   id: string;

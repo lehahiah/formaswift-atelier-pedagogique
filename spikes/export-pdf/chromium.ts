@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import type { Snapshot } from "../data-model/src/index.ts";
+import type { Snapshot } from "../../src/domain/index.ts";
 import { renderHtml } from "./html.ts";
 
 /** Option A : HTML sémantique imprimé par Chromium (PDF balisé demandé). */

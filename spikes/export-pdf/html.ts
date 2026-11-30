@@ -1,4 +1,4 @@
-import { compactList, coverText, formatMinutes, type Snapshot } from "../data-model/src/index.ts";
+import { compactList, coverText, formatMinutes, type Snapshot } from "../../src/domain/index.ts";
 
 export const COPYRIGHT = "© 2026 FormaSwift, www.formaswift.com. Tous droits réservés.";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

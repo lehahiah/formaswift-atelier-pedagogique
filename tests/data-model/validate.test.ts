@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeCoverage, computeDuration, computeResources, validateProject } from "../../spikes/data-model/src/index.ts";
+import { computeCoverage, computeDuration, computeResources, validateProject } from "../../src/domain/index.ts";
 import { dropCriteriaOf, fixtureRaw, t01 } from "../helpers.ts";
 
 const codes = (r: ReturnType<typeof validateProject>) => [...r.errors, ...r.warnings].map((i) => i.code);

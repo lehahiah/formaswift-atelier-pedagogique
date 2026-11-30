@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateProject } from "../spikes/data-model/src/index.ts";
+import { validateProject } from "../src/domain/index.ts";
 import { addNode, buildView, countNodes, deleteNode, flatten, moveNode, nodeCoverage, previewDelete, renameNode, reorderNode, toOutline } from "../spikes/mindmap/src/model.ts";
 import { layout, renderSvg, splitSubmaps, wrapLabel } from "../spikes/mindmap/src/svg.ts";
 import { bigMap } from "../spikes/mindmap/src/gen.ts";

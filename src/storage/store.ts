@@ -3,7 +3,7 @@
  * Principes : écriture transactionnelle, révision précédente conservée, vérification à la lecture
  * (version, somme de contrôle, relations), jamais d'écrasement par un import invalide.
  */
-import { exportJson, importJson, type Issue, type ProjectData } from "../../data-model/src/index.ts";
+import { exportJson, importJson, type Issue, type ProjectData } from "../domain/index.ts";
 
 const DB = "formaswift-atelier";
 const STORE = "projects";

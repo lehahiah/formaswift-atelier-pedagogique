@@ -7,7 +7,7 @@ import {
   Packer, PageNumber, Paragraph, SectionType, Table, TableCell, TableRow, TextRun, WidthType, ShadingType,
   FrameAnchorType, HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, TextWrappingType,
 } from "docx";
-import { compactList, coverText, formatMinutes, type Snapshot } from "../data-model/src/index.ts";
+import { compactList, coverText, formatMinutes, type Snapshot } from "../../src/domain/index.ts";
 import { CHARTE, LOGO_RATIO } from "../shared/charte.ts";
 
 export const COPYRIGHT = "© 2026 FormaSwift, www.formaswift.com. Tous droits réservés.";

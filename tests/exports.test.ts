@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { renderSvg, splitSubmaps } from "../spikes/mindmap/src/svg.ts";
 import { buildView, countNodes } from "../spikes/mindmap/src/model.ts";
 import { bigMap } from "../spikes/mindmap/src/gen.ts";
-import { exportJson, importJson, type ProjectData } from "../spikes/data-model/src/index.ts";
+import { exportJson, importJson, type ProjectData } from "../src/domain/index.ts";
 import { snapshotFor } from "../spikes/shared/snapshot-for.ts";
 import { buildDocx } from "../spikes/export-word/build.ts";
 import { buildPdfChromium } from "../spikes/export-pdf/chromium.ts";

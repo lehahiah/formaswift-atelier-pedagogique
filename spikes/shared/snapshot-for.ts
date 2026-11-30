@@ -1,5 +1,5 @@
 import { buildView, flatten } from "../mindmap/src/model.ts";
-import { buildSnapshot, type Audience, type ProjectData } from "../data-model/src/index.ts";
+import { buildSnapshot, type Audience, type ProjectData } from "../../src/domain/index.ts";
 import { t01Like } from "../mindmap/src/t01like.ts";
 
 /** Construit l'instantané commun (source unique des exports) pour un projet et un public donnés. */

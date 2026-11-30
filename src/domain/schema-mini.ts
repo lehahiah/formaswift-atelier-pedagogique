@@ -4,8 +4,12 @@
  * et refusent les mêmes entrées.
  */
 import * as z from "zod/mini";
+import fr from "zod/v4/locales/fr.js";
 import { SCHEMA_VERSION } from "./version.ts";
 import { INTERVENTION_CATEGORIES, INTERVENTION_UNITS, LOCATIONS, SITUATIONS, SUPPORT_FUNCTIONS, SYNCHRONIZATIONS } from "./constants.ts";
+
+// Messages d'erreur en français (la langue par défaut de zod/mini est un message générique). Seule la langue française est chargée (6 Ko gzip).
+z.config(fr());
 
 const Id = z.string().check(z.minLength(1, "identifiant vide"));
 const Ids = z.array(Id);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalize, exportJson, importJson, migrate, validateProject, computeDuration, computeCoverage } from "../../spikes/data-model/src/index.ts";
+import { canonicalize, exportJson, importJson, migrate, validateProject, computeDuration, computeCoverage } from "../../src/domain/index.ts";
 import { fixtureRaw, t01 } from "../helpers.ts";
 
 const NOW = new Date("2026-11-30T12:00:00Z");
