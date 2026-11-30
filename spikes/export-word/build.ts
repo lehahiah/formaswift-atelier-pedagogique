@@ -63,9 +63,9 @@ function header(s: Snapshot): Header {
   return new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [run(`FormaSwift | Atelier de conception pédagogique | ${s.audience === "apprenant" ? "Version apprenant" : "Version concepteur"}`, { size: 16, color: "5B6770" })] })] });
 }
 
-export interface WordInput { snapshot: Snapshot; map: { png: Uint8Array; width: number; height: number } }
+export interface WordInput { snapshot: Snapshot; map: { png: Uint8Array; width: number; height: number }; fonts?: { regular: Uint8Array; bold: Uint8Array } }
 
-export async function buildDocx({ snapshot: s, map }: WordInput): Promise<Uint8Array> {
+export async function buildDocx({ snapshot: s, map, fonts }: WordInput): Promise<Uint8Array> {
   const portrait = { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } };
   const landscape = { page: { size: { width: 11906, height: 16838, orientation: PageOrientation.LANDSCAPE }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } };
   const W = 9638; // largeur utile portrait (DXA)
@@ -144,6 +144,7 @@ export async function buildDocx({ snapshot: s, map }: WordInput): Promise<Uint8A
     creator: "FormaSwift",
     title: s.project.title,
     description: "Dossier de conception pédagogique (G1)",
+    ...(fonts ? { fonts: [{ name: FONT, data: fonts.regular as Buffer, bold: fonts.bold as Buffer }] } : {}),
     styles: { default: { document: { run: { font: FONT, size: 21, language: { value: "fr-FR" } } } } },
     numbering: {
       config: [{ reference: "puces", levels: [0, 1, 2, 3, 4].map((level) => ({ level, format: LevelFormat.BULLET, text: level % 2 ? "◦" : "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360 + level * 360, hanging: 240 } } } })) }],

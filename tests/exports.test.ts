@@ -12,6 +12,8 @@ import { buildDocx } from "../spikes/export-word/build.ts";
 import { buildPdfChromium } from "../spikes/export-pdf/chromium.ts";
 import { buildPdfReact } from "../spikes/export-pdf/reactpdf-node.ts";
 import { svgToPng } from "../scripts/svg-to-png.ts";
+import { fontFaceCss, manrope } from "../spikes/shared/fonts.ts";
+import { useManrope } from "../spikes/export-pdf/reactpdf.ts";
 import { bigDeroule, draftProject, t01 } from "./helpers.ts";
 
 const OUT = new URL("../artifacts/g1-03/", import.meta.url).pathname;
@@ -35,6 +37,9 @@ function loPdf(docx: string): string {
   return join(WORK, docx.split("/").pop()!.replace(/\.docx$/, ".pdf"));
 }
 
+const fonts = manrope();
+const fontCss = fontFaceCss(fonts);
+useManrope(fonts);
 let map: Awaited<ReturnType<typeof svgToPng>>;
 let svg: string;
 const files: Record<string, string> = {};
@@ -42,15 +47,15 @@ const files: Record<string, string> = {};
 async function makeAll(name: string, data: ProjectData, audience: "concepteur" | "apprenant") {
   const snap = snapshotFor(audience, data);
   const docx = join(OUT, `${name}.docx`);
-  writeFileSync(docx, await buildDocx({ snapshot: snap, map }));
+  writeFileSync(docx, await buildDocx({ snapshot: snap, map, fonts }));
   const pdf = join(OUT_PDF, `${name}.chromium.pdf`);
-  writeFileSync(pdf, await buildPdfChromium(snap, svg));
+  writeFileSync(pdf, await buildPdfChromium(snap, svg, { fontCss }));
   return { snap, docx, pdf };
 }
 
 beforeAll(async () => {
   svg = renderSvg(t01Map());
-  map = await svgToPng(svg);
+  map = await svgToPng(svg, 2, fontCss);
   files.t01 = "ok";
 }, 60000);
 

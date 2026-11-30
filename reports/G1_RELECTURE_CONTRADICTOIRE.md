@@ -56,7 +56,8 @@ Aucune anomalie bloquante n'est ouverte. A-09 est la seule anomalie ouverte.
 9. **Angle mort commun** : mêmes auteur du code et des tests, donc mêmes hypothèses. Exemple : j'ai d'abord écrit un test de lisibilité qui validait un résultat illisible (A-02).
 10. **Licences** : champ `license` lu automatiquement, jamais confronté aux fichiers de licence ni aux binaires embarqués (Chromium, polices).
 11. **Fixture reconstruite** : les tests portent sur la reconstruction, pas sur le fichier Drive octet par octet.
-12. **Références juridiques et sources académiques** non revérifiées (aucune règle juridique implémentée).
+12. **Manrope** : intégrée après la rédaction de la relecture. Pages regardées ensuite : PDF Chromium page 1, react-pdf pages 1 et 3. Non regardées : Word avec polices intégrées (l'intégration est vérifiée par la présence de `word/fonts/*.odttf`, pas par un rendu), les autres pages, les variantes. Le rendu du Word dans Word lui-même reste inconnu.
+13. **Références juridiques et sources académiques** non revérifiées (aucune règle juridique implémentée).
 
 ## 5. Critères d'acceptation de G1 (brief §13)
 

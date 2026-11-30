@@ -56,6 +56,8 @@ Anomalies trouvées par les tests et corrigées : enfants remontés dans le mauv
 
 **Une seule source** : `buildSnapshot` produit l'instantané dont dérivent Word et PDF (et le JSON). Les totaux, objectifs, ressources et titres d'activités sont comparés automatiquement dans les trois formats.
 
+**Mise à jour (30/11, après réception de Manrope)** : les trois exports utilisent désormais Manrope Regular et Bold ; le Word embarque les polices dans le fichier. Contrôle visuel des premières pages des deux PDF seulement ; Word non revu à l'œil après ce changement.
+
 **Word (docx 9.16.2)** : 4 pages A4 (3 sections, déroulé en paysage). OOXML inspecté : 6 tableaux natifs avec ligne d'en-tête répétée, 31 lignes non coupables, titres natifs (Titre, 7 niveaux 1, 4 niveaux 2), carte en image avec texte alternatif, version textuelle équivalente de la carte, pied de page de chaque page avec copyright et « Page X sur Y », langue fr-FR, propriétés du document, aucun tiret cadratin. Converti sans erreur par LibreOffice 24.2.7 : 4 pages, mêmes totaux. Test multi-pages (60 activités ajoutées) : en-têtes répétés, total 7 h 00.
 **Non vérifié** : ouverture dans Microsoft Word, édition réelle des cellules dans Word.
 
@@ -68,8 +70,8 @@ Anomalies trouvées par les tests et corrigées : enfants remontés dans le mauv
 | Pagination | 4 pages, déroulé en paysage | 4 pages | Non testé |
 | Tableaux multi-pages | En-tête répété, lignes non coupées, aucun mot hors page | En-tête répété (prop `fixed`) | Non testé |
 | Texte sélectionnable | Oui, accents et apostrophes corrects | Oui | Non testé |
-| Polices | Type 3, repli sur Inter | Standard PDF (Helvetica) | |
-| Poids | 195 Ko | 46 Ko | |
+| Polices | Manrope TrueType intégrée (repli Inter pour quelques symboles) | Manrope TrueType intégrée (Helvetica pour le texte non stylé) | |
+| Poids | 120 Ko | 59 Ko | |
 | Défauts observés | Aucun bloquant | Césure automatique des mots (« jugement » coupé), titre de section orphelin en bas de page | |
 
 PDF/UA : **non revendiqué et non validé** (aucun outil de validation utilisé).
@@ -90,7 +92,7 @@ Limites : `navigator.storage.persisted()` vaut `false` : **le navigateur peut ef
 
 ## 7. Dépendances, licences, maintenance, poids
 
-Registre généré : [REGISTRE_DEPENDANCES_LICENCES.md](./REGISTRE_DEPENDANCES_LICENCES.md) : 92 paquets, 60 atteints depuis une dépendance de production, tous sous licence permissive d'après leur champ `license`. **Limite** : champ lu, pas d'audit juridique ; polices non auditées ; Manrope non installée et non vérifiée.
+Registre généré : [REGISTRE_DEPENDANCES_LICENCES.md](./REGISTRE_DEPENDANCES_LICENCES.md) : 92 paquets, 60 atteints depuis une dépendance de production, tous sous licence permissive d'après leur champ `license`. **Limite** : champ lu, pas d'audit juridique ; polices : Manrope Regular et Bold (OFL 1.1) fournies par FormaSwift et intégrées après la première rédaction de ce rapport, sans variante italique.
 
 Rythme de publication npm (relevé du 30/11/2026, indicateur de maintenance, pas une garantie) :
 

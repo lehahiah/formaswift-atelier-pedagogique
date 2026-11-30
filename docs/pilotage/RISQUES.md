@@ -16,7 +16,7 @@ Probabilité et impact qualitatifs. Les risques G0 sont conservés et réévalu�
 | K10 | Dépendance logicielle incompatible | Moyenne / élevée | **Réduit** | 92 paquets, licences permissives, versions exactes | Champ `license` seulement ; Zod voir K14 |
 | K11 | Collision d'identifiants entre annexes | Moyenne / moyenne | **Confirmé** | 4 familles de collisions relevées (E, A, C, D, voir relecture) ; unicité par collection testée | Préfixes de domaine à adopter au schéma (D009) |
 | K12 | Relecture non indépendante | Élevée / moyenne | inchangé | Limite écrite partout | Revue indépendante (G2-11) |
-| K13 | Charte exacte non disponible | Moyenne / moyenne | inchangé | Palette provisoire (turquoise 00798C, anthracite 2B2F33), contrastes calculés ≥ 5,1:1 | Charte et Manrope à obtenir (G2-10) |
+| K13 | Charte exacte non disponible | Moyenne / moyenne | **Réduit** : Manrope Regular et Bold (OFL 1.1) intégrés | Palette provisoire (turquoise 00798C, anthracite 2B2F33), contrastes calculés ≥ 5,1:1 | Couleurs et logo officiels, variante italique : à obtenir (G2-10) |
 | K14 | Poids de la validation côté client | | Moyenne / moyenne | Mesuré : Zod complet 454 Ko (93 Ko gzip) ; `zod/mini` 16 Ko | À corriger en G2 (DEC-G1-008) |
 | K15 | PDF balisé incompatible avec « sans serveur » | | **Élevée / moyenne** | Comparaison A, B, C | **Arbitrage de la direction** (DEC-G1-006) |
 | K16 | Lisibilité des grandes cartes à l'impression | | Moyenne / moyenne | Sous-cartes ≤ 40 nœuds, corps effectif ≥ 12 px en paysage mesuré à 150 nœuds | Hauteur de page et 500+ nœuds non testés |

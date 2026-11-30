@@ -49,6 +49,12 @@ const lines = [
   "",
   `À examiner : ${rows.filter((r) => !ok(r.license)).map((r) => `${r.name} (${r.license})`).join(", ") || "aucun"}.`,
   "",
+  "## Actifs hors npm",
+  "",
+  "| Actif | Version | Licence | Fichier de licence | Remarque |",
+  "|---|---|---|---|---|",
+  "| Manrope Regular et Bold (TTF) | 4.504 | SIL Open Font License 1.1 | `assets/fonts/manrope/OFL.txt` | Fichiers et texte de licence fournis par FormaSwift le 30/11/2026, intégrés tels quels (nom réservé non utilisé pour une version modifiée). Pas de variante italique : l'italique est synthétisé ou absent. |",
+  "",
   "Limite : la licence est lue dans le champ `license` de chaque package.json ; elle n'est pas validée juridiquement, et les licences des fichiers inclus (polices, binaires) ne sont pas auditées. Voir DEC-G1-007.",
 ];
 mkdirSync(join(root, "reports"), { recursive: true });

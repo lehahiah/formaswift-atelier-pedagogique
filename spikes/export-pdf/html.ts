@@ -10,7 +10,7 @@ const partial = (s: Snapshot) => (s.totals.durationComplete ? "" : " (partiel)")
  * Gabarit HTML sémantique (titres, tableaux avec <th scope>, figure + figcaption + alt) imprimé par Chromium.
  * Même instantané que le Word : les totaux ne peuvent pas diverger.
  */
-export function renderHtml(s: Snapshot, mapSvg: string): string {
+export function renderHtml(s: Snapshot, mapSvg: string, fontCss = ""): string {
   const status = s.status === "brouillon" || !s.totals.durationComplete ? "Brouillon : des éléments sont incomplets (voir les alertes)" : "Complet pour les données saisies";
   const t = (head: string[], rows: string[][], foot?: string[]) =>
     `<table><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>${foot ? `<tfoot><tr>${foot.map((c) => `<td>${esc(c)}</td>`).join("")}</tr></tfoot>` : ""}</table>`;
@@ -18,6 +18,7 @@ export function renderHtml(s: Snapshot, mapSvg: string): string {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(s.project.title)}</title>
 <meta name="author" content="FormaSwift"><meta name="description" content="Dossier de conception pédagogique (G1)">
 <style>
+  ${fontCss}
   @page { size: A4; margin: 18mm 16mm 22mm 16mm; }
   @page landscape { size: A4 landscape; }
   body { font-family: Manrope, Inter, "DejaVu Sans", Arial, sans-serif; color: #2b2f33; font-size: 10pt; line-height: 1.35; }

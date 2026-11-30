@@ -3,11 +3,12 @@ import type { Snapshot } from "../data-model/src/index.ts";
 import { COPYRIGHT, renderHtml } from "./html.ts";
 
 /** Option A : HTML sémantique imprimé par Chromium (PDF balisé demandé). */
-export async function buildPdfChromium(s: Snapshot, mapSvg: string, opts: { tagged?: boolean } = {}): Promise<Buffer> {
+export async function buildPdfChromium(s: Snapshot, mapSvg: string, opts: { tagged?: boolean; fontCss?: string } = {}): Promise<Buffer> {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
-    await page.setContent(renderHtml(s, mapSvg), { waitUntil: "load" });
+    await page.setContent(renderHtml(s, mapSvg, opts.fontCss), { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
     return await page.pdf({
       format: "A4",
       printBackground: true,

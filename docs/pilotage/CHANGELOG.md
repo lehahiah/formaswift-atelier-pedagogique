@@ -9,4 +9,5 @@
 - G1-05 : persistance IndexedDB avec révision précédente.
 - K15 : génération DOCX et PDF dans le navigateur prouvée.
 - G1-06 : rapport de faisabilité, relecture contradictoire, registre des dépendances, décisions DEC-G1-001 à 010.
+- Manrope Regular et Bold (OFL 1.1) fournis par la direction : intégrés dans `assets/fonts/manrope/` avec la licence, utilisés dans le Word (polices intégrées au fichier), le PDF Chromium et le PDF react-pdf (césure automatique désactivée). Contrôle visuel des premières pages.
 - Aucun déploiement, aucune publication.

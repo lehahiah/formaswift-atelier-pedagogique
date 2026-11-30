@@ -3,22 +3,32 @@
  * Sert à COMPARER les moteurs : tableaux dessinés à la main (pas de balisage table), polices PDF standard.
  */
 import { createElement as h, type ReactNode } from "react";
-import { Document, Image, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import { Document, Font, Image, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { formatMinutes, type Snapshot } from "../data-model/src/index.ts";
 import { COPYRIGHT } from "./html.ts";
 
+Font.registerHyphenationCallback((w) => [w]); // pas de césure automatique
+const dataUrl = (u: Uint8Array) => { let b = ""; for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode(...u.subarray(i, i + 0x8000)); return `data:font/ttf;base64,${btoa(b)}`; };
+let fam = "Helvetica", famBold = "Helvetica-Bold";
+const B = (): { fontFamily: string; fontWeight?: number } => (fam === "Manrope" ? { fontFamily: fam, fontWeight: 700 } : { fontFamily: famBold });
+export function useManrope(f: { regular: Uint8Array; bold: Uint8Array }) {
+  Font.register({ family: "Manrope", fonts: [{ src: dataUrl(f.regular), fontWeight: 400 }, { src: dataUrl(f.bold), fontWeight: 700 }] });
+  fam = "Manrope"; famBold = "Manrope"; st = mk();
+}
+
 const C = { turq: "#00798C", anth: "#2B2F33", line: "#9AA7AE", light: "#E6F2F4" };
-const st = StyleSheet.create({
-  page: { paddingTop: 50, paddingBottom: 60, paddingHorizontal: 45, fontSize: 9.5, color: C.anth, fontFamily: "Helvetica" },
-  title: { fontSize: 22, color: C.turq, fontFamily: "Helvetica-Bold", marginBottom: 6 },
-  h2: { fontSize: 14, color: C.turq, fontFamily: "Helvetica-Bold", marginTop: 14, marginBottom: 6 },
-  h3: { fontSize: 11, fontFamily: "Helvetica-Bold", marginTop: 8, marginBottom: 4 },
+const mk = () => StyleSheet.create({
+  page: { paddingTop: 50, paddingBottom: 60, paddingHorizontal: 45, fontSize: 9.5, color: C.anth, fontFamily: fam },
+  title: { fontSize: 22, color: C.turq, ...B(), marginBottom: 6 },
+  h2: { fontSize: 14, color: C.turq, ...B(), marginTop: 14, marginBottom: 6 },
+  h3: { fontSize: 11, ...B(), marginTop: 8, marginBottom: 4 },
   row: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: C.line },
   head: { flexDirection: "row", backgroundColor: C.turq },
   cell: { padding: 4, borderRightWidth: 0.5, borderColor: C.line },
   foot: { position: "absolute", bottom: 24, left: 45, right: 45, textAlign: "center", fontSize: 7, color: "#5B6770" },
   headTop: { position: "absolute", top: 20, left: 45, right: 45, textAlign: "right", fontSize: 7, color: "#5B6770" },
 });
+let st = mk();
 
 const MISSING = "Non renseigné";
 const cellText = (c: string[] | string) => (Array.isArray(c) ? (c.length ? c : [MISSING]) : [c || MISSING]);
@@ -28,9 +38,9 @@ function table(head: string[], widths: number[], rows: (string[] | string)[][], 
   const w = (i: number) => `${(widths[i]! / tot) * 100}%`;
   return h(View, { style: { borderWidth: 0.5, borderColor: C.line, marginBottom: 8 } },
     // en-tête répété à chaque page
-    h(View, { style: st.head, fixed: true } as any, ...head.map((x, i) => h(View, { key: x + i, style: [st.cell, { width: w(i) }] }, h(Text, { style: { color: "#fff", fontFamily: "Helvetica-Bold", fontSize: 8.5 } }, x)))),
+    h(View, { style: st.head, fixed: true } as any, ...head.map((x, i) => h(View, { key: x + i, style: [st.cell, { width: w(i) }] }, h(Text, { style: { color: "#fff", ...B(), fontSize: 8.5 } }, x)))),
     ...rows.map((r, ri) => h(View, { key: ri, style: st.row, wrap: false }, ...r.map((c, i) => h(View, { key: i, style: [st.cell, { width: w(i) }] }, ...cellText(c).map((t, k) => h(Text, { key: k }, t)))))),
-    total ? h(View, { style: [st.row, { backgroundColor: C.light }] }, ...total.map((c, i) => h(View, { key: i, style: [st.cell, { width: w(i) }] }, h(Text, { style: { fontFamily: "Helvetica-Bold" } }, c)))) : null,
+    total ? h(View, { style: [st.row, { backgroundColor: C.light }] }, ...total.map((c, i) => h(View, { key: i, style: [st.cell, { width: w(i) }] }, h(Text, { style: { ...B() } }, c)))) : null,
   );
 }
 
@@ -53,7 +63,7 @@ export function reactPdfDocument(s: Snapshot, map: { png: Uint8Array }): ReactNo
     h(Page, { size: "A4", style: st.page },
       ...chrome(label),
       h(Text, { style: st.title }, s.project.title),
-      h(Text, { style: { fontStyle: "italic", marginBottom: 6 } }, "Dossier de conception pédagogique, généré automatiquement à partir des données du projet (cas fictif T01)."),
+      h(Text, { style: { marginBottom: 6 } }, "Dossier de conception pédagogique, généré automatiquement à partir des données du projet (cas fictif T01)."),
       h(Text, { style: st.h2 }, "Fiche de présentation"),
       table(["Rubrique", "Contenu"], [28, 72], [
         ["Intitulé", s.project.title], ["Public visé", s.project.audience ?? MISSING], ["Besoin professionnel", s.project.need ?? MISSING],
@@ -88,7 +98,7 @@ export function reactPdfDocument(s: Snapshot, map: { png: Uint8Array }): ReactNo
       table(["Ressource", "Utilisée dans", "Usages"], [33, 55, 12], s.resources.map((r) => [r.title, r.usedIn, String(r.usedIn.length)])),
       h(Text, { style: st.h2 }, "Modalités d'évaluation"),
       table(["Évaluation", "Intégrée à", "Objectifs évalués", "Critères observables"], [15, 25, 30, 30], s.assessments.map((e) => [e.id, e.where, e.objectives, e.criteria])),
-      h(Text, { style: { fontStyle: "italic" } }, "Les durées indiquées sont indicatives. Ce document ne constitue ni une convention, ni un contrat, ni une attestation de conformité."),
+      h(Text, { style: {} }, "Les durées indiquées sont indicatives. Ce document ne constitue ni une convention, ni un contrat, ni une attestation de conformité."),
     ),
   );
   return doc;

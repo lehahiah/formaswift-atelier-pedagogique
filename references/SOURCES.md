@@ -24,6 +24,12 @@ Dossier principal : https://drive.google.com/drive/folders/1r6boi28gISsPefaOC4Ah
 
 **Fixture** : `fixtures/T01_fixture.json` est une **reconstruction** du fichier Drive (2 663 octets contre 3 581 sur le Drive : mise en forme différente, contenu reproduit). Le contenu a été contrôlé par les tests (somme 120, couverture 3/3, 2 ressources). Pour une copie octet par octet, déposer le fichier original dans `fixtures/`.
 
+## 1 bis. Actifs fournis par FormaSwift
+
+| Actif | Fichiers | Licence |
+|---|---|---|
+| Manrope v4.504 (The Manrope Project Authors, https://github.com/sharanda/manrope) | `assets/fonts/manrope/Manrope-Regular.ttf`, `Manrope-Bold.ttf` | SIL OFL 1.1, texte dans `assets/fonts/manrope/OFL.txt` (reçu le 30/11/2026) |
+
 ## 2. Sources documentaires du dossier « 01 - Sources et références »
 
 Kit « Scénariser sa formation » (DRANE PACA, G. Fosset, juin 2024, v2.1 à 2.3) : 13 fichiers PDF et 1 ZIP présents sur le Drive (dossier 1CssfsCs1e7iyjrDe9CESVH10ffyNkt9P). **Non lus, non copiés** dans ce dépôt. Droits de réutilisation : **non vérifiés** (risque K06). Règle : inspiration méthodologique seulement, aucune reproduction des cartes, illustrations ou textes.
