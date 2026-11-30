@@ -6,7 +6,7 @@ import { ROOT } from "../scripts/browser.ts";
 import { buildEnvelope } from "../src/domain/index.ts";
 import { buildView, flatten } from "../src/domain/mindmap/model.ts";
 import { bigMap } from "../spikes/mindmap/src/gen.ts";
-import { createProject, download, fresh, openExample, projectId, savedData, startApp, upload, type App } from "./app-helpers.ts";
+import { goSpace, createProject, download, fresh, openExample, projectId, savedData, startApp, upload, type App } from "./app-helpers.ts";
 
 let app: App;
 beforeAll(async () => { app = await startApp(); }, 60000);
@@ -29,7 +29,7 @@ async function focusTree(p: Page) { await p.locator("li[role=treeitem][tabindex=
 describe("G2-04 carte des compétences : création et clavier (F02)", () => {
   it("carte vide : message d'aide, première compétence, vues synchronisées, persistance", async () => {
     const p = await fresh(app);
-    await createProject(p, "Animer une réunion");
+    await createProject(p, "Animer une réunion", "carte");
     expect(await p.textContent("#h-carte + p + .map")).toContain("La carte est vide");
     expect(await p.textContent("details.outline pre")).toContain("(carte vide)");
     await p.getByRole("button", { name: "Ajouter une compétence principale" }).click();
@@ -42,12 +42,13 @@ describe("G2-04 carte des compétences : création et clavier (F02)", () => {
     await waitSaved(p, (d) => d.entities.nodes.length === 1)();
     await p.reload(); await p.waitForSelector("ul[role=tree]");
     expect(await labels(p)).toEqual(["Conduire une réunion efficace"]);
+    await goSpace(p, "vue");
     expect(await p.textContent("dl.sum")).toContain("Compétences et composantes1");
   });
 
   it("construction et réorganisation au clavier seul (ajout, frère, déplacement, renommage), identifiants conservés", async () => {
     const p = await fresh(app);
-    await createProject(p, "Carte clavier");
+    await createProject(p, "Carte clavier", "carte");
     await p.getByRole("button", { name: "Ajouter une compétence principale" }).click();
     await typeLabel(p, "Racine");
     await p.keyboard.press("a"); await typeLabel(p, "Préparer");
@@ -95,7 +96,7 @@ describe("G2-04 carte des compétences : création et clavier (F02)", () => {
 
   it("sans clavier : la barre d'actions et la liste « Déplacer sous » font tout (aucun glisser-déposer)", async () => {
     const p = await fresh(app);
-    await createProject(p, "Carte souris");
+    await createProject(p, "Carte souris", "carte");
     await p.getByRole("button", { name: "Ajouter une compétence principale" }).click();
     await typeLabel(p, "Racine");
     await p.getByRole("button", { name: "Ajouter une branche", exact: true }).click(); await typeLabel(p, "Alpha");
@@ -115,7 +116,7 @@ describe("G2-04 carte des compétences : création et clavier (F02)", () => {
 
   it("déplacement vers une descendante refusé (cycle), structure inchangée", async () => {
     const p = await fresh(app);
-    await createProject(p, "Cycle");
+    await createProject(p, "Cycle", "carte");
     await p.getByRole("button", { name: "Ajouter une compétence principale" }).click(); await typeLabel(p, "A");
     await p.keyboard.press("a"); await typeLabel(p, "B");
     await p.keyboard.press("a"); await typeLabel(p, "C");
@@ -147,7 +148,6 @@ describe("G2-04 suppression liée, annulation et restauration (T14), renommage p
     await p.keyboard.press("Delete");
     await p.locator("dialog button", { hasText: "Supprimer la branche" }).click();
     expect(await labels(p)).toEqual(["Gérer un désaccord professionnel", "Identifier les faits", "Convenir d’une action"]);
-    expect(await p.textContent("dl.sum")).toContain("Objectifs3");
     const objId = before.entities.objectives.find((o: any) => o.label === "Reformuler un désaccord sans jugement").id;
     await waitSaved(p, (d) => d.entities.nodes.length === 3 && d.entities.objectives.find((o: any) => o.id === objId).nodeIds.length === 0)();
     expect(await p.evaluate(() => document.activeElement?.getAttribute("role"))).toBe("treeitem");
@@ -161,11 +161,13 @@ describe("G2-04 suppression liée, annulation et restauration (T14), renommage p
     expect(await labels(p)).toHaveLength(4);
     const restored = await savedData(p, id);
     expect(restored.relations.nodeRelations).toHaveLength(3);
+    await goSpace(p, "vue"); // la suppression n'a jamais supprimé d'objectif
+    expect(await p.textContent("dl.sum")).toContain("Objectifs3");
   });
 
   it("suppression d'un parent en gardant ses sous-éléments : ils prennent sa place, dans l'ordre", async () => {
     const p = await fresh(app);
-    await createProject(p, "Garder");
+    await createProject(p, "Garder", "carte");
     await p.getByRole("button", { name: "Ajouter une compétence principale" }).click(); await typeLabel(p, "R");
     await p.keyboard.press("a"); await typeLabel(p, "Avant");
     await p.keyboard.press("Shift+A"); await typeLabel(p, "Parent");
@@ -181,7 +183,7 @@ describe("G2-04 suppression liée, annulation et restauration (T14), renommage p
 
   it("suppression d'une feuille sans dépendance : immédiate et annulable", async () => {
     const p = await fresh(app);
-    await createProject(p, "Feuille");
+    await createProject(p, "Feuille", "carte");
     await p.getByRole("button", { name: "Ajouter une compétence principale" }).click(); await typeLabel(p, "R");
     await p.keyboard.press("a"); await typeLabel(p, "Feuille");
     await p.keyboard.press("Delete");
@@ -209,18 +211,22 @@ describe("G2-04 suppression liée, annulation et restauration (T14), renommage p
     const after = await savedData(p, id);
     expect(after.entities.nodes.map((n: any) => n.id)).toEqual(before.entities.nodes.map((n: any) => n.id));
     expect(after.entities.objectives.map((o: any) => [o.id, o.nodeIds])).toEqual(before.entities.objectives.map((o: any) => [o.id, o.nodeIds]));
+    await goSpace(p, "export");
     const exported = await download(p, () => p.getByRole("button", { name: "Exporter en JSON" }).click());
     expect(JSON.parse(exported).entities.nodes.find((n: any) => n.id === c2).label).toBe("Distinguer les faits des opinions");
+    await goSpace(p, "carte");
     await p.reload(); await p.waitForSelector("ul[role=tree]");
     expect(await labels(p)).toContain("Distinguer les faits des opinions");
   });
 
   it("l'historique ne défait jamais une modification de la fiche saisie entre-temps", async () => {
     const p = await fresh(app);
-    await createProject(p, "Titre A");
+    await createProject(p, "Titre A", "carte");
     await p.getByRole("button", { name: "Ajouter une compétence principale" }).click(); await typeLabel(p, "Racine");
+    await goSpace(p, "fiche");
     await p.getByLabel("Titre", { exact: true }).fill("Titre B");
     await p.waitForFunction(() => document.querySelector("h1")?.textContent === "Titre B");
+    await goSpace(p, "carte");
     await p.locator("li[role=treeitem][tabindex='0']").focus();
     await p.keyboard.press("Control+z"); // ajout et saisie de l'intitulé ne forment qu'une seule étape d'annulation
     expect(await labels(p)).toEqual([]);
@@ -236,6 +242,7 @@ describe("G2-04 grande carte (T06) et exports graphiques", () => {
     await upload(p, text);
     await p.waitForSelector(".proj");
     await p.getByRole("button", { name: "Ouvrir", exact: true }).click();
+    await goSpace(p, "carte");
     await p.waitForSelector("ul[role=tree]");
     expect(await p.$$eval("li[role=treeitem]", (l) => l.length)).toBe(150);
     expect(await p.$$eval(".svgbox [data-node]", (n) => n.length)).toBe(150);
@@ -370,7 +377,7 @@ describe("G2-04b petits « + » sur la carte : enfant, frère, parent (comme un 
 
   it("au clavier : P ajoute un parent, Maj+A un frère après, et le bouton « Ajouter un parent » de la barre", async () => {
     const p = await fresh(app);
-    await createProject(p, "Clavier plus");
+    await createProject(p, "Clavier plus", "carte");
     await p.getByRole("button", { name: "Ajouter une compétence principale" }).click(); await typeLabel(p, "A");
     await p.keyboard.press("a"); await typeLabel(p, "B");
     await p.keyboard.press("Shift+A"); await typeLabel(p, "C");

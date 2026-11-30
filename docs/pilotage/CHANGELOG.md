@@ -8,6 +8,10 @@
 - Historique annuler et rétablir (100 étapes, en mémoire) qui ne défait jamais la fiche ; enregistrement différé (une rafale d'opérations donne une sauvegarde) ; ajout puis saisie de l'intitulé = une seule annulation.
 - Construction unique de l'application avant tous les tests de bout en bout (`vitest.config.ts`, `tests/global-build.ts`). 200 tests.
 
+## G2-15 : 30/11/2026 (branche `g2/navigation`)
+- Page projet en six espaces (fragment d'URL), menu à gauche, barre d'onglets sur téléphone, vue d'ensemble avec jauges et « À regarder », mode guidé facultatif, objectifs repliables et onglet Grains.
+- 251 tests (8 de plus, 35 adaptés). Rapport `reports/G2-15_RAPPORT.md`, décision DEC-G2-012.
+
 ## G2-05 : 30/11/2026 (branche `g2/objectifs`)
 - Objectifs et grains en production : liens explicites aux compétences, couverture prévue, durée indicative de grain (jamais additionnée), suppression avec aperçu et détachement, suggestions explicables et facultatives, alertes non bloquantes.
 - « + Objectif » sur la carte (bouton, touche O, barre d'actions) ; historique commun carte et objectifs.

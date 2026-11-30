@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { Browser, BrowserContext, Page } from "playwright";
 import type { Server } from "node:http";
 import { playwright, serve, ROOT } from "../scripts/browser.ts";
+import { goSpace } from "./app-helpers.ts";
 import { canonicalize, importJson, exportJson, createProject } from "../src/domain/index.ts";
 
 let browser: Browser, server: Server, base: string;
@@ -32,6 +33,7 @@ const create = async (p: Page, title: string) => {
   await p.getByRole("button", { name: "Créer le projet" }).click();
   await p.waitForURL(/\/projet\/\?id=/);
   await p.waitForSelector("h1");
+  await goSpace(p, "fiche");
 };
 const projectId = (p: Page) => new URL(p.url()).searchParams.get("id")!;
 const upload = (p: Page, text: string, name = "projet.json") => p.setInputFiles('input[type="file"]', { name, mimeType: "application/json", buffer: Buffer.from(text) });
@@ -87,7 +89,7 @@ describe("G2-03 créer, ouvrir, enregistrer (F01)", () => {
     await page.waitForURL(/\/projet\/\?id=/);
     expect(await page.textContent("h1")).toBe("Animer une réunion efficace");
     expect(await page.textContent("main")).toContain("Aucune activité");
-    await page.reload(); await page.waitForSelector("h1");
+    await page.reload(); await page.waitForSelector("h1"); await goSpace(page, "fiche");
     expect(await page.textContent("h1")).toBe("Animer une réunion efficace");
     expect(await page.getByLabel("Besoin professionnel").inputValue()).toBe("Réunions trop longues");
     await page.goto(base + "/"); await page.waitForSelector(".proj");
@@ -131,7 +133,7 @@ describe("G2-03 créer, ouvrir, enregistrer (F01)", () => {
     }
     await page.reload(); await page.waitForSelector("h1");
     expect(await page.textContent("main")).toContain("Aucune sauvegarde externe");
-    await download(page, () => page.getByRole("button", { name: "Exporter en JSON" }).click());
+    await goSpace(page, "export"); await download(page, () => page.getByRole("button", { name: "Exporter en JSON" }).click());
     await page.waitForFunction(() => !document.body.textContent?.includes("Aucune sauvegarde externe"));
   });
 
@@ -176,6 +178,7 @@ describe("G2-03 export, import et refus (T08)", () => {
     await page.getByRole("button", { name: /Ouvrir l'exemple/ }).click();
     await page.waitForURL(/\/projet\/\?id=/); await page.waitForSelector("dl.sum");
     let name = "";
+    await goSpace(page, "export");
     const text = await (async () => {
       const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exporter en JSON" }).click()]);
       name = dl.suggestedFilename();
@@ -202,7 +205,7 @@ describe("G2-03 export, import et refus (T08)", () => {
     const { page } = await fresh();
     await create(page, "Projet à protéger");
     const id = projectId(page);
-    const text = await download(page, () => page.getByRole("button", { name: "Exporter en JSON" }).click());
+    await goSpace(page, "export"); const text = await download(page, () => page.getByRole("button", { name: "Exporter en JSON" }).click());
     const before = await rawRecord(page, id);
     await page.goto(base + "/"); await page.waitForSelector(".proj");
 
@@ -238,7 +241,7 @@ describe("G2-03 export, import et refus (T08)", () => {
     const { page } = await fresh();
     await create(page, "Original");
     const id = projectId(page);
-    const text = await download(page, () => page.getByRole("button", { name: "Exporter en JSON" }).click());
+    await goSpace(page, "export"); const text = await download(page, () => page.getByRole("button", { name: "Exporter en JSON" }).click());
     await page.goto(base + "/"); await page.waitForSelector(".proj");
     await upload(page, text);
     await page.waitForSelector("dialog[open]");

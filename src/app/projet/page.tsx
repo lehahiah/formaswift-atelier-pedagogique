@@ -1,13 +1,29 @@
 "use client";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { addObjective, duplicateProject, exportJson, summarizeProject, validateProject, type ProjectData } from "../../domain";
+import { addObjective, computeCoverage, duplicateProject, exportJson, summarizeProject, validateProject, type ProjectData } from "../../domain";
 import { loadProject, saveProject } from "../../storage/store";
 import { MindMapEditor } from "../components/MindMapEditor";
 import { ObjectivesEditor } from "../components/ObjectivesEditor";
 import { downloadText, formatDate, noteExport, noteSaveSafe, reminderFor, safeFilename } from "../lib/home";
 
 const HISTORY_LIMIT = 100;
+
+/** Espaces de travail du projet : une page à la fois, adressable par le fragment d'URL (#carte). */
+const SPACES = [
+  ["vue", "Vue d'ensemble"], ["fiche", "Fiche"], ["carte", "Carte"], ["objectifs", "Objectifs"], ["controles", "Contrôles"], ["export", "Export"],
+] as const;
+type Space = (typeof SPACES)[number][0];
+const ICONS: Record<Space, string> = {
+  vue: "M3 11l9-8 9 8M5 10v10h14V10",
+  fiche: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7",
+  carte: "M7.5 12H12c2 0 3-6 4.5-6M12 12c2 0 3 6 4.5 6M2.5 12a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M16.5 6a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M16.5 18a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0",
+  objectifs: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M10.800 12a1.200 1.200 0 1 0 2.400 0a1.200 1.200 0 1 0-2.400 0",
+  controles: "M12 3l9 16H3zM12 10v4M12 17v.5",
+  export: "M12 3v12M7 10l5 5 5-5M4 20h16",
+};
+const isSpace = (h: string): h is Space => SPACES.some(([k]) => k === h);
+const spaceFromHash = (): Space => { const h = typeof window === "undefined" ? "" : window.location.hash.slice(1); return isSpace(h) ? h : "vue"; };
 
 function Project() {
   const id = useSearchParams().get("id");
@@ -21,6 +37,9 @@ function Project() {
   const [reminder, setReminder] = useState<string | null>(null);
   const [histVersion, setHistVersion] = useState(0);
   const [focusObjective, setFocusObjective] = useState<string | null>(null);
+  const [space, setSpace] = useState<Space>("vue");
+  const [guided, setGuided] = useState(false);
+  const spaceReady = useRef(false);
   const dataRef = useRef<ProjectData | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -47,6 +66,24 @@ function Project() {
   const flush = useCallback(() => {
     if (mapTimer.current) { clearTimeout(mapTimer.current); mapTimer.current = null; if (dataRef.current) persist(dataRef.current); }
   }, [persist]);
+
+  /** Navigation entre espaces : le fragment d'URL fait foi (retour arrière, favori, lien direct). */
+  useEffect(() => {
+    const sync = () => setSpace(spaceFromHash());
+    sync();
+    try { setGuided(window.localStorage.getItem("atelier-guide") === "1"); } catch { /* stockage indisponible : mode libre */ }
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  useEffect(() => {
+    if (!spaceReady.current) { spaceReady.current = true; return; }
+    window.scrollTo(0, 0);
+    // le titre de l'espace reçoit le focus : une personne au clavier ou au lecteur d'écran sait où elle arrive
+    const h = document.getElementById(`h-${space === "vue" ? "synth" : space === "controles" ? "ctrl" : space === "export" ? "save" : space}`);
+    if (h && !(document.activeElement instanceof HTMLInputElement)) h.focus({ preventScroll: true });
+  }, [space]);
+  const go = useCallback((s: Space) => { if (window.location.hash === `#${s}`) setSpace(s); else window.location.hash = s; }, []);
+  const toggleGuided = useCallback(() => setGuided((g) => { const n = !g; try { window.localStorage.setItem("atelier-guide", n ? "1" : "0"); } catch { /* sans effet */ } return n; }), []);
 
   useEffect(() => {
     let alive = true;
@@ -138,80 +175,157 @@ function Project() {
   );
 
   const sum = summarizeProject(live);
+  const cov = computeCoverage(live);
+  const pc = (n: number, d: number) => (d === 0 ? 0 : Math.round((100 * n) / d));
+  const nObj = live.entities.objectives.length;
+  const linked = live.entities.objectives.filter((o) => o.nodeIds.length > 0).length;
+  const target = (code: string): Space => (/OBJECTIF|GRAIN/.test(code) ? "objectifs" : "controles");
+  const steps: { key: Space; label: string; done: boolean }[] = [
+    { key: "fiche", label: "Besoin", done: Boolean(live.project.need) },
+    { key: "carte", label: "Compétences", done: live.entities.nodes.length > 1 },
+    { key: "objectifs", label: "Objectifs", done: nObj > 0 },
+    { key: "controles", label: "Contrôles", done: nObj > 0 && warnings.length === 0 },
+    { key: "export", label: "Export", done: false },
+  ];
+  const current = steps.findIndex((x) => !x.done);
+  const counts: Partial<Record<Space, number>> = { carte: live.entities.nodes.length, objectifs: nObj, controles: warnings.length };
+  const Meter = ({ label, n, d }: { label: string; n: number; d: number }) => (
+    <div className="card meter"><span className="lbl">{label}</span><span className="big">{n} sur {d}</span><div className="track" aria-hidden="true"><i style={{ width: `${pc(n, d)}%` }} /></div></div>
+  );
+  const undoProps = { onUndo: undo, onRedo: redo, canUndo: history.current.length > 0 && histVersion >= 0, canRedo: future.current.length > 0 && histVersion >= 0 };
+
   return (
-    <>
-      <p><a href="/">← Tous mes projets</a></p>
-      <header>
-        <h1>{live.project.title}</h1>
-        <div className="bar" aria-hidden="true" />
-        <p className="meta">Dernier enregistrement : {formatDate(state.savedAt)}</p>
-      </header>
-
-      <div role="status" aria-live="polite" className="sr">{status}</div>
-      {state.recovered && <p className="notice" role="alert">La dernière sauvegarde de ce projet était altérée : la version précédente a été restaurée. Le fichier altéré est conservé dans le navigateur.</p>}
-      {problem && <p className="notice" role="alert">{problem}</p>}
-      {reminder && <p className="notice">{reminder}</p>}
-
-      <section className="card" aria-labelledby="h-fiche">
-        <h2 id="h-fiche">Fiche du projet</h2>
-        <label className="f">Titre
-          <input type="text" value={title} onChange={(e) => edit("title", e.target.value)} autoComplete="off" />
-        </label>
-        <div className="grid">
-          <label className="f">Besoin professionnel <span className="hint">Facultatif</span>
-            <textarea value={need} onChange={(e) => edit("need", e.target.value)} />
-          </label>
-          <label className="f">Public visé <span className="hint">Facultatif</span>
-            <textarea value={audience} onChange={(e) => edit("audience", e.target.value)} />
-          </label>
+    <div className="pshell">
+      <nav className="pnav" aria-label="Espaces du projet">
+        {SPACES.map(([k, l]) => (
+          <a key={k} href={`#${k}`} aria-current={space === k ? "page" : undefined} onClick={(e) => { e.preventDefault(); go(k); }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[k]} /></svg>
+            <span className="lbl">{l}</span>
+            {counts[k] !== undefined && <span className={`count${k === "controles" && counts[k] ? " alert" : ""}`}>{counts[k]}</span>}
+          </a>
+        ))}
+      </nav>
+      <div className="pmain">
+        <div className="phead">
+          <p><a href="/">← Tous mes projets</a></p>
+          <div className="row between">
+            <h1>{live.project.title}</h1>
+            <button type="button" className="secondary sm" aria-pressed={guided} onClick={toggleGuided}>Mode guidé</button>
+          </div>
+          <div className="bar" aria-hidden="true" />
+          <p className="meta">Dernier enregistrement : {formatDate(state.savedAt)}</p>
         </div>
-        <p className="meta" aria-hidden="true">{status}</p>
-      </section>
 
-      <section className="card" aria-labelledby="h-carte">
-        <h2 id="h-carte">Carte des compétences</h2>
-        <p className="meta">Décomposez la situation professionnelle visée en compétences et composantes. L'ordre et la profondeur sont libres : une branche ne correspond pas forcément à un module.</p>
-        <MindMapEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} onUndo={undo} onRedo={redo} canUndo={history.current.length > 0 && histVersion >= 0} canRedo={future.current.length > 0 && histVersion >= 0}
-          onAddObjective={(nodeId) => { const cur = dataRef.current; if (!cur) return; const r = addObjective(cur, "Nouvel objectif", [nodeId]); if (r.ok) { changeMap(r.data); setFocusObjective(r.id ?? null); } }} />
-      </section>
+        <div role="status" aria-live="polite" className="sr">{status}</div>
+        {state.recovered && <p className="notice" role="alert">La dernière sauvegarde de ce projet était altérée : la version précédente a été restaurée. Le fichier altéré est conservé dans le navigateur.</p>}
+        {problem && <p className="notice" role="alert">{problem}</p>}
+        {reminder && <p className="notice">{reminder}</p>}
 
-      <section className="card" aria-labelledby="h-objectifs">
-        <h2 id="h-objectifs">Objectifs et grains</h2>
-        <ObjectivesEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} onUndo={undo} onRedo={redo}
-          canUndo={history.current.length > 0 && histVersion >= 0} canRedo={future.current.length > 0 && histVersion >= 0}
-          focusObjectiveId={focusObjective} onFocused={() => setFocusObjective(null)} />
-      </section>
-
-      <section className="card" aria-labelledby="h-synth">
-        <h2 id="h-synth">Synthèse</h2>
-        <dl className="sum">
-          <div><dt>Compétences et composantes</dt><dd>{sum.nodes}</dd></div>
-          <div><dt>Objectifs</dt><dd>{sum.objectives}</dd></div>
-          <div><dt>Activités</dt><dd>{sum.activities}</dd></div>
-          <div><dt>Ressources</dt><dd>{sum.resources}</dd></div>
-          <div><dt>Variantes</dt><dd>{sum.variants}</dd></div>
-          <div><dt>Durée prévue</dt><dd>{sum.durationLabel}{!sum.durationComplete ? " (partielle)" : ""}</dd></div>
-        </dl>
-        {sum.activities === 0 && <p className="meta">Aucune activité pour l'instant : les objectifs et le scénario s'ajouteront dans les prochains lots de l'atelier.</p>}
-      </section>
-
-      <section className="card" aria-labelledby="h-ctrl">
-        <h2 id="h-ctrl">Contrôles</h2>
-        {warnings.length === 0 ? <p className="meta">Aucune alerte de conception.</p> : (
-          <ul className="errs">{warnings.map((w, i) => <li key={i}>{w.message}</li>)}</ul>
+        {space === "vue" && (
+          <>
+            {guided && (
+              <section className="card" aria-labelledby="h-guide">
+                <h2 id="h-guide" tabIndex={-1}>Parcours guidé</h2>
+                <p className="meta">Cinq étapes, dans l'ordre conseillé. Vous pouvez en sortir à tout moment avec « Mode guidé ».</p>
+                <ol className="steps">
+                  {steps.map((x, i) => (
+                    <li key={x.key} data-state={x.done ? "done" : i === current ? "now" : "todo"}>
+                      <button type="button" className="step" onClick={() => go(x.key)} aria-current={i === current ? "step" : undefined}>
+                        <small>Étape {i + 1}{x.done ? ", faite" : i === current ? ", en cours" : ""}</small><b>{x.label}</b>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+            <section className="card" aria-labelledby="h-synth">
+              <h2 id="h-synth" tabIndex={-1}>Vue d'ensemble</h2>
+              <div className="meters">
+                <Meter label="Objectifs liés à une compétence" n={linked} d={nObj} />
+                <Meter label="Objectifs avec une activité" n={cov.activities.numerator} d={cov.activities.denominator} />
+                <Meter label="Objectifs avec une évaluation" n={cov.assessments.numerator} d={cov.assessments.denominator} />
+              </div>
+              <dl className="sum">
+                <div><dt>Compétences et composantes</dt><dd>{sum.nodes}</dd></div>
+                <div><dt>Objectifs</dt><dd>{sum.objectives}</dd></div>
+                <div><dt>Activités</dt><dd>{sum.activities}</dd></div>
+                <div><dt>Ressources</dt><dd>{sum.resources}</dd></div>
+                <div><dt>Variantes</dt><dd>{sum.variants}</dd></div>
+                <div><dt>Durée prévue</dt><dd>{sum.durationLabel}{!sum.durationComplete ? " (partielle)" : ""}</dd></div>
+              </dl>
+              {sum.activities === 0 && <p className="meta">Aucune activité pour l'instant : les objectifs et le scénario s'ajouteront dans les prochains lots de l'atelier.</p>}
+            </section>
+            <section className="card" aria-labelledby="h-watch">
+              <h2 id="h-watch">À regarder</h2>
+              {warnings.length === 0 ? <p className="meta">Aucune alerte de conception.</p> : (
+                <ul className="plain watch">
+                  {warnings.slice(0, 3).map((w, i) => (
+                    <li key={i}><span>{w.message}</span><button type="button" className="secondary sm" onClick={() => go(target(w.code))}>Voir</button></li>
+                  ))}
+                </ul>
+              )}
+              {warnings.length > 3 && <p className="meta">{warnings.length - 3} autre(s) dans l'espace Contrôles.</p>}
+            </section>
+          </>
         )}
-        <p className="meta">Ces conseils sont facultatifs et ne bloquent rien.</p>
-      </section>
 
-      <section className="card" aria-labelledby="h-save">
-        <h2 id="h-save">Sauvegarde et copie</h2>
-        <p className="meta">Ce projet est enregistré dans ce navigateur, qui peut l'effacer (données de site supprimées, mode privé). Le fichier JSON exporté est la vraie sauvegarde.</p>
-        <div className="row">
-          <button type="button" onClick={() => void onExport()}>Exporter en JSON</button>
-          <button type="button" className="secondary" onClick={() => void onDuplicate()}>Dupliquer ce projet</button>
-        </div>
-      </section>
-    </>
+        {space === "fiche" && (
+          <section className="card" aria-labelledby="h-fiche">
+            <h2 id="h-fiche" tabIndex={-1}>Fiche du projet</h2>
+            <label className="f">Titre
+              <input type="text" value={title} onChange={(e) => edit("title", e.target.value)} autoComplete="off" />
+            </label>
+            <div className="grid">
+              <label className="f">Besoin professionnel <span className="hint">Facultatif</span>
+                <textarea value={need} onChange={(e) => edit("need", e.target.value)} />
+              </label>
+              <label className="f">Public visé <span className="hint">Facultatif</span>
+                <textarea value={audience} onChange={(e) => edit("audience", e.target.value)} />
+              </label>
+            </div>
+            <p className="meta" aria-hidden="true">{status}</p>
+          </section>
+        )}
+
+        {space === "carte" && (
+          <section className="card" aria-labelledby="h-carte">
+            <h2 id="h-carte" tabIndex={-1}>Carte des compétences</h2>
+            <p className="meta">Décomposez la situation professionnelle visée en compétences et composantes. L'ordre et la profondeur sont libres : une branche ne correspond pas forcément à un module.</p>
+            <MindMapEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} {...undoProps}
+              onAddObjective={(nodeId) => { const cur = dataRef.current; if (!cur) return; const r = addObjective(cur, "Nouvel objectif", [nodeId]); if (r.ok) { changeMap(r.data); setFocusObjective(r.id ?? null); go("objectifs"); } }} />
+          </section>
+        )}
+
+        {space === "objectifs" && (
+          <section className="card" aria-labelledby="h-objectifs">
+            <h2 id="h-objectifs" tabIndex={-1}>Objectifs et grains</h2>
+            <ObjectivesEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} {...undoProps}
+              focusObjectiveId={focusObjective} onFocused={() => setFocusObjective(null)} />
+          </section>
+        )}
+
+        {space === "controles" && (
+          <section className="card" aria-labelledby="h-ctrl">
+            <h2 id="h-ctrl" tabIndex={-1}>Contrôles</h2>
+            {warnings.length === 0 ? <p className="meta">Aucune alerte de conception.</p> : (
+              <ul className="errs">{warnings.map((w, i) => <li key={i}>{w.message} <button type="button" className="secondary sm" onClick={() => go(target(w.code))}>Voir</button></li>)}</ul>
+            )}
+            <p className="meta">Ces conseils sont facultatifs et ne bloquent rien.</p>
+          </section>
+        )}
+
+        {space === "export" && (
+          <section className="card" aria-labelledby="h-save">
+            <h2 id="h-save" tabIndex={-1}>Sauvegarde et copie</h2>
+            <p className="meta">Ce projet est enregistré dans ce navigateur, qui peut l'effacer (données de site supprimées, mode privé). Le fichier JSON exporté est la vraie sauvegarde.</p>
+            <div className="row">
+              <button type="button" onClick={() => void onExport()}>Exporter en JSON</button>
+              <button type="button" className="secondary" onClick={() => void onDuplicate()}>Dupliquer ce projet</button>
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
   );
 }
 

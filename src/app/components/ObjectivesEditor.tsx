@@ -34,6 +34,8 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
   const [delObj, setDelObj] = useState<string | null>(null);
   const [delGrain, setDelGrain] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [tab, setTab] = useState<"objectifs" | "grains">("objectifs");
+  const [open, setOpen] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
 
   const cov = useMemo(() => computeCoverage(data), [data]);
@@ -44,11 +46,12 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
 
   useEffect(() => {
     if (!focusObjectiveId) return;
+    if (tab !== "objectifs" || open !== focusObjectiveId) { setTab("objectifs"); setOpen(focusObjectiveId); return; } // la ligne s'ouvre, puis la saisie reçoit le focus
     const input = root.current?.querySelector<HTMLInputElement>(`#obj-label-${CSS.escape(focusObjectiveId)}`);
     if (!input) return;
     input.focus(); input.select(); input.scrollIntoView({ block: "center" });
     onFocused();
-  }, [focusObjectiveId, data, onFocused]);
+  }, [focusObjectiveId, data, onFocused, tab, open]);
 
   function apply(r: OpResult, message: string, coalesce = false) {
     if (r.ok) { onChange(r.data, message, coalesce); setNotice(message); } else setNotice(r.reason);
@@ -59,7 +62,7 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
     if (!newLabel.trim()) { setNotice("Saisissez l'intitulé de l'objectif."); return; }
     const r = addObjective(data, newLabel, newNode ? [newNode] : []);
     apply(r, `Objectif ajouté : ${newLabel.trim()}`);
-    if (r.ok) { setNewLabel(""); setNewNode(""); }
+    if (r.ok) { setNewLabel(""); setNewNode(""); setOpen(r.id ?? null); }
   }
   function createGrain(e: React.FormEvent) {
     e.preventDefault();
@@ -95,6 +98,12 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
         <button type="button" className="secondary sm" disabled={!canRedo} onClick={onRedo}>Rétablir</button>
       </div>
 
+      <div className="seg" role="tablist" aria-label="Objectifs ou grains">
+        <button type="button" role="tab" aria-selected={tab === "objectifs"} onClick={() => setTab("objectifs")}>Objectifs ({n})</button>
+        <button type="button" role="tab" aria-selected={tab === "grains"} onClick={() => setTab("grains")}>Grains ({data.entities.grains.length})</button>
+      </div>
+
+      {tab === "objectifs" && <>
       <form onSubmit={create} className="newobj">
         <label className="f">Nouvel objectif
           <input type="text" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} autoComplete="off" placeholder="Commencez par un verbe d'action : Identifier, Reformuler, Rédiger…" />
@@ -111,14 +120,23 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
       {n === 0 ? (
         <p className="meta">Aucun objectif pour l'instant. Vous pouvez aussi en créer un depuis la carte : sélectionnez un nœud puis « Ajouter un objectif ».</p>
       ) : (
-        <ul className="plain">
+        <ul className="plain objrows">
           {data.entities.objectives.map((o) => {
             const c = cov.byObjective[o.id];
             const grains = data.entities.grains.filter((g) => g.objectiveIds.includes(o.id));
             const advices = adviseObjective(o.label).filter((a) => !dismissed.has(`${o.id}:${a.code}`));
             const free = nodes.filter((x) => !o.nodeIds.includes(x.id));
+            const isOpen = open === o.id;
+            const covered = o.nodeIds.length > 0 && (c?.activityIds.length ?? 0) > 0 && (c?.assessmentIds.length ?? 0) > 0 && adviseObjective(o.label).length === 0;
             return (
-              <li key={o.id} className="proj objcard" data-objective={o.id}>
+              <li key={o.id} className="objrow objcard" data-objective={o.id} data-label={o.label} data-open={isOpen}>
+                <button type="button" className="objhead" aria-expanded={isOpen} aria-controls={`obj-detail-${o.id}`} onClick={() => setOpen(isOpen ? null : o.id)}>
+                  <span><span className="t">{o.label}</span><span className="sub">{o.nodeIds.length ? o.nodeIds.map(nodeLabel).join(", ") : "Aucune compétence liée"}</span></span>
+                  <span className="badges"><span className="badge">{c?.activityIds.length ?? 0} activité(s)</span><span className="badge">{c?.assessmentIds.length ?? 0} évaluation(s)</span></span>
+                  <span className={covered ? "pillok" : "pillwatch"}>{covered ? "Couvert" : "À regarder"}</span>
+                  <svg className="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                </button>
+                {isOpen && <div className="objdetail" id={`obj-detail-${o.id}`}>
                 <label className="f">Intitulé de l'objectif
                   <input id={`obj-label-${o.id}`} key={o.label} type="text" defaultValue={o.label} autoComplete="off"
                     onBlur={(e) => { if (e.currentTarget.value.trim() && e.currentTarget.value.trim() !== o.label) apply(renameObjective(data, o.id, e.currentTarget.value), `Objectif renommé : ${e.currentTarget.value.trim()}`, focusObjectiveId === o.id); }}
@@ -160,12 +178,16 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
                 )}
 
                 <div className="row"><button type="button" className="secondary sm" onClick={() => (previewDeleteObjective(data, o.id).hasDependents ? setDelObj(o.id) : apply(deleteObjective(data, o.id), `Objectif supprimé : ${o.label}. Vous pouvez annuler.`))}>Supprimer l'objectif</button></div>
+                </div>}
               </li>
             );
           })}
         </ul>
       )}
 
+      </>}
+
+      {tab === "grains" && <>
       <h3>Grains d'apprentissage</h3>
       <p className="meta">Un grain est un élément d'apprentissage réutilisable. Il peut servir plusieurs objectifs ; sa durée indicative n'est jamais ajoutée à celle des activités.</p>
       <form onSubmit={createGrain} className="newobj">
@@ -224,6 +246,8 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
           })}
         </ul>
       )}
+
+      </>}
 
       <ConfirmDialog open={delObj !== null} title="Supprimer cet objectif ?" onCancel={() => setDelObj(null)}
         actions={[

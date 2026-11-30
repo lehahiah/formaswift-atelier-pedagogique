@@ -34,14 +34,24 @@ export const rawRecord = (p: Page, id: string) => p.evaluate((i) => new Promise<
 export const savedData = async (p: Page, id: string) => JSON.parse((await rawRecord(p, id)).current.text);
 /** Attend la fin de l'enregistrement différé (600 ms) puis de l'écriture. */
 export const settled = (p: Page) => p.waitForFunction(() => document.body.textContent?.includes("Enregistré à"), undefined, { timeout: 8000 });
-export async function createProject(p: Page, title: string) {
+const HEADING: Record<string, string> = { vue: "h-synth", fiche: "h-fiche", carte: "h-carte", objectifs: "h-objectifs", controles: "h-ctrl", export: "h-save" };
+export async function createProject(p: Page, title: string, space: keyof typeof HEADING = "fiche") {
   await p.getByLabel("Titre du projet").fill(title);
   await p.getByRole("button", { name: "Créer le projet" }).click();
   await p.waitForURL(/\/projet\/\?id=/);
   await p.waitForSelector("h1");
+  await goSpace(p, space);
 }
-export async function openExample(p: Page) {
+/** Va dans un espace du projet (navigation par fragment d'URL, comme le menu). */
+export async function goSpace(p: Page, space: keyof typeof HEADING) {
+  await p.evaluate((h) => { window.location.hash = h; }, space);
+  await p.waitForSelector(`#${HEADING[space]}`);
+}
+/** Ouvre l'exemple T01 et arrive dans l'espace demandé (la carte par défaut, pour les tests historiques). */
+export async function openExample(p: Page, space: keyof typeof HEADING = "carte") {
   await p.getByRole("button", { name: /Ouvrir l'exemple/ }).click();
   await p.waitForURL(/\/projet\/\?id=/);
-  await p.waitForSelector("ul[role=tree]");
+  await p.waitForSelector("#h-synth");
+  await goSpace(p, space);
+  if (space === "carte") await p.waitForSelector("ul[role=tree]");
 }

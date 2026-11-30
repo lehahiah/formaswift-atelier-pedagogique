@@ -36,7 +36,7 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 
 | G2-13 | P1 | Retirer l'italique des exports (notes, avertissements) : DEC-G2-009 | | aucun italique dans Word et PDF |
 | G2-14 | P1 | Étudier l'impression du navigateur comme voie « PDF balisé » (DEC-G2-004) | G2-03 | PDF obtenu, balisage vérifié avec un outil, ou abandon motivé |
-| G2-15 | P1 | Fiche projet : mode guidé et mode libre, navigation entre espaces (cahier §2) | G2-04 | T11 préparé |
+| G2-15 | P1 | Fiche projet : mode guidé et mode libre, navigation entre espaces (cahier §2) | G2-04 | T11 préparé. **Accepté techniquement (30/11)** : six espaces, menu à gauche, mode guidé ; voir `reports/G2-15_RAPPORT.md` |
 | G2-16 | P1 | Suppression d'une variante, comparaison de variantes (hors G2-01) | G2-03 | T09 complet |
 
 | G2-17 | P1 | Carte de plus de 500 nœuds : virtualisation de l'arbre et de la liste « Déplacer sous » (non testé au-delà de 150) | G2-04 | mesures à 500 et 1000 nœuds |
@@ -44,6 +44,7 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-19 | P1 | Persistance de l'historique d'annulation ; avertissement d'édition simultanée entre onglets | G2-04 | tests à deux onglets |
 
 | G2-20 | P1 | Essai des « + » et de la carte sur un téléphone réel (portrait et paysage) ; vérifier le seuil du conseil de rotation | G2-04b | constat sur appareil |
+| G2-21 | P1 | Carte : panneau du nœud sélectionné, barre d'outils allégée, sélection conservée entre espaces ; bandeau fixe de couverture | G2-15 | maquette `SwzpcNSWeokxMgPx7SNqfc` |
 
 ## Reste du backlog G0 (inchangé)
 
