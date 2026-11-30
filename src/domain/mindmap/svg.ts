@@ -1,4 +1,4 @@
-import type { ProjectData } from "../../../src/domain/index.ts";
+import type { ProjectData } from "../index.ts";
 import { buildView, countNodes, flatten, nodeCoverage, type TreeNode } from "./model.ts";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

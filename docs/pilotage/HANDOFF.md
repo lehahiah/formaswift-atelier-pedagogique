@@ -4,12 +4,13 @@
 1. `AGENTS.md`. 2. `reports/G1_RAPPORT_FAISABILITE.md`. 3. `reports/G1_RELECTURE_CONTRADICTOIRE.md`. 4. `docs/pilotage/BACKLOG.md` (section G2). 5. `docs/decisions/`.
 
 ## État réel
-- **G2-03 (30/11)** : premier code de production. Application Next.js 16.4.6 en export statique (`src/app`), domaine `src/domain`, stockage `src/storage` ; création, reprise, import, export, duplication et suppression annulable de projets ; 188 tests (dont 18 de bout en bout). Branche `g2/production` (issue de `g2/zod-mini`). Voir `reports/G2-03_RAPPORT.md`. **Décisions de la direction du 30/11 consignées (DEC-G2-004 à 010).**
-- **G2-02 (30/11)** : validateurs et enveloppe sur `zod/mini`, garde de poids automatique. Branche `g2/zod-mini` (issue de `g2/schema-complet`), 188 tests. Voir `reports/G2-02_RAPPORT.md`.
-- **G2-01 (30/11)** : schéma `atelier-0.2` (variantes, parcours, sessions, interventions, accompagnement, plans FOAD et AFEST, liens d'évaluation explicites), migration depuis 0.1, calculs par variante, duplication de variante. Branche `g2/schema-complet` (issue de `g1/faisabilite`), 188 tests. Voir `reports/G2-01_RAPPORT.md` et `docs/specifications/SCHEMA_ATELIER_0.2.md`. **Lancé sans que G2-00 (arbitrages) soit levé.**
+- **G2-04 (30/11)** : carte des compétences en production (éditeur dans la fiche projet : arbre au clavier, boutons, déplacement par liste, SVG, version textuelle, annuler et rétablir). 200 tests (dont 12 de bout en bout pour la carte). Branche `g2/carte` (issue de `g2/production`). Voir `reports/G2-04_RAPPORT.md`.
+- **G2-03 (30/11)** : premier code de production. Application Next.js 16.4.6 en export statique (`src/app`), domaine `src/domain`, stockage `src/storage` ; création, reprise, import, export, duplication et suppression annulable de projets ; 200 tests (dont 18 de bout en bout). Branche `g2/production` (issue de `g2/zod-mini`). Voir `reports/G2-03_RAPPORT.md`. **Décisions de la direction du 30/11 consignées (DEC-G2-004 à 010).**
+- **G2-02 (30/11)** : validateurs et enveloppe sur `zod/mini`, garde de poids automatique. Branche `g2/zod-mini` (issue de `g2/schema-complet`), 200 tests. Voir `reports/G2-02_RAPPORT.md`.
+- **G2-01 (30/11)** : schéma `atelier-0.2` (variantes, parcours, sessions, interventions, accompagnement, plans FOAD et AFEST, liens d'évaluation explicites), migration depuis 0.1, calculs par variante, duplication de variante. Branche `g2/schema-complet` (issue de `g1/faisabilite`), 200 tests. Voir `reports/G2-01_RAPPORT.md` et `docs/specifications/SCHEMA_ATELIER_0.2.md`. **Lancé sans que G2-00 (arbitrages) soit levé.**
 - Dépôt privé `lehahiah/formaswift-atelier-pedagogique`. `main` : structure initiale. Travail G1 : branche `g1/faisabilite`. **Aucune pull request créée, aucun déploiement, aucune publication.**
 - G1-01 à G1-05 : accepté techniquement avec réserves (voir rapport). G1-06 : rapport produit, **relecture non indépendante**.
-- 188 tests, 188 réussis (`npm test`). Aucune anomalie bloquante ouverte.
+- 200 tests, 200 réussis (`npm test`). Aucune anomalie bloquante ouverte.
 - Aucun code de production : `src/` est vide. Les spikes sont jetables.
 
 ## Fichiers produits
@@ -27,7 +28,7 @@ Microsoft Word, lecteur d'écran, Firefox, Safari, PDF/UA, test novice (T11), ch
 4. **Fixture Drive** : l'original est incohérent avec le modèle (voir relecture) ; faut-il la corriger côté Drive ?
 
 ## Prochaine action concrète
-**G2-04** (carte mentale et granularisation en production : T06, T13, T14) sur accord de la direction. En parallèle, côté humain : ouvrir un Word produit dans Microsoft Word et essayer l'application avec un lecteur d'écran (G2-06, G2-07).
+**G2-05** (objectifs et grains : liens explicites, couverture, T01) sur accord de la direction. En parallèle, côté humain : ouvrir un Word produit dans Microsoft Word et essayer l'application avec un lecteur d'écran (G2-06, G2-07).
 
 *Ancienne rédaction, conservée pour mémoire :*
 Faire trancher les points 1 à 3 (notamment l'écart au modèle V0.1, désormais réduit par DEC-G2-001), puis G2-02 (brancher les validateurs sur `zod/mini`), en parallèle de G2-07 (ouverture des DOCX dans Word par une personne). G2-03 (code de production) ne démarre qu'après.

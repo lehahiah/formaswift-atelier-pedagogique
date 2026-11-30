@@ -3,7 +3,7 @@
  * Opérations pures sur ProjectData : aucune dépendance à une bibliothèque graphique.
  * La carte est une PROJECTION du graphe nodes + relations « decompose » (jamais une seconde saisie).
  */
-import { findCycle, variantActivities, variantAssessments, type ProjectData } from "../../../src/domain/index.ts";
+import { findCycle, variantActivities, variantAssessments, type ProjectData } from "../index.ts";
 
 export interface TreeNode {
   id: string;
@@ -217,7 +217,9 @@ export function toOutline(d: ProjectData, collapsed: ReadonlySet<string> = new S
   const cov = nodeCoverage(d);
   return flatten(view.roots, collapsed).map((n) => {
     const c = cov.get(n.id)!;
-    const extra = c.objectiveIds.length ? ` [objectifs : ${c.objectiveIds.join(", ")} ; ${c.state}]` : ` [${c.state}]`;
+    // les objectifs sont nommés par leur libellé : un identifiant technique ne dit rien à l'utilisateur
+    const names = c.objectiveIds.map((id) => d.entities.objectives.find((o) => o.id === id)?.label ?? id);
+    const extra = names.length ? ` [objectifs : ${names.join(" ; ")} ; ${c.state}]` : ` [${c.state}]`;
     const fold = n.children.length && collapsed.has(n.id) ? " (replié)" : "";
     return `${"  ".repeat(n.depth)}- ${n.label}${extra}${fold}`;
   });

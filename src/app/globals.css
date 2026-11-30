@@ -50,3 +50,27 @@ dialog::backdrop { background: rgba(10, 20, 24, .55); }
 dialog h2 { margin-bottom: 8px; }
 .sr { position: absolute; left: -9999px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* Carte des compétences */
+.map { display: flex; flex-direction: column; gap: 14px; }
+.mapnotice { min-height: 1.4em; font-size: .95rem; color: var(--muted); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+button.sm { padding: 6px 12px; min-height: 40px; font-size: .92rem; }
+.move select { font: inherit; font-weight: 400; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-width: 100%; }
+.mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .mapgrid { grid-template-columns: minmax(0, 1fr); } }
+.mapgrid h3 { margin: 0 0 8px; font-size: 1.05rem; }
+ul.tree, ul.tree ul { list-style: none; margin: 0; padding-left: 0; }
+ul.tree ul { padding-left: 22px; }
+ul.tree li[role="treeitem"] { padding: 3px 6px; border-radius: 6px; cursor: default; }
+ul.tree li[aria-selected="true"] > .label { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+ul.tree li[aria-selected="true"] { background: var(--sel); }
+ul.tree li:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+ul.tree .cov { color: var(--muted); font-weight: 400; font-size: .88rem; }
+input.rename { font: inherit; padding: 4px 8px; width: min(100%, 420px); }
+.svgbox { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; max-height: 520px; }
+.svgbox svg { display: block; max-width: none; }
+details.keys, details.outline { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-top: 10px; }
+details summary { cursor: pointer; font-weight: 700; }
+details.keys ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: .93rem; }
+details.outline pre { margin: 8px 0 0; overflow: auto; font-family: inherit; font-size: .93rem; white-space: pre; }

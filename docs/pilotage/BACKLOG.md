@@ -24,7 +24,7 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-01 | P0 | Compléter le schéma : Variant, Module, PathEdge, Session, Adaptation, SupportAction, Scale, Criterion par objectif, tables de liaison ou équivalent | G2-00 | tests T04, T09, T02 au niveau données. **Accepté techniquement (30/11)** : schéma `atelier-0.2`, migration, 99 tests de données ; lancé sans attendre G2-00 (arbitrages ouverts) : voir `reports/G2-01_RAPPORT.md` |
 | G2-02 | P0 | Brancher `validate.ts` et `envelope.ts` sur `schema-mini.ts` (équivalence déjà prouvée en G1 : 18 tests, 8,7 Ko gzip) ; surveiller les imports qui réembarquent le schéma complet | G2-01 | bundle de base ≤ 100 Ko gzip, tests inchangés. **Accepté techniquement (30/11)** : voir `reports/G2-02_RAPPORT.md` |
 | G2-03 | P0 | A01 F01 projets, import, sauvegarde en code de production (`src/`) | G2-01 | T08, T14. **Accepté techniquement (30/11)** : application Next.js statique, 18 tests de bout en bout ; voir `reports/G2-03_RAPPORT.md` |
-| G2-04 | P0 | A02 F02 carte et granularisation en production | G2-03 | T06, T13, T14 |
+| G2-04 | P0 | A02 F02 carte et granularisation en production | G2-03 | T06, T13, T14. **Accepté techniquement (30/11)** : éditeur de carte dans l'application, 12 tests de bout en bout ; voir `reports/G2-04_RAPPORT.md` |
 | G2-05 | P0 | A03 F03 objectifs et grains | G2-04 | T01 |
 | G2-06 | P0 | Essais d'accessibilité réels : lecteur d'écran (NVDA, VoiceOver), zoom 200 %, contrastes | G2-04 | rapport avec captures et versions |
 | G2-07 | P0 | Ouverture des DOCX produits dans Microsoft Word par une personne, en plus de LibreOffice | G1-03 | constat consigné |
@@ -38,6 +38,10 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-14 | P1 | Étudier l'impression du navigateur comme voie « PDF balisé » (DEC-G2-004) | G2-03 | PDF obtenu, balisage vérifié avec un outil, ou abandon motivé |
 | G2-15 | P1 | Fiche projet : mode guidé et mode libre, navigation entre espaces (cahier §2) | G2-04 | T11 préparé |
 | G2-16 | P1 | Suppression d'une variante, comparaison de variantes (hors G2-01) | G2-03 | T09 complet |
+
+| G2-17 | P1 | Carte de plus de 500 nœuds : virtualisation de l'arbre et de la liste « Déplacer sous » (non testé au-delà de 150) | G2-04 | mesures à 500 et 1000 nœuds |
+| G2-18 | P1 | Carte et exports Word, PDF dans l'application (aujourd'hui seulement en essais) | G2-05 | lot C |
+| G2-19 | P1 | Persistance de l'historique d'annulation ; avertissement d'édition simultanée entre onglets | G2-04 | tests à deux onglets |
 
 ## Reste du backlog G0 (inchangé)
 

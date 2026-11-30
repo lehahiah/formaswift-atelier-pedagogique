@@ -4,7 +4,7 @@ Dépôt privé du projet d'atelier interactif de conception pédagogique. État 
 
 ## Résultat de G1 en bref
 
-Cinq expérimentations indépendantes, **188 tests automatisés** (dont 20 pilotant un Chromium réel : carte, persistance, génération cliente) et des fichiers réellement produits dans [`artifacts/`](./artifacts). Voir le [rapport de faisabilité](./reports/G1_RAPPORT_FAISABILITE.md) et la [relecture contradictoire](./reports/G1_RELECTURE_CONTRADICTOIRE.md). Le franchissement de G1 ne vaut pas autorisation de mise en production.
+Cinq expérimentations indépendantes, **200 tests automatisés** (dont 20 pilotant un Chromium réel : carte, persistance, génération cliente) et des fichiers réellement produits dans [`artifacts/`](./artifacts). Voir le [rapport de faisabilité](./reports/G1_RAPPORT_FAISABILITE.md) et la [relecture contradictoire](./reports/G1_RELECTURE_CONTRADICTOIRE.md). Le franchissement de G1 ne vaut pas autorisation de mise en production.
 
 ## Organisation
 
@@ -18,7 +18,8 @@ Cinq expérimentations indépendantes, **188 tests automatisés** (dont 20 pilot
 | `assets/` | Manrope (OFL), logo et fond de couverture de la charte V1.4 |
 | `src/domain` | Schéma `zod/mini` versionné, validateurs, calculs, migration, enveloppe JSON, création et duplication de projet |
 | `src/storage` | Stockage IndexedDB avec révision précédente |
-| `src/app` | Application Next.js en export statique (accueil, fiche projet) |
+| `src/domain/mindmap` | Modèle de carte (ajout, déplacement, suppression contrôlée, couverture) et rendu SVG |
+| `src/app` | Application Next.js en export statique (accueil, fiche projet, carte des compétences) |
 | `spikes/mindmap` | G1-02 : modèle métier de carte, rendu SVG, découpage en sous-cartes, arbre ARIA clavier |
 | `spikes/export-word` | G1-03 : export DOCX (docx) |
 | `spikes/export-pdf` | G1-04 : export PDF, option A Chromium, option B react-pdf |

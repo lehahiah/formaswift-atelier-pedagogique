@@ -7,8 +7,8 @@
   },
   "carte mentale (interface)": {
     "entree": "spikes/mindmap/web/app.ts",
-    "octetsMinifies": 43997,
-    "octetsGzip": 15356,
+    "octetsMinifies": 44047,
+    "octetsGzip": 15378,
     "modulesZodClassique": 0
   },
   "persistance (interface)": {

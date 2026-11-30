@@ -1,40 +1,30 @@
 "use client";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { duplicateProject, exportJson, summarizeProject, validateProject, type Issue, type ProjectData } from "../../domain";
+import { duplicateProject, exportJson, summarizeProject, validateProject, type ProjectData } from "../../domain";
 import { loadProject, saveProject } from "../../storage/store";
+import { MindMapEditor } from "../components/MindMapEditor";
 import { downloadText, formatDate, noteExport, noteSaveSafe, reminderFor, safeFilename } from "../lib/home";
 
-type Loaded = { data: ProjectData; savedAt: string; recovered: boolean; warnings: Issue[] };
+const HISTORY_LIMIT = 100;
 
 function Project() {
   const id = useSearchParams().get("id");
-  const [state, setState] = useState<"loading" | "missing" | Loaded>("loading");
+  const [state, setState] = useState<"loading" | "missing" | { savedAt: string; recovered: boolean }>("loading");
+  const [live, setLive] = useState<ProjectData | null>(null);
   const [title, setTitle] = useState("");
   const [need, setNeed] = useState("");
   const [audience, setAudience] = useState("");
   const [status, setStatus] = useState("");
   const [problem, setProblem] = useState("");
   const [reminder, setReminder] = useState<string | null>(null);
+  const [histVersion, setHistVersion] = useState(0);
   const dataRef = useRef<ProjectData | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saving = useRef<Promise<unknown>>(Promise.resolve());
-
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      if (!id) { setState("missing"); return; }
-      const r = await loadProject(id);
-      if (!alive) return;
-      if (!r.ok) { setState("missing"); return; }
-      dataRef.current = r.data;
-      setTitle(r.data.project.title); setNeed(r.data.project.need ?? ""); setAudience(r.data.project.audience ?? "");
-      setState({ data: r.data, savedAt: r.savedAt, recovered: r.recoveredFromPrevious, warnings: r.warnings });
-      setReminder(reminderFor(id));
-      document.title = `${r.data.project.title} | Atelier FormaSwift`;
-    })();
-    return () => { alive = false; };
-  }, [id]);
+  const history = useRef<ProjectData[]>([]);
+  const future = useRef<ProjectData[]>([]);
 
   const persist = useCallback((next: ProjectData) => {
     saving.current = saving.current.then(async () => {
@@ -43,9 +33,62 @@ function Project() {
       noteSaveSafe(next.project.id);
       setProblem(""); setStatus(`Enregistré à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`);
       setReminder(reminderFor(next.project.id));
-      setState((s) => (typeof s === "object" ? { ...s, data: next, warnings: validateProject(next).warnings } : s));
     });
   }, []);
+
+  /** Enregistrement différé pour les modifications de la carte : une rafale d'opérations donne une seule sauvegarde. */
+  const schedulePersist = useCallback(() => {
+    setStatus("Modification en cours");
+    if (mapTimer.current) clearTimeout(mapTimer.current);
+    mapTimer.current = setTimeout(() => { mapTimer.current = null; if (dataRef.current) persist(dataRef.current); }, 600);
+  }, [persist]);
+  const flush = useCallback(() => {
+    if (mapTimer.current) { clearTimeout(mapTimer.current); mapTimer.current = null; if (dataRef.current) persist(dataRef.current); }
+  }, [persist]);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      if (!id) { setState("missing"); return; }
+      const r = await loadProject(id);
+      if (!alive) return;
+      if (!r.ok) { setState("missing"); return; }
+      dataRef.current = r.data; setLive(r.data);
+      setTitle(r.data.project.title); setNeed(r.data.project.need ?? ""); setAudience(r.data.project.audience ?? "");
+      setState({ savedAt: r.savedAt, recovered: r.recoveredFromPrevious });
+      setReminder(reminderFor(id));
+      document.title = `${r.data.project.title} | Atelier FormaSwift`;
+    })();
+    const onHide = () => flush();
+    const onVisibility = () => { if (document.visibilityState === "hidden") flush(); };
+    window.addEventListener("pagehide", onHide);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => { alive = false; window.removeEventListener("pagehide", onHide); document.removeEventListener("visibilitychange", onVisibility); flush(); };
+  }, [id, flush]);
+
+  /** Applique une modification de la carte : historique pour annuler et rétablir, enregistrement différé. */
+  const changeMap = useCallback((next: ProjectData, coalesce = false) => {
+    const cur = dataRef.current; if (!cur) return;
+    if (!coalesce || history.current.length === 0) {
+      history.current.push(cur);
+      if (history.current.length > HISTORY_LIMIT) history.current.shift();
+    }
+    future.current = [];
+    dataRef.current = next; setLive(next); setHistVersion((v) => v + 1);
+    schedulePersist();
+  }, [schedulePersist]);
+
+  /** Annuler et rétablir ne touchent jamais à la fiche (titre, besoin, public) saisie entre-temps. */
+  const restore = useCallback((from: ProjectData[], to: ProjectData[], label: string) => {
+    const cur = dataRef.current; const target = from.pop();
+    if (!cur || !target) return;
+    to.push(cur);
+    const next = { ...target, project: cur.project };
+    dataRef.current = next; setLive(next); setHistVersion((v) => v + 1); setStatus(label);
+    schedulePersist();
+  }, [schedulePersist]);
+  const undo = useCallback(() => restore(history.current, future.current, "Modification annulée"), [restore]);
+  const redo = useCallback(() => restore(future.current, history.current, "Modification rétablie"), [restore]);
 
   function edit(field: "title" | "need" | "audience", value: string) {
     if (field === "title") setTitle(value); else if (field === "need") setNeed(value); else setAudience(value);
@@ -59,13 +102,14 @@ function Project() {
       if (!n.trim()) delete project.need;
       if (!a.trim()) delete project.audience;
       const next = { ...cur, project };
-      dataRef.current = next;
+      dataRef.current = next; setLive(next);
       persist(next);
     }, 800);
   }
 
   async function onExport() {
     const d = dataRef.current; if (!d) return;
+    flush();
     downloadText(await exportJson(d), safeFilename(d.project.title, "json"));
     noteExport(d.project.id); setReminder(null);
     setStatus("Fichier JSON exporté. Conservez-le : c'est votre sauvegarde hors du navigateur.");
@@ -80,8 +124,10 @@ function Project() {
     window.location.href = `/projet/?id=${encodeURIComponent(copy.project.id)}`;
   }
 
+  const warnings = useMemo(() => (live ? validateProject(live).warnings : []), [live]);
+
   if (state === "loading") return <p className="meta" role="status">Chargement du projet.</p>;
-  if (state === "missing") return (
+  if (state === "missing" || !live) return (
     <>
       <h1>Projet introuvable</h1>
       <p className="lead">Ce projet n'existe pas dans ce navigateur, ou son enregistrement est illisible. Vos autres projets ne sont pas touchés.</p>
@@ -89,12 +135,12 @@ function Project() {
     </>
   );
 
-  const sum = summarizeProject(state.data);
+  const sum = summarizeProject(live);
   return (
     <>
       <p><a href="/">← Tous mes projets</a></p>
       <header>
-        <h1>{state.data.project.title}</h1>
+        <h1>{live.project.title}</h1>
         <div className="bar" aria-hidden="true" />
         <p className="meta">Dernier enregistrement : {formatDate(state.savedAt)}</p>
       </header>
@@ -120,6 +166,12 @@ function Project() {
         <p className="meta" aria-hidden="true">{status}</p>
       </section>
 
+      <section className="card" aria-labelledby="h-carte">
+        <h2 id="h-carte">Carte des compétences</h2>
+        <p className="meta">Décomposez la situation professionnelle visée en compétences et composantes. L'ordre et la profondeur sont libres : une branche ne correspond pas forcément à un module.</p>
+        <MindMapEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} onUndo={undo} onRedo={redo} canUndo={history.current.length > 0 && histVersion >= 0} canRedo={future.current.length > 0 && histVersion >= 0} />
+      </section>
+
       <section className="card" aria-labelledby="h-synth">
         <h2 id="h-synth">Synthèse</h2>
         <dl className="sum">
@@ -130,13 +182,13 @@ function Project() {
           <div><dt>Variantes</dt><dd>{sum.variants}</dd></div>
           <div><dt>Durée prévue</dt><dd>{sum.durationLabel}{!sum.durationComplete ? " (partielle)" : ""}</dd></div>
         </dl>
-        {sum.activities === 0 && <p className="meta">Le projet est vide : la carte des compétences, les objectifs et le scénario s'ajouteront dans les prochains lots de l'atelier.</p>}
+        {sum.activities === 0 && <p className="meta">Aucune activité pour l'instant : les objectifs et le scénario s'ajouteront dans les prochains lots de l'atelier.</p>}
       </section>
 
       <section className="card" aria-labelledby="h-ctrl">
         <h2 id="h-ctrl">Contrôles</h2>
-        {state.warnings.length === 0 ? <p className="meta">Aucune alerte de conception.</p> : (
-          <ul className="errs">{state.warnings.map((w, i) => <li key={i}>{w.message}</li>)}</ul>
+        {warnings.length === 0 ? <p className="meta">Aucune alerte de conception.</p> : (
+          <ul className="errs">{warnings.map((w, i) => <li key={i}>{w.message}</li>)}</ul>
         )}
         <p className="meta">Ces conseils sont facultatifs et ne bloquent rien.</p>
       </section>

@@ -1,4 +1,4 @@
-import { buildView, flatten } from "../mindmap/src/model.ts";
+import { buildView, flatten } from "../../src/domain/mindmap/model.ts";
 import { buildSnapshot, type Audience, type ProjectData } from "../../src/domain/index.ts";
 import { t01Like } from "../mindmap/src/t01like.ts";
 

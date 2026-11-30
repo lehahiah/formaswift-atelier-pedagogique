@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import type { Browser } from "playwright";
 import type { Server } from "node:http";
 import { bundleWeb, playwright, serve, ROOT } from "../scripts/browser.ts";
-import { renderSvg } from "../spikes/mindmap/src/svg.ts";
+import { renderSvg } from "../src/domain/mindmap/svg.ts";
 import { snapshotFor } from "../spikes/shared/snapshot-for.ts";
 import { svgToPng } from "../scripts/svg-to-png.ts";
 import { t01 } from "./helpers.ts";

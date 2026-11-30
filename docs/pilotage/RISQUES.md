@@ -1,13 +1,13 @@
 # Risques : revue G1
 
-Probabilité et impact qualitatifs. Les risques G0 sont conservés et réévalués ; K14 à K21 sont nouveaux.
+Probabilité et impact qualitatifs. Les risques G0 sont conservés et réévalués ; K14 à K23 sont nouveaux.
 
 | ID | Risque | Avant | Après G1 | Ce qui a été fait | Résiduel et prochaine revue |
 |---|---|---|---|---|---|
 | K01 | Complexité excessive | Élevée / élevée | inchangé | Périmètre G1 restreint à cinq essais | Test novice réel (T11) non fait, G6 |
 | K02 | Word/PDF illisibles ou impossibles localement | Moyenne / élevée | **Réduit** : moyenne / moyenne | DOCX et PDF réels, ouverts dans LibreOffice, pdftotext, rendu des pages ; génération cliente prouvée | **Word non testé** (G2-07) ; polices de la charte absentes |
 | K03 | Perte de données navigateur | Moyenne / élevée | **Réduit** : moyenne / moyenne | Révision précédente, somme de contrôle, import atomique, rappel d'export | Éviction non évitée (`persisted: false`) ; Firefox et Safari non testés (G2-08) |
-| K04 | Carte non accessible | Élevée / élevée | **Réduit partiellement** | Arbre ARIA, tabulation itinérante, focus visible, outline textuel, états en symboles, annonces | **Lecteur d'écran non testé** ; événements clavier simulés ; aucune revendication de conformité (G2-06) |
+| K04 | Carte non accessible | Élevée / élevée | **Réduit partiellement** (arbre ARIA, boutons, liste « Déplacer sous », sans glisser-déposer, en production depuis G2-04) | Arbre ARIA, tabulation itinérante, focus visible, outline textuel, états en symboles, annonces | **Lecteur d'écran non testé** ; événements clavier simulés ; aucune revendication de conformité (G2-06) |
 | K05 | Double comptage des durées | Moyenne / élevée | **Réduit** (G2-01) | Calcul sur occurrences, évaluation intégrée, durée inconnue, **durées par chemin (T04)** | Énumération plafonnée à 1000 chemins ; boucles de remédiation et activités simultanées hors V1 ; durées par séquence « selon le parcours » |
 | K06 | Droits des sources académiques | Élevée / élevée | inchangé | Aucune source tierce copiée ; registre des références | Licences du kit DRANE non vérifiées, avant diffusion |
 | K07 | Erreur réglementaire | Moyenne / élevée | inchangé | Aucune règle juridique implémentée en G1 | Références non revérifiées ; G6 |
@@ -25,3 +25,6 @@ Probabilité et impact qualitatifs. Les risques G0 sont conservés et réévalu�
 | K19 | Tableaux d'export non bornés (cellule « Activités liées ») | | **Réduit** : faible / moyenne | Constaté sur le jeu T15 (33 pages) puis listes bornées (18 pages) | Matrice d'alignement D07 en G2-12 |
 | K20 | Nom de fichier accentué remplacé par « download » dans Chromium sans interface | | Faible / faible | Noms de fichier sans accents (le contenu garde ses accents) ; cause non établie | À vérifier dans un navigateur ordinaire (G2-07) |
 | K21 | Données locales perdues si le navigateur efface le site | | Moyenne / élevée | Révision précédente, récupération, rappel d'export, demande de protection du stockage | Seul l'export JSON protège ; Firefox et Safari non testés (G2-08) |
+| K22 | Historique d'annulation perdu au rechargement ; deux onglets sur un même projet s'écrasent | | Moyenne / faible | Historique en mémoire annoncé ; enregistrement différé avec vidage à la fermeture de page | G2-19 |
+| K23 | Grandes cartes (plus de 500 nœuds) non testées : rendu complet de l'arbre et de la liste de déplacement | | Faible / moyenne | 150 nœuds mesurés (40 flèches en 0,2 à 0,4 s) | G2-17 |
+

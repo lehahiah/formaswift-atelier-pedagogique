@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join } from "node:path";
@@ -12,7 +11,6 @@ let browser: Browser, server: Server, base: string;
 const contexts: BrowserContext[] = [];
 
 beforeAll(async () => {
-  execFileSync("npm", ["run", "build"], { cwd: ROOT, env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" }, stdio: "pipe", timeout: 240000 });
   ({ url: base, server } = await serve(join(ROOT, "out")));
   browser = await playwright.chromium.launch();
 }, 300000);

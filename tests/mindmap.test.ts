@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateProject } from "../src/domain/index.ts";
-import { addNode, buildView, countNodes, deleteNode, flatten, moveNode, nodeCoverage, previewDelete, renameNode, reorderNode, toOutline } from "../spikes/mindmap/src/model.ts";
-import { layout, renderSvg, splitSubmaps, wrapLabel } from "../spikes/mindmap/src/svg.ts";
+import { addNode, buildView, countNodes, deleteNode, flatten, moveNode, nodeCoverage, previewDelete, renameNode, reorderNode, toOutline } from "../src/domain/mindmap/model.ts";
+import { layout, renderSvg, splitSubmaps, wrapLabel } from "../src/domain/mindmap/svg.ts";
 import { bigMap } from "../spikes/mindmap/src/gen.ts";
 import { dropAssessment, t01 } from "./helpers.ts";
 

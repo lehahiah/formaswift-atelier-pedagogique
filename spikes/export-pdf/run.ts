@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { renderSvg } from "../mindmap/src/svg.ts";
+import { renderSvg } from "../../src/domain/mindmap/svg.ts";
 import { t01Like } from "../mindmap/src/t01like.ts";
 import { snapshotFor } from "../shared/snapshot-for.ts";
 import { buildPdfChromium } from "./chromium.ts";

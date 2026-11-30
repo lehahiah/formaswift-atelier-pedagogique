@@ -6,7 +6,7 @@ import type { BrowserContext, Page } from "playwright";
 import type { Server } from "node:http";
 import { bundleWeb, playwright, serve, ROOT } from "../scripts/browser.ts";
 import { t01 } from "./helpers.ts";
-import { addNode, moveNode, renameNode } from "../spikes/mindmap/src/model.ts";
+import { addNode, moveNode, renameNode } from "../src/domain/mindmap/model.ts";
 import { canonicalize } from "../src/domain/index.ts";
 
 let server: Server, url: string;

@@ -1,7 +1,7 @@
 /** Interface d'essai G1-02 : arbre ARIA pilotable au clavier + vue SVG + outline texte. Aucune bibliothèque. */
 import { fixtureToAtelier, type ProjectData } from "../../../src/domain/index.ts";
-import { addNode, buildView, deleteNode, flatten, moveNode, previewDelete, renameNode, reorderNode, toOutline, type TreeNode } from "../src/model.ts";
-import { renderSvg } from "../src/svg.ts";
+import { addNode, buildView, deleteNode, flatten, moveNode, previewDelete, renameNode, reorderNode, toOutline, type TreeNode } from "../../../src/domain/mindmap/model.ts";
+import { renderSvg } from "../../../src/domain/mindmap/svg.ts";
 
 declare global { interface Window { __getData: () => ProjectData; __load: (d: ProjectData) => void } }
 
