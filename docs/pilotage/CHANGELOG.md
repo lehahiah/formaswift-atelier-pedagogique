@@ -8,6 +8,11 @@
 - Historique annuler et rétablir (100 étapes, en mémoire) qui ne défait jamais la fiche ; enregistrement différé (une rafale d'opérations donne une sauvegarde) ; ajout puis saisie de l'intitulé = une seule annulation.
 - Construction unique de l'application avant tous les tests de bout en bout (`vitest.config.ts`, `tests/global-build.ts`). 200 tests.
 
+## G2-05 : 30/11/2026 (branche `g2/objectifs`)
+- Objectifs et grains en production : liens explicites aux compétences, couverture prévue, durée indicative de grain (jamais additionnée), suppression avec aperçu et détachement, suggestions explicables et facultatives, alertes non bloquantes.
+- « + Objectif » sur la carte (bouton, touche O, barre d'actions) ; historique commun carte et objectifs.
+- 243 tests (27 de plus). Rapport `reports/G2-05_RAPPORT.md`.
+
 ## G2-03 : 30/11/2026 (branche `g2/production`)
 - Décisions de la direction (formulaire du 30/11) consignées : DEC-G2-004 à 010. Schéma complet supprimé ; messages d'erreur en français ; domaine déplacé dans `src/domain`, stockage dans `src/storage`.
 - Application Next.js 16.4.6 en export statique : accueil (nouveau projet, reprise, exemple, import, export, duplication, suppression annulable) et fiche projet (édition avec enregistrement automatique, synthèse, contrôles, export, copie). Charte V1.4, Manrope embarquée, aucune requête externe.

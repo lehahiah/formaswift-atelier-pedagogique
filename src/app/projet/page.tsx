@@ -1,9 +1,10 @@
 "use client";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { duplicateProject, exportJson, summarizeProject, validateProject, type ProjectData } from "../../domain";
+import { addObjective, duplicateProject, exportJson, summarizeProject, validateProject, type ProjectData } from "../../domain";
 import { loadProject, saveProject } from "../../storage/store";
 import { MindMapEditor } from "../components/MindMapEditor";
+import { ObjectivesEditor } from "../components/ObjectivesEditor";
 import { downloadText, formatDate, noteExport, noteSaveSafe, reminderFor, safeFilename } from "../lib/home";
 
 const HISTORY_LIMIT = 100;
@@ -19,6 +20,7 @@ function Project() {
   const [problem, setProblem] = useState("");
   const [reminder, setReminder] = useState<string | null>(null);
   const [histVersion, setHistVersion] = useState(0);
+  const [focusObjective, setFocusObjective] = useState<string | null>(null);
   const dataRef = useRef<ProjectData | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -169,7 +171,15 @@ function Project() {
       <section className="card" aria-labelledby="h-carte">
         <h2 id="h-carte">Carte des compétences</h2>
         <p className="meta">Décomposez la situation professionnelle visée en compétences et composantes. L'ordre et la profondeur sont libres : une branche ne correspond pas forcément à un module.</p>
-        <MindMapEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} onUndo={undo} onRedo={redo} canUndo={history.current.length > 0 && histVersion >= 0} canRedo={future.current.length > 0 && histVersion >= 0} />
+        <MindMapEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} onUndo={undo} onRedo={redo} canUndo={history.current.length > 0 && histVersion >= 0} canRedo={future.current.length > 0 && histVersion >= 0}
+          onAddObjective={(nodeId) => { const cur = dataRef.current; if (!cur) return; const r = addObjective(cur, "Nouvel objectif", [nodeId]); if (r.ok) { changeMap(r.data); setFocusObjective(r.id ?? null); } }} />
+      </section>
+
+      <section className="card" aria-labelledby="h-objectifs">
+        <h2 id="h-objectifs">Objectifs et grains</h2>
+        <ObjectivesEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} onUndo={undo} onRedo={redo}
+          canUndo={history.current.length > 0 && histVersion >= 0} canRedo={future.current.length > 0 && histVersion >= 0}
+          focusObjectiveId={focusObjective} onFocused={() => setFocusObjective(null)} />
       </section>
 
       <section className="card" aria-labelledby="h-synth">

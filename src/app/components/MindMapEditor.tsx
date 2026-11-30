@@ -15,6 +15,8 @@ export interface MindMapProps {
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  /** Crée un objectif lié au nœud et amène la saisie de son intitulé (section « Objectifs et grains »). */
+  onAddObjective?: (nodeId: string) => void;
 }
 
 /**
@@ -22,7 +24,7 @@ export interface MindMapProps {
  * Trois vues synchronisées : arbre éditable (référence, accessible au clavier), carte graphique SVG, version textuelle équivalente.
  * Aucun glisser-déposer n'est requis : clavier, boutons, liste « Déplacer sous » et petits « + » sur la carte font tout.
  */
-export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo }: MindMapProps) {
+export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo, onAddObjective }: MindMapProps) {
   const [selected, setSelected] = useState("");
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -177,6 +179,7 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
       case "Insert": case "a": addChild(id); break;
       case "A": addSibling(id); break;
       case "p": case "P": addParent(id); break;
+      case "o": case "O": if (onAddObjective) { onAddObjective(id); say("Objectif ajouté : saisissez son intitulé dans la section Objectifs et grains"); } break;
       case "Delete": startDelete(id); break;
       default: return;
     }
@@ -226,6 +229,7 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
         <button type="button" onClick={() => addChild(null)}>Ajouter une compétence principale</button>
         <button type="button" className="secondary sm" disabled={!node} onClick={() => node && addChild(node.id)} aria-keyshortcuts="A Insert">Ajouter une branche</button>
         <button type="button" className="secondary sm" disabled={!node} onClick={() => node && addParent(node.id)} aria-keyshortcuts="P">Ajouter un parent</button>
+        {onAddObjective && <button type="button" className="secondary sm" disabled={!node} onClick={() => { if (node) { onAddObjective(node.id); say(`Objectif ajouté à « ${node.label} » : saisissez son intitulé dans la section Objectifs et grains`); } }} aria-keyshortcuts="O">Ajouter un objectif à ce nœud</button>}
         <button type="button" className="secondary sm" disabled={!node} onClick={() => node && addSibling(node.id)} aria-keyshortcuts="Shift+A">Ajouter au même niveau</button>
         <button type="button" className="secondary sm" disabled={!node} onClick={() => node && startRename(node.id, "tree")} aria-keyshortcuts="F2 Enter">Renommer</button>
         <button type="button" className="secondary sm" disabled={!node} onClick={() => node && apply(reorderNode(data, node.id, -1), `${node.label} monte`)} aria-keyshortcuts="Alt+ArrowUp">Monter</button>
@@ -265,7 +269,7 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
               <li>Flèches haut et bas : se déplacer ; Origine et Fin : premier et dernier élément</li>
               <li>Flèche droite : déplier ou aller au premier enfant ; flèche gauche : replier ou aller au parent</li>
               <li>F2 ou Entrée : renommer (Entrée valide, Échap annule)</li>
-              <li>A ou Insertion : ajouter une branche (enfant) ; Maj+A : ajouter un frère juste après ; P : ajouter un parent au-dessus</li>
+              <li>A ou Insertion : ajouter une branche (enfant) ; Maj+A : ajouter un frère juste après ; P : ajouter un parent au-dessus ; O : ajouter un objectif lié au nœud</li>
               <li>Suppr : supprimer (confirmation si des éléments en dépendent)</li>
               <li>Alt+flèche haut ou bas : monter ou descendre ; Alt+flèche gauche : remonter d'un niveau ; Alt+flèche droite : devenir enfant du frère précédent</li>
               <li>Ctrl+Z : annuler ; Ctrl+Y ou Ctrl+Maj+Z : rétablir</li>
@@ -284,6 +288,8 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
               {active && (
                 <>
                   <div className="ring" aria-hidden="true" style={{ left: active.x - 4, top: active.y - 4, width: active.w + 8, height: active.h + 8 }} />
+                  {onAddObjective && <button type="button" className="plus obj" style={{ left: active.x + active.w / 2, top: active.y - 4 }}
+                    aria-label={`Ajouter un objectif lié à « ${labelOf(activeId!)} »`} title="Ajouter un objectif à ce nœud" onClick={() => { onAddObjective(activeId!); say(`Objectif ajouté à « ${labelOf(activeId!)} » : saisissez son intitulé dans la section Objectifs et grains`); }}>+ Objectif</button>}
                   <button type="button" className="plus" style={{ left: active.x - 6, top: active.y + active.h / 2 }}
                     aria-label={`Ajouter un parent au-dessus de « ${labelOf(activeId!)} »`} title="Ajouter un parent au-dessus" onClick={() => addParent(activeId!, "map")}>+</button>
                   <button type="button" className="plus" style={{ left: active.x + active.w + 6, top: active.y + active.h / 2 }}
@@ -303,7 +309,7 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
               })()}
             </div>
           </div>
-          <p className="meta">Cliquez un nœud pour le sélectionner : trois « + » apparaissent. Gauche : ajouter un parent au-dessus. Droite : ajouter une branche enfant. Dessous : ajouter une branche au même niveau. Double-clic : renommer.</p>
+          <p className="meta">Cliquez un nœud pour le sélectionner : trois « + » apparaissent. Gauche : ajouter un parent au-dessus. Droite : ajouter une branche enfant. Dessous : ajouter une branche au même niveau. Dessus : ajouter un objectif lié au nœud. Double-clic : renommer.</p>
           <div className="row" style={{ marginTop: 10 }}>
             <button type="button" className="secondary sm" disabled={empty} onClick={() => downloadText(renderSvg(data, { collapsed }), safeFilename(`${data.project.title} carte`, "svg"), "image/svg+xml")}>Exporter la carte en SVG</button>
             <button type="button" className="secondary sm" disabled={!subtree} onClick={() => subtree && downloadText(renderSvg(data, { roots: [subtree], collapsed, title: `Branche : ${subtree.label}` }), safeFilename(`${data.project.title} branche ${subtree.label}`, "svg"), "image/svg+xml")}>Exporter la branche sélectionnée en SVG</button>

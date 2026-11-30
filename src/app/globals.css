@@ -82,3 +82,17 @@ details.outline pre { margin: 8px 0 0; overflow: auto; font-family: inherit; fon
 /* 24 px : taille minimale d'une cible tactile (WCAG 2.2). Les « + » restent hors du centre du nœud pour ne jamais intercepter ses clics. */
 .mapwrap .plus { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; line-height: 1; z-index: 3; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
 .mapwrap input.maprename { position: absolute; z-index: 4; font: inherit; font-weight: 400; padding: 4px 8px; border: 2px solid var(--accent); border-radius: 8px; background: #fff; color: #2F3E46; }
+
+/* Objectifs et grains */
+.objs { display: flex; flex-direction: column; gap: 14px; }
+.objs h3 { margin: 10px 0 0; font-size: 1.1rem; }
+.newobj { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+@media (max-width: 760px) { .newobj { grid-template-columns: minmax(0, 1fr); } }
+.objs select { font: inherit; font-weight: 400; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-width: 100%; }
+label.f.inline { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+ul.chips { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+ul.chips li { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 4px 2px 12px; background: var(--bg); }
+ul.advice { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+ul.advice li { border-left: 5px solid var(--rose); background: var(--rose-soft); color: var(--warn-fg); border-radius: 0 8px 8px 0; padding: 10px 14px; }
+ul.advice p { margin: 0 0 6px; }
+.mapwrap .plus.obj { width: auto; padding: 0 10px; border-radius: 12px; font-size: .8rem; white-space: nowrap; background: var(--surface); color: var(--accent); }

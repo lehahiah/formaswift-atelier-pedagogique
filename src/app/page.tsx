@@ -58,7 +58,13 @@ export default function Home() {
   async function onExample() {
     const base = fixtureToAtelier(fixture as unknown as Record<string, unknown>);
     // une copie à chaque ouverture : l'exemple d'origine n'est jamais modifié
-    await persistAndOpen(duplicateProject(base, { title: `Exemple : ${base.project.title}` }));
+    const copy = duplicateProject(base, { title: `Exemple : ${base.project.title}` });
+    // les grains de la reconstruction de T01 n'ont pas d'intitulé : on leur en donne un lisible
+    for (const g of copy.entities.grains) {
+      const o = copy.entities.objectives.find((x) => x.id === g.objectiveIds[0]);
+      if (!g.title && o) g.title = `Grain : ${o.label}`;
+    }
+    await persistAndOpen(copy);
   }
 
   async function onFile(file: File | undefined) {

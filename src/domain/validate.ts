@@ -178,6 +178,8 @@ function checkGraphs(d: ProjectData): Issue[] {
 function checkDesign(d: ProjectData): Issue[] {
   const issues: Issue[] = [];
   const many = d.entities.variants.length > 1;
+  for (const o of d.entities.objectives) if (o.nodeIds.length === 0)
+    issues.push(warn("OBJECTIF_SANS_COMPETENCE", `L'objectif « ${o.label} » n'est rattaché à aucune compétence de la carte.`, `objectives.${o.id}`));
   for (const v of d.entities.variants) {
     const tag = many ? ` [variante ${v.name}]` : "";
     const acts = variantActivities(d, v.id);
@@ -191,6 +193,8 @@ function checkDesign(d: ProjectData): Issue[] {
         if (!links.some((l) => l.objectiveId === o.id)) issues.push(warn("C02_OBJECTIF_SANS_EVALUATION", `L'objectif « ${o.label} » n'a aucune évaluation prévue.${tag}`, `objectives.${o.id}`));
       }
     }
+    for (const g of d.entities.grains) if (g.objectiveIds.length === 0)
+      issues.push(warn("GRAIN_SANS_OBJECTIF", `Le grain « ${g.title ?? g.id} » n'est lié à aucun objectif : à relier ou à supprimer.`, `grains.${g.id}`));
     for (const e of asms) {
       const crit = d.entities.criteria.filter((k) => k.assessmentId === e.id);
       if (crit.length === 0) issues.push(warn("C03_EVALUATION_SANS_CRITERE", `L'évaluation « ${e.id} » n'a aucun critère.${tag}`, `assessments.${e.id}`));

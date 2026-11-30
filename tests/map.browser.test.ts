@@ -18,7 +18,7 @@ const sel = (p: Page) => p.evaluate(() => document.activeElement?.querySelector(
 const parentsOf = (d: any) => Object.fromEntries(d.relations.nodeRelations.filter((r: any) => r.type === "decompose").map((r: any) => [d.entities.nodes.find((n: any) => n.id === r.targetId).label, d.entities.nodes.find((n: any) => n.id === r.sourceId).label]));
 const childrenOf = (d: any, label: string): string[] => { const id = d.entities.nodes.find((n: any) => n.label === label)?.id; return d.relations.nodeRelations.filter((r: any) => r.type === "decompose" && r.sourceId === id).map((r: any) => d.entities.nodes.find((n: any) => n.id === r.targetId).label); };
 const waitSaved = (p: Page, pred: (d: any) => boolean) => async () => { const id = projectId(p); await expect.poll(async () => pred(await savedData(p, id)), { timeout: 8000, interval: 150 }).toBe(true); };
-const notice = (p: Page) => p.locator(".mapnotice").textContent();
+const notice = (p: Page) => p.locator(".mapnotice").first().textContent();
 const moveTo = async (p: Page, label: string) => {
   const value = await p.$$eval(".move option", (os, l) => (os.find((o) => (o.textContent ?? "").trim() === l) as HTMLOptionElement | undefined)?.value ?? "", label);
   await p.locator(".move select").selectOption(value);
@@ -157,7 +157,7 @@ describe("G2-04 suppression liée, annulation et restauration (T14), renommage p
     await waitSaved(p, (d) => d.entities.nodes.length === 4 && d.entities.objectives.find((o: any) => o.id === objId).nodeIds[0] === nodeId)();
     await p.keyboard.press("Control+y");
     expect(await labels(p)).toHaveLength(3);
-    await p.getByRole("button", { name: "Annuler", exact: true }).click();
+    await p.getByRole("button", { name: "Annuler", exact: true }).first().click();
     expect(await labels(p)).toHaveLength(4);
     const restored = await savedData(p, id);
     expect(restored.relations.nodeRelations).toHaveLength(3);
@@ -203,7 +203,7 @@ describe("G2-04 suppression liée, annulation et restauration (T14), renommage p
     expect(await labels(p)).toContain("Distinguer les faits des opinions");
     expect(await p.textContent(".svgbox")).toContain("Distinguer les faits des opinions");
     expect(await p.textContent("details.outline pre")).toContain("Distinguer les faits des opinions");
-    expect(await p.textContent(".mapnotice")).toContain("Renommé");
+    expect(await p.locator(".mapnotice").first().textContent()).toContain("Renommé");
     const c2 = before.entities.nodes.find((n: any) => n.label === "Identifier les faits").id;
     await waitSaved(p, (d) => d.entities.nodes.find((n: any) => n.id === c2)?.label === "Distinguer les faits des opinions")();
     const after = await savedData(p, id);
@@ -285,7 +285,7 @@ describe("G2-04 grande carte (T06) et exports graphiques", () => {
 });
 
 const nodeG = (p: Page, label: string) => p.locator(".mapwrap g[data-node]").filter({ hasText: label }).first();
-const plusNames = (p: Page) => p.$$eval(".mapwrap .plus", (b) => b.map((x) => x.getAttribute("aria-label")));
+const plusNames = (p: Page) => p.$$eval(".mapwrap .plus:not(.obj)", (b) => b.map((x) => x.getAttribute("aria-label")));
 const mapRename = async (p: Page, text: string) => {
   await p.waitForSelector("input.maprename");
   expect(await p.evaluate(() => document.activeElement?.className)).toBe("maprename");
