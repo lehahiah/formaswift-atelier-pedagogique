@@ -14,6 +14,7 @@ Cinq expérimentations indépendantes, **87 tests automatisés** (dont 20 pilota
 | `docs/decisions/` | Fiches de décision `DEC-G1-00x` |
 | `references/` | Registre des sources (liens, licences) |
 | `fixtures/` | `T01_fixture.json` (fictif) |
+| `assets/` | Manrope (OFL), logo et fond de couverture de la charte V1.4 |
 | `spikes/data-model` | G1-01 : schéma Zod versionné, validateurs, calculs, migration, enveloppe JSON, instantané |
 | `spikes/mindmap` | G1-02 : modèle métier de carte, rendu SVG, découpage en sous-cartes, arbre ARIA clavier |
 | `spikes/export-word` | G1-03 : export DOCX (docx) |

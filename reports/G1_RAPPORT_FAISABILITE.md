@@ -58,7 +58,9 @@ Anomalies trouvées par les tests et corrigées : enfants remontés dans le mauv
 
 **Mise à jour (30/11, après réception de Manrope et de la charte V1.4)** : palette, logo horizontal officiel, barre rose sous le titre et tailles de la charte appliqués aux trois exports ; contrôle visuel des premières pages des trois rendus. **Manrope** : les trois exports utilisent désormais Manrope Regular et Bold ; le Word embarque les polices dans le fichier. Contrôle visuel des premières pages des deux PDF seulement ; Word non revu à l'œil après ce changement.
 
-**Word (docx 9.16.2)** : 4 pages A4 (3 sections, déroulé en paysage). OOXML inspecté : 6 tableaux natifs avec ligne d'en-tête répétée, 31 lignes non coupables, titres natifs (Titre, 7 niveaux 1, 4 niveaux 2), carte en image avec texte alternatif, version textuelle équivalente de la carte, pied de page de chaque page avec copyright et « Page X sur Y », langue fr-FR, propriétés du document, aucun tiret cadratin. Converti sans erreur par LibreOffice 24.2.7 : 4 pages, mêmes totaux. Test multi-pages (60 activités ajoutées) : en-têtes répétés, total 7 h 00.
+**Page de garde (ajoutée le 30/11)** : les trois exports s'ouvrent sur la couverture « pédagogie » de la charte V1.4 (fond officiel avec logo, barre rose, cercles et copyright ; textes par-dessus : intitulé de l'atelier, titre du projet, sous-titre, version et date, public, durée). Elle n'a ni en-tête courant ni numéro de page ; le numérotage compte la couverture (la page suivante est « Page 2 sur 5 »). Le texte de la couverture est généré depuis l'instantané, comme le reste. Le copyright de la couverture est dans l'image du fond (non sélectionnable), l'alternative textuelle l'indique.
+
+**Word (docx 9.16.2)** : 5 pages A4 (couverture, corps, déroulé en paysage, fin). OOXML inspecté : 6 tableaux natifs avec ligne d'en-tête répétée, 31 lignes non coupables, titres natifs (Titre, 7 niveaux 1, 4 niveaux 2), carte en image avec texte alternatif, version textuelle équivalente de la carte, pied de page de chaque page avec copyright et « Page X sur Y », langue fr-FR, propriétés du document, aucun tiret cadratin. Converti sans erreur par LibreOffice 24.2.7 : 4 pages, mêmes totaux. Test multi-pages (60 activités ajoutées) : en-têtes répétés, total 7 h 00.
 **Non vérifié** : ouverture dans Microsoft Word, édition réelle des cellules dans Word.
 
 **PDF** :
@@ -67,7 +69,7 @@ Anomalies trouvées par les tests et corrigées : enfants remontés dans le mauv
 |---|---|---|---|
 | Exécution | **Serveur** (Chromium) | **Navigateur** | Navigateur |
 | Balisé | **Oui** (Tagged: yes), langue `fr`, titre | **Non** | Non testé |
-| Pagination | 4 pages, déroulé en paysage | 4 pages | Non testé |
+| Pagination | 5 pages (couverture), déroulé en paysage | 5 pages | Non testé |
 | Tableaux multi-pages | En-tête répété, lignes non coupées, aucun mot hors page | En-tête répété (prop `fixed`) | Non testé |
 | Texte sélectionnable | Oui, accents et apostrophes corrects | Oui | Non testé |
 | Polices | Manrope TrueType intégrée (repli Inter pour quelques symboles) | Manrope TrueType intégrée (Helvetica pour le texte non stylé) | |
@@ -78,7 +80,7 @@ PDF/UA : **non revendiqué et non validé** (aucun outil de validation utilisé)
 
 **Génération 100 % cliente prouvée** (K15) : dans Chromium, `docx` produit le Word en 71 ms et react-pdf le PDF en 248 ms, sans aucune requête externe. Poids de ces deux bibliothèques : bundle d'export de 2,0 Mo minifié (650 Ko gzip) : à charger **à la demande**, au moment de l'export.
 
-**Anomalie ouverte (A-09)** : la cellule « Activités liées » du tableau des objectifs n'est pas bornée ; sur le jeu de 60 activités le document atteint 33 pages. Non bloquant pour G1, à traiter en G2-12.
+**Anomalie A-09 corrigée en partie** : les cellules de liste des tableaux d'objectifs, de progression et de ressources sont bornées (5 à 6 éléments puis « + N autre(s) activité(s), voir le déroulé ») ; le jeu de 60 activités passe de 33 à 18 pages (le déroulé complet en occupe l'essentiel). Reste à faire en G2-12 : matrice d'alignement D07 et vrai test de lisibilité.
 
 **Export apprenant (T12)** : ni la note interne ni les alertes de conception n'apparaissent dans Word et PDF. **Brouillon (T10)** : statut explicite, « 1 h 40 (total partiel) », « Non renseigné », alertes.
 

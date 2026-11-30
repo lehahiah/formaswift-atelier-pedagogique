@@ -5,8 +5,9 @@
 import {
   AlignmentType, BorderStyle, Document, Footer, Header, HeadingLevel, ImageRun, LevelFormat, PageOrientation,
   Packer, PageNumber, Paragraph, SectionType, Table, TableCell, TableRow, TextRun, WidthType, ShadingType,
+  FrameAnchorType, HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, TextWrappingType,
 } from "docx";
-import { formatMinutes, type Snapshot } from "../data-model/src/index.ts";
+import { compactList, coverText, formatMinutes, type Snapshot } from "../data-model/src/index.ts";
 import { CHARTE, LOGO_RATIO } from "../shared/charte.ts";
 
 export const COPYRIGHT = "© 2026 FormaSwift, www.formaswift.com. Tous droits réservés.";
@@ -64,9 +65,9 @@ function header(s: Snapshot): Header {
   return new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [run(`FormaSwift | Atelier de conception pédagogique | ${s.audience === "apprenant" ? "Version apprenant" : "Version concepteur"}`, { size: 16, color: GREY })] })] });
 }
 
-export interface WordInput { logo?: Uint8Array; snapshot: Snapshot; map: { png: Uint8Array; width: number; height: number }; fonts?: { regular: Uint8Array; bold: Uint8Array } }
+export interface WordInput { cover?: Uint8Array; snapshot: Snapshot; map: { png: Uint8Array; width: number; height: number }; fonts?: { regular: Uint8Array; bold: Uint8Array } }
 
-export async function buildDocx({ snapshot: s, map, fonts, logo }: WordInput): Promise<Uint8Array> {
+export async function buildDocx({ snapshot: s, map, fonts, cover }: WordInput): Promise<Uint8Array> {
   const portrait = { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } };
   const landscape = { page: { size: { width: 11906, height: 16838, orientation: PageOrientation.LANDSCAPE }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } };
   const W = 9638; // largeur utile portrait (DXA)
@@ -88,12 +89,27 @@ export async function buildDocx({ snapshot: s, map, fonts, logo }: WordInput): P
     ],
   );
 
+
+  const ct = coverText(s);
+  const label = (t: string, color: string = GREY) => new TextRun({ text: t, font: FONT, size: 18, bold: true, color, characterSpacing: 20 });
+  const coverChildren: (Paragraph | Table)[] = [
+    // fond officiel plein page, derrière le texte
+    new Paragraph({ children: [new ImageRun({ type: "png", data: cover!, transformation: { width: 794, height: 1123 }, altText: { name: "Fond de couverture", title: "Page de garde FormaSwift", description: ct.alt },
+      floating: { horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, offset: 0 }, verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: 0 }, behindDocument: true, allowOverlap: true, wrap: { type: TextWrappingType.NONE } } })] }),
+    new Paragraph({ spacing: { before: 4700, after: 100 }, children: [label(ct.kicker, TURQ)] }),
+    new Paragraph({ spacing: { after: 300 }, indent: { right: 8560 }, border: { bottom: { style: BorderStyle.SINGLE, size: 36, color: ROSE, space: 1 } }, children: [] }),
+    new Paragraph({ heading: HeadingLevel.TITLE, spacing: { after: 500, line: 900, lineRule: "exact" }, children: [run(ct.title, { bold: true, size: 80, color: ANTH })] }),
+    new Paragraph({ spacing: { after: 100 }, children: [run(ct.subtitle, { size: 32, color: GREY })] }),
+    // métadonnées en pied de couverture, ancrées sur la page
+    ...ct.meta.map((m, i) => new Paragraph({
+      frame: { type: "absolute", position: { x: 1077, y: 14500 + i * 330 }, width: 8200, height: 300, anchor: { horizontal: FrameAnchorType.PAGE, vertical: FrameAnchorType.PAGE } },
+      children: i === 0 ? [label(m)] : [run(m, { size: 20, color: GREY })],
+    })),
+    // paragraphe ordinaire en fin de section : il porte la rupture de section (un paragraphe encadré ne peut pas le faire)
+    new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: "exact" }, children: [] }),
+  ];
+
   const intro: (Paragraph | Table)[] = [
-    ...(logo ? [new Paragraph({ spacing: { after: 240 }, children: [new ImageRun({ type: "png", data: logo, transformation: { width: 170, height: Math.round(170 / LOGO_RATIO) }, altText: { name: "Logo FormaSwift", title: "FormaSwift", description: "Logo FormaSwift" } })] })] : []),
-    new Paragraph({ heading: HeadingLevel.TITLE, spacing: { after: 100 }, children: [run(s.project.title, { bold: true, size: 56, color: ANTH })] }),
-    // barre rose courte sous le titre (charte)
-    new Paragraph({ spacing: { after: 160 }, indent: { right: 8400 }, border: { bottom: { style: BorderStyle.SINGLE, size: 24, color: ROSE, space: 1 } }, children: [] }),
-    para("Dossier de conception pédagogique, généré automatiquement à partir des données du projet (cas fictif T01).", { italics: true, after: 200 }),
     h1("Fiche de présentation"),
     fiche,
     ...(s.audience === "concepteur" && s.warnings.length
@@ -105,7 +121,7 @@ export async function buildDocx({ snapshot: s, map, fonts, logo }: WordInput): P
     ...s.competencies.flatMap((c) => bullets([c.label], Math.min(c.depth, 4))),
     h2("Objectifs pédagogiques"),
     table(["Réf.", "Objectif", "Compétence", "Activités liées"], [800, 3438, 2400, 3000],
-      s.objectives.map((o) => [o.id, o.label, o.competencies, o.activities.length ? o.activities : [MISSING]])),
+      s.objectives.map((o) => [o.id, o.label, o.competencies, o.activities.length ? compactList(o.activities) : [MISSING]])),
     h1("Carte mentale des compétences"),
     new Paragraph({
       alignment: AlignmentType.CENTER,
@@ -120,7 +136,7 @@ export async function buildDocx({ snapshot: s, map, fonts, logo }: WordInput): P
     ...s.competencies.flatMap((c) => bullets([c.label], Math.min(c.depth, 4))),
     h1("Progression pédagogique"),
     table(["Séquence", "Objectifs travaillés", "Activités", "Durée"], [1900, 3300, 3138, 1300],
-      s.progression.map((p) => [p.title, p.objectives, p.activities, `${formatMinutes(p.durationMin)}${p.durationComplete ? "" : " (partiel)"}`]),
+      s.progression.map((p) => [p.title, p.objectives, compactList(p.activities, 6), `${formatMinutes(p.durationMin)}${p.durationComplete ? "" : " (partiel)"}`]),
       ["Total", "", "", `${formatMinutes(s.totals.durationMin)}${s.totals.durationComplete ? "" : " (partiel)"}`]),
   ];
 
@@ -135,7 +151,7 @@ export async function buildDocx({ snapshot: s, map, fonts, logo }: WordInput): P
   const end: (Paragraph | Table)[] = [
     h1("Ressources nécessaires"),
     para(`${s.totals.distinctResources} ressource(s) distincte(s), chacune comptée une seule fois même si elle sert plusieurs activités.`),
-    table(["Ressource", "Utilisée dans", "Usages"], [3300, 5138, 1200], s.resources.map((r) => [r.title, r.usedIn.length ? r.usedIn : [MISSING], String(r.usedIn.length)])),
+    table(["Ressource", "Utilisée dans", "Usages"], [3300, 5138, 1200], s.resources.map((r) => [r.title, r.usedIn.length ? compactList(r.usedIn, 6) : [MISSING], String(r.usedIn.length)])),
     h1("Modalités d'évaluation"),
     table(["Évaluation", "Intégrée à", "Objectifs évalués", "Critères observables"], [1500, 2500, 2800, 2838],
       s.assessments.map((e) => [e.id, e.where, e.objectives, e.criteria.length ? e.criteria : ["Aucun critère"]])),
@@ -154,7 +170,8 @@ export async function buildDocx({ snapshot: s, map, fonts, logo }: WordInput): P
       config: [{ reference: "puces", levels: [0, 1, 2, 3, 4].map((level) => ({ level, format: LevelFormat.BULLET, text: level % 2 ? "◦" : "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360 + level * 360, hanging: 240 } } } })) }],
     },
     sections: [
-      { properties: { ...portrait }, ...common, children: intro },
+      { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1077, right: 1134 } } }, children: coverChildren },
+      { properties: { ...portrait, type: SectionType.NEXT_PAGE }, ...common, children: intro },
       { properties: { ...landscape, type: SectionType.NEXT_PAGE }, ...common, children: deroule },
       { properties: { ...portrait, type: SectionType.NEXT_PAGE }, ...common, children: end },
     ],

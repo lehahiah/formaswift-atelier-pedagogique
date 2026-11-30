@@ -32,10 +32,10 @@ Vérifiés cohérents : somme des activités de la fixture = 120 ; couverture 3/
 | A-06 | PDF A : durées coupées (« 20 / min », « 2 h / 00 ») dans le déroulé | Inspection visuelle | **Corrigée** (`nowrap`) |
 | A-07 | Brouillon : repère « 0 min à ? » peu clair | Test T10 | **Corrigée** (« À partir de 0 min (durée inconnue) ») |
 | A-08 | react-pdf : clés React en double (avertissement) | Exécution | **Corrigée** |
-| A-09 | **Tableau des objectifs : la cellule « Activités liées » est illimitée** ; avec 60 activités liées à 2 objectifs, deux lignes dépassent une page et le document passe à 33 pages avec des cellules de gauche vides | Inspection visuelle du jeu T15 (après coup) | **Ouverte, non bloquante** : à traiter par références compactes et matrice d'alignement D07 (G2-12) |
+| A-09 | **Tableau des objectifs : la cellule « Activités liées » est illimitée** ; avec 60 activités liées à 2 objectifs, deux lignes dépassent une page et le document passe à 33 pages avec des cellules de gauche vides | Inspection visuelle du jeu T15 (après coup) | **Corrigée en partie** : listes bornées (5 à 6 éléments puis renvoi au déroulé), 33 pages ramenées à 18, test ajouté ; matrice d'alignement D07 à faire (G2-12) |
 | A-10 | Mes propres erreurs de test : en-tête Word dans un autre fichier XML, entités `&apos;` non décodées, course sur la région `aria-live` | Échecs de tests | Corrigées, **c'était le test qui était faux, pas le produit** ; vérifié par relecture du rendu |
 
-Aucune anomalie bloquante n'est ouverte. A-09 est la seule anomalie ouverte.
+Aucune anomalie bloquante n'est ouverte. A-09 est corrigée en partie (reste la matrice D07). Ajouts du 30/11 : **A-11** extraction de texte des libellés en capitales espacées (« AT E L I E R ») : espacement réduit ; **A-12** pied de page PDF affichant « réservés.A Page » (échappement CSS), vu à l'œil, **corrigé** ; **A-13** métadonnées de couverture Word absentes dans LibreOffice (paragraphes encadrés en fin de section), **corrigé** ; **A-14** fond de couverture rogné par Chromium (marges de page), **corrigé**.
 
 ## 3. Ce que j'ai tenté de casser
 
@@ -45,7 +45,7 @@ Aucune anomalie bloquante n'est ouverte. A-09 est la seule anomalie ouverte.
 
 ## 4. Faiblesses de mes propres vérifications
 
-1. **Inspection visuelle partielle.** Pages réellement regardées : DOCX concepteur (4 pages, via LibreOffice), PDF Chromium concepteur (pages 2 et 3), react-pdf (pages 1 et 3), brouillon (page 1), T15 (page 3). **Non regardées** : versions apprenant, pages 1 et 4 du PDF Chromium, pages 2 et 4 de react-pdf, T10 en Word, T15 en Word, les 33 pages de T15 hormis une.
+1. **Inspection visuelle partielle** (couverture ajoutée ensuite : regardée sur les trois rendus, page 2 du PDF Chromium et page 1 du Word ; pas les autres pages).  Voir aussi : Pages réellement regardées : DOCX concepteur (4 pages, via LibreOffice), PDF Chromium concepteur (pages 2 et 3), react-pdf (pages 1 et 3), brouillon (page 1), T15 (page 3). **Non regardées** : versions apprenant, pages 1 et 4 du PDF Chromium, pages 2 et 4 de react-pdf, T10 en Word, T15 en Word, les 33 pages de T15 hormis une.
 2. **Les tests d'export lisent du texte** (`pdftotext`, XML) : ils ne détectent ni un défaut de mise en page, ni un contraste, ni une image mal placée. A-03 à A-06 n'ont été vus qu'à l'œil.
 3. **« Aucun mot hors page »** (T15) ne contrôle que les boîtes de texte, avec une marge de 20 pt, pas les bordures ni les images.
 4. **Clavier simulé** : les événements viennent de Playwright, pas d'un clavier, ni d'un lecteur d'écran. Aucun résultat sur la restitution vocale.
@@ -73,7 +73,7 @@ Aucune anomalie bloquante n'est ouverte. A-09 est la seule anomalie ouverte.
 | Risques techniques documentés | Oui (K01 à K19) | |
 | Dépendances et licences examinées | Oui | Examen documentaire seulement |
 | Limites d'accessibilité identifiées | Oui | Aucun test avec technologie d'assistance |
-| Anomalies bloquantes corrigées ou consignées | Oui (aucune bloquante ; A-09 consignée) | |
+| Anomalies bloquantes corrigées ou consignées | Oui (aucune bloquante ; A-09 corrigée en partie) | |
 | Recommandation d'architecture | Oui (rapport §9) | |
 | Documents de pilotage actualisés | Oui | |
 

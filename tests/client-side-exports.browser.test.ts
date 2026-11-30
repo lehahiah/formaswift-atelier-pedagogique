@@ -8,6 +8,7 @@ import { renderSvg } from "../spikes/mindmap/src/svg.ts";
 import { snapshotFor } from "../spikes/shared/snapshot-for.ts";
 import { svgToPng } from "../scripts/svg-to-png.ts";
 import { t01 } from "./helpers.ts";
+import { coverBackground } from "../spikes/shared/charte-node.ts";
 
 let browser: Browser, server: Server, url: string;
 const ART = `${ROOT}/artifacts/g1-client`;
@@ -30,7 +31,7 @@ describe("K15 : génération DOCX et PDF 100 % dans le navigateur (aucun serveur
     page.on("request", (r) => requests.push(r.url()));
     await page.goto(url);
     await page.waitForFunction(() => document.getElementById("status")?.textContent === "prêt");
-    const out = await page.evaluate(async ({ snap, png, w, h }) => (window as any).__gen.docx(snap, png, w, h), { snap: snapshotFor("concepteur"), png: [...map.png], w: map.width, h: map.height });
+    const out = await page.evaluate(async ({ snap, png, w, h, cover }) => (window as any).__gen.docx(snap, png, w, h, cover), { snap: snapshotFor("concepteur"), png: [...map.png], w: map.width, h: map.height, cover: [...coverBackground()] });
     const file = `${ART}/T01-navigateur.docx`;
     writeFileSync(file, Buffer.from(out.bytes));
     const x = execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8", maxBuffer: 1 << 26 });
@@ -48,11 +49,11 @@ describe("K15 : génération DOCX et PDF 100 % dans le navigateur (aucun serveur
     const page = await browser.newPage();
     await page.goto(url);
     await page.waitForFunction(() => document.getElementById("status")?.textContent === "prêt");
-    const out = await page.evaluate(async ({ snap, png }) => (window as any).__gen.pdf(snap, png), { snap: snapshotFor("concepteur"), png: [...map.png] });
+    const out = await page.evaluate(async ({ snap, png, cover }) => (window as any).__gen.pdf(snap, png, cover), { snap: snapshotFor("concepteur"), png: [...map.png], cover: [...coverBackground()] });
     const file = `${ART}/T01-navigateur.reactpdf.pdf`;
     writeFileSync(file, Buffer.from(out.bytes));
     const info = execFileSync("pdfinfo", [file], { encoding: "utf8" });
-    expect(info).toMatch(/Pages:\s+4/);
+    expect(info).toMatch(/Pages:\s+5/);
     expect(norm(execFileSync("pdftotext", ["-layout", file, "-"], { encoding: "utf8" }))).toContain("Durée prévue (activités) 2 h 00");
     mesures.pdfNavigateurReactPdf = { octets: out.bytes.length, ms: Math.round(out.ms), balise: /Tagged:\s+yes/.test(info) };
     writeFileSync(`${ART}/mesures.json`, JSON.stringify(mesures, null, 2));

@@ -11,4 +11,5 @@
 - G1-06 : rapport de faisabilité, relecture contradictoire, registre des dépendances, décisions DEC-G1-001 à 010.
 - Manrope Regular et Bold (OFL 1.1) fournis par la direction : intégrés dans `assets/fonts/manrope/` avec la licence, utilisés dans le Word (polices intégrées au fichier), le PDF Chromium et le PDF react-pdf (césure automatique désactivée). Contrôle visuel des premières pages.
 - Charte graphique FormaSwift V1.4 (skill `formaswift-charte`) appliquée : palette (turquoise profond pour le texte et les en-têtes, anthracite #2F3E46, rose #F497AB en barre seulement), logo horizontal officiel, tailles de titres, marges de 17 mm, carte aux couleurs de la charte. Les polices du dépôt sont identiques (MD5) à celles de la charte. Le build navigateur a cassé un instant (module Node importé côté client) : détecté par les tests, corrigé.
+- Page de garde ajoutée aux trois exports (couverture « pédagogie » de la charte, fond officiel). Anomalie A-09 en partie corrigée (listes bornées, 33 vers 18 pages). Durées avec espaces insécables. Pied de page PDF par marges CSS (la couverture n'en a pas).
 - Aucun déploiement, aucune publication.

@@ -4,7 +4,7 @@
  */
 import { createElement as h, type ReactNode } from "react";
 import { Document, Font, Image, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
-import { formatMinutes, type Snapshot } from "../data-model/src/index.ts";
+import { compactList, coverText, formatMinutes, type Snapshot } from "../data-model/src/index.ts";
 import { COPYRIGHT } from "./html.ts";
 
 Font.registerHyphenationCallback((w) => [w]); // pas de césure automatique
@@ -51,7 +51,7 @@ function toDataUrl(bytes: Uint8Array): string {
 }
 
 /** Élément react-pdf commun aux rendus Node (renderToBuffer) et navigateur (pdf().toBlob()). */
-export function reactPdfDocument(s: Snapshot, map: { png: Uint8Array; logo?: Uint8Array }): ReactNode {
+export function reactPdfDocument(s: Snapshot, map: { png: Uint8Array; cover?: Uint8Array }): ReactNode {
   const part = s.totals.durationComplete ? "" : " (partiel)";
   const chrome = (label: string) => [
     h(Text, { key: "t", style: st.headTop, fixed: true }, `FormaSwift | Atelier de conception pédagogique | ${label}`),
@@ -59,12 +59,22 @@ export function reactPdfDocument(s: Snapshot, map: { png: Uint8Array; logo?: Uin
   ];
   const label = s.audience === "apprenant" ? "Version apprenant" : "Version concepteur";
   const tree = (k: string) => s.competencies.map((c, i) => h(Text, { key: `${k}${i}`, style: { marginLeft: 12 * c.depth } }, `• ${c.label}`));
+  const ct = coverText(s);
+  const mm = 2.835;
+  const coverPage = h(Page, { size: "A4", style: { padding: 0, fontFamily: fam } },
+    map.cover ? h(Image, { src: toDataUrl(map.cover), style: { position: "absolute", left: 0, top: 0, width: 595.28, height: 841.5 } }) : null,
+    h(View, { style: { position: "absolute", left: 19 * mm, top: 105 * mm, width: 165 * mm } },
+      h(Text, { style: { ...B(), fontSize: 10, color: C.turq, letterSpacing: 1, marginBottom: 8 } }, ct.kicker),
+      h(View, { style: { width: 20 * mm, borderBottomWidth: 4.5, borderBottomColor: C.rose, marginBottom: 20 } }),
+      h(Text, { style: { ...B(), fontSize: 40, lineHeight: 1.1, color: C.anth, marginBottom: 30 } }, ct.title),
+      h(Text, { style: { fontSize: 15, color: C.line } }, ct.subtitle)),
+    h(View, { style: { position: "absolute", left: 19 * mm, top: 262 * mm } },
+      ...ct.meta.map((m, i) => h(Text, { key: i, style: i === 0 ? { ...B(), fontSize: 9, letterSpacing: 0.4, color: C.line, marginBottom: 3 } : { fontSize: 10, color: C.line, marginBottom: 2 } }, m))),
+  );
   const doc = h(Document, { title: s.project.title, author: "FormaSwift", language: "fr-FR", subject: "Dossier de conception pédagogique (G1)" } as any,
+    coverPage,
     h(Page, { size: "A4", style: st.page },
       ...chrome(label),
-      map.logo ? h(Image, { src: toDataUrl(map.logo), style: { width: 128, marginBottom: 14 } }) : null,
-      h(Text, { style: st.title }, s.project.title),
-      h(View, { style: { width: 80, borderBottomWidth: 4.5, borderBottomColor: C.rose, marginBottom: 12 } }),
       h(Text, { style: { marginBottom: 6 } }, "Dossier de conception pédagogique, généré automatiquement à partir des données du projet (cas fictif T01)."),
       h(Text, { style: st.h2 }, "Fiche de présentation"),
       table(["Rubrique", "Contenu"], [28, 72], [
@@ -78,13 +88,13 @@ export function reactPdfDocument(s: Snapshot, map: { png: Uint8Array; logo?: Uin
       s.internalNote ? h(View, null, h(Text, { style: st.h3 }, "Note interne du concepteur"), h(Text, null, s.internalNote)) : null,
       h(Text, { style: st.h2 }, "Compétences et objectifs"),
       ...tree("a"),
-      table(["Réf.", "Objectif", "Compétence", "Activités liées"], [8, 34, 24, 34], s.objectives.map((o) => [o.id, o.label, o.competencies, o.activities])),
+      table(["Réf.", "Objectif", "Compétence", "Activités liées"], [8, 34, 24, 34], s.objectives.map((o) => [o.id, o.label, o.competencies, compactList(o.activities)])),
       h(Text, { style: st.h2, break: false }, "Carte mentale des compétences"),
       h(Image, { src: toDataUrl(map.png), style: { width: 400, marginBottom: 6 } }),
       h(Text, { style: st.h3 }, "Version textuelle équivalente de la carte"),
       ...tree("b"),
       h(Text, { style: st.h2 }, "Progression pédagogique"),
-      table(["Séquence", "Objectifs travaillés", "Activités", "Durée"], [18, 34, 36, 12], s.progression.map((p) => [p.title, p.objectives, p.activities, `${formatMinutes(p.durationMin)}${p.durationComplete ? "" : " (partiel)"}`]), ["Total", "", "", `${formatMinutes(s.totals.durationMin)}${part}`]),
+      table(["Séquence", "Objectifs travaillés", "Activités", "Durée"], [18, 34, 36, 12], s.progression.map((p) => [p.title, p.objectives, compactList(p.activities, 6), `${formatMinutes(p.durationMin)}${p.durationComplete ? "" : " (partiel)"}`]), ["Total", "", "", `${formatMinutes(s.totals.durationMin)}${part}`]),
     ),
     h(Page, { size: "A4", orientation: "landscape", style: st.page },
       ...chrome(label),
@@ -97,7 +107,7 @@ export function reactPdfDocument(s: Snapshot, map: { png: Uint8Array; logo?: Uin
       ...chrome(label),
       h(Text, { style: st.h2 }, "Ressources nécessaires"),
       h(Text, { style: { marginBottom: 6 } }, `${s.totals.distinctResources} ressource(s) distincte(s), chacune comptée une seule fois même si elle sert plusieurs activités.`),
-      table(["Ressource", "Utilisée dans", "Usages"], [33, 55, 12], s.resources.map((r) => [r.title, r.usedIn, String(r.usedIn.length)])),
+      table(["Ressource", "Utilisée dans", "Usages"], [33, 55, 12], s.resources.map((r) => [r.title, compactList(r.usedIn, 6), String(r.usedIn.length)])),
       h(Text, { style: st.h2 }, "Modalités d'évaluation"),
       table(["Évaluation", "Intégrée à", "Objectifs évalués", "Critères observables"], [15, 25, 30, 30], s.assessments.map((e) => [e.id, e.where, e.objectives, e.criteria])),
       h(Text, { style: {} }, "Les durées indiquées sont indicatives. Ce document ne constitue ni une convention, ni un contrat, ni une attestation de conformité."),

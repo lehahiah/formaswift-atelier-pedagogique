@@ -14,7 +14,7 @@ import { buildPdfReact } from "../spikes/export-pdf/reactpdf-node.ts";
 import { svgToPng } from "../scripts/svg-to-png.ts";
 import { fontFaceCss, manrope } from "../spikes/shared/fonts.ts";
 import { useManrope } from "../spikes/export-pdf/reactpdf.ts";
-import { logoHorizontal } from "../spikes/shared/charte-node.ts";
+import { coverBackground } from "../spikes/shared/charte-node.ts";
 import { bigDeroule, draftProject, t01 } from "./helpers.ts";
 
 const OUT = new URL("../artifacts/g1-03/", import.meta.url).pathname;
@@ -48,9 +48,9 @@ const files: Record<string, string> = {};
 async function makeAll(name: string, data: ProjectData, audience: "concepteur" | "apprenant") {
   const snap = snapshotFor(audience, data);
   const docx = join(OUT, `${name}.docx`);
-  writeFileSync(docx, await buildDocx({ snapshot: snap, map, fonts, logo: logoHorizontal() }));
+  writeFileSync(docx, await buildDocx({ snapshot: snap, map, fonts, cover: coverBackground() }));
   const pdf = join(OUT_PDF, `${name}.chromium.pdf`);
-  writeFileSync(pdf, await buildPdfChromium(snap, svg, { fontCss, logoDataUrl: `data:image/png;base64,${Buffer.from(logoHorizontal()).toString("base64")}` }));
+  writeFileSync(pdf, await buildPdfChromium(snap, svg, { fontCss, coverDataUrl: `data:image/png;base64,${Buffer.from(coverBackground()).toString("base64")}` }));
   return { snap, docx, pdf };
 }
 
@@ -70,7 +70,7 @@ describe("G1-03 DOCX réel (T01)", () => {
     expect((x.match(/<w:tblHeader/g) ?? []).length).toBe(6);
     expect((x.match(/w:val="Heading1"/g) ?? []).length).toBe(7);
     expect(x).toContain('w:val="Title"');
-    expect((x.match(/<w:sectPr/g) ?? []).length).toBe(3);
+    expect((x.match(/<w:sectPr/g) ?? []).length).toBe(4); // couverture, corps, déroulé paysage, fin
     expect((x.match(/w:orient="landscape"/g) ?? []).length).toBe(1);
     expect(x).toMatch(/<wp:docPr[^>]*descr="Carte des compétences/);
     expect(x).toContain("<w:drawing>");
@@ -97,10 +97,13 @@ describe("G1-03 DOCX réel (T01)", () => {
   it.skipIf(!hasSoffice)("ouverture réelle (LibreOffice) : conversion réussie, pagination, totaux et en-têtes", async () => {
     const { docx } = await makeAll("T01-concepteur", t01(), "concepteur");
     const pdf = loPdf(docx);
-    expect(pages(pdf)).toBe(4);
+    expect(pages(pdf)).toBe(5);
     const t = norm(pdfText(pdf));
     expect(t).toContain("2 h 00");
-    expect(t).toContain("Page 1 sur 4");
+    expect(t).toContain("Page 2 sur 5");
+    const cover = norm(execFileSync("pdftotext", ["-f", "1", "-l", "1", "-layout", pdf, "-"], { encoding: "utf8" }));
+    for (const s of ["ATELIER DE CONCEPTION PÉDAGOGIQUE", "Gérer un désaccord professionnel", "Dossier de conception pédagogique", "VERSION CONCEPTEUR", "Durée prévue : 2 h 00"]) expect(cover).toContain(s);
+    expect(cover).not.toContain("Page 1 sur");
     expect(t).toContain("Tous droits réservés.");
     expect(pdfInfo(pdf)).toContain("Page size:");
   }, 150000);
@@ -119,18 +122,22 @@ describe("G1-03 DOCX réel (T01)", () => {
 });
 
 describe("G1-04 PDF réel (T01)", () => {
-  it("Chromium : ouvrable, A4, 1 page paysage (déroulé), texte sélectionnable, balisé, langue, titre, 4 pages", async () => {
+  it("Chromium : ouvrable, A4, 1 page paysage (déroulé), texte sélectionnable, balisé, langue, titre, 5 pages (couverture comprise)", async () => {
     const { pdf } = await makeAll("T01-concepteur", t01(), "concepteur");
     const info = pdfInfo(pdf);
-    expect(info).toMatch(/Pages:\s+4/);
+    expect(info).toMatch(/Pages:\s+5/);
     expect(info).toMatch(/Tagged:\s+yes/);
     expect(info).toContain("Title:           Gérer un désaccord professionnel");
-    const sizes = execFileSync("pdfinfo", ["-f", "1", "-l", "4", pdf], { encoding: "utf8" }).match(/size:\s+([\d.]+) x ([\d.]+)/g)!;
+    const sizes = execFileSync("pdfinfo", ["-f", "1", "-l", "5", pdf], { encoding: "utf8" }).match(/size:\s+([\d.]+) x ([\d.]+)/g)!;
     expect(sizes.filter((s) => /841\.\d+ x 594/.test(s))).toHaveLength(1);
     expect(execFileSync("grep", ["-a", "-c", "/Lang (fr)", pdf], { encoding: "utf8" }).trim()).not.toBe("0");
     const t = norm(pdfText(pdf));
-    for (const s of ["Gérer un désaccord professionnel", "Convenir d’une action", "Durée prévue (activités) 2 h 00", "Page 1 sur 4"]) expect(t).toContain(s);
-    expect(t.match(/© 2026 FormaSwift, www\.formaswift\.com\. Tous droits réservés\./g)!.length).toBe(4);
+    for (const s of ["Gérer un désaccord professionnel", "Convenir d’une action", "Durée prévue (activités) 2 h 00", "Page 2 sur 5", "ATELIER DE CONCEPTION PÉDAGOGIQUE", "Durée prévue : 2 h 00"]) expect(t).toContain(s);
+    const p1 = norm(execFileSync("pdftotext", ["-f", "1", "-l", "1", "-layout", pdf, "-"], { encoding: "utf8" }));
+    expect(p1).not.toContain("Atelier de conception pédagogique |"); // pas d'en-tête courant sur la couverture
+    expect(p1).not.toContain("Page 1 sur");
+    expect(t.match(/© 2026 FormaSwift, www\.formaswift\.com\. Tous droits réservés\./g)!.length).toBe(4); // pages 2 à 5 ; la couverture porte le copyright sur son fond officiel (image)
+    expect(t).not.toContain("réservés.A Page");
     expect(t).not.toContain("—");
   });
 
@@ -146,9 +153,11 @@ describe("G1-04 PDF réel (T01)", () => {
     }
     expect(words).toBeGreaterThan(500);
     expect(bad).toBe(0);
-    expect(pages(pdf)).toBeGreaterThan(4);
+    expect(pages(pdf)).toBeGreaterThan(5);
+    expect(pages(pdf)).toBeLessThanOrEqual(18); // A-09 : avant correction, 33 pages ; le déroulé de 65 lignes occupe l'essentiel
     const t = pdfText(pdf);
     expect((t.match(/Repère\s+Durée\s+Séquence/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(norm(t)).toMatch(/\+ 57 autre\(s\) activité\(s\), voir le déroulé/); // o1 : 62 activités liées, 5 affichées
   }, 120000);
 
   it("cohérence DOCX / PDF / JSON : mêmes totaux, mêmes objectifs, mêmes ressources, même instantané", async () => {
@@ -169,11 +178,11 @@ describe("G1-04 PDF réel (T01)", () => {
 
   it("react-pdf (option B) : ouvrable et mêmes totaux, mais non balisé", async () => {
     const snap = snapshotFor("concepteur");
-    const buf = await buildPdfReact(snap, { ...map, logo: logoHorizontal() });
+    const buf = await buildPdfReact(snap, { ...map, cover: coverBackground() });
     const f = join(OUT_PDF, "T01-concepteur.reactpdf.pdf");
     writeFileSync(f, buf);
     const info = pdfInfo(f);
-    expect(info).toMatch(/Pages:\s+4/);
+    expect(info).toMatch(/Pages:\s+5/);
     expect(info).toMatch(/Tagged:\s+no/);
     expect(norm(pdfText(f))).toContain("Durée prévue (activités) 2 h 00");
   }, 60000);
@@ -200,6 +209,8 @@ describe("Exports : apprenant, brouillon, cartes volumineuses", () => {
     expect(snap.totals).toMatchObject({ durationMin: 100, durationComplete: false });
     for (const t of [norm(docText(docx)), norm(pdfText(pdf))]) {
       expect(t).toContain("Brouillon : des éléments sont incomplets");
+      expect(t).toContain("BROUILLON");
+      expect(t).toContain("Durée prévue : 1 h 40 (total partiel)");
       expect(t).toContain("1 h 40 (total partiel");
       expect(t).toContain("Non renseigné");
       expect(t).toContain("À partir de 0 min (durée inconnue)");

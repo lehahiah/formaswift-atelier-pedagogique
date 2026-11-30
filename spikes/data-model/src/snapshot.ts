@@ -43,7 +43,8 @@ export interface Snapshot {
 export function formatMinutes(min: number | null): string {
   if (min === null) return "Non renseigné";
   const h = Math.floor(min / 60), m = min % 60;
-  return h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
+  const NB = "\u00a0"; // espace insécable : une durée ne se coupe jamais en fin de ligne
+  return h ? `${h}${NB}h${NB}${String(m).padStart(2, "0")}` : `${m}${NB}min`;
 }
 
 const pct = (n: number, d: number) => (d === 0 ? "N/A" : `${n}/${d}`);
@@ -129,4 +130,33 @@ export function buildSnapshot(
       criteria: critOf(e.id),
     })),
   };
+}
+
+export interface CoverText { kicker: string; title: string; subtitle: string; meta: string[]; alt: string }
+
+const COPYRIGHT_TEXT = "© 2026 FormaSwift, www.formaswift.com. Tous droits réservés.";
+
+/** Textes de la page de garde, dérivés de l'instantané (rien n'est ressaisi). Le copyright figure déjà sur le fond officiel. */
+export function coverText(s: Snapshot): CoverText {
+  const date = new Date(s.generatedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const brouillon = s.status === "brouillon" || !s.totals.durationComplete;
+  return {
+    kicker: "ATELIER DE CONCEPTION PÉDAGOGIQUE",
+    title: s.project.title,
+    subtitle: "Dossier de conception pédagogique",
+    meta: [
+      `${s.audience === "apprenant" ? "VERSION APPRENANT" : "VERSION CONCEPTEUR"}  |  ${date.toUpperCase()}${brouillon ? "  |  BROUILLON" : ""}`,
+      ...(s.project.audience ? [`Public : ${s.project.audience}`] : []),
+      `Durée prévue : ${formatMinutes(s.totals.durationMin)}${s.totals.durationComplete ? "" : " (total partiel)"}`,
+    ],
+    alt: `Page de garde FormaSwift : ${s.project.title}. ${COPYRIGHT_TEXT}`,
+  };
+}
+
+/**
+ * Liste bornée pour une cellule de tableau (anomalie A-09) : au plus `max` éléments, puis un renvoi explicite.
+ * Aucune information n'est perdue : la liste complète figure dans le déroulé.
+ */
+export function compactList(items: string[], max = 5, noun = "autre(s) activité(s)"): string[] {
+  return items.length <= max ? items : [...items.slice(0, max), `+ ${items.length - max} ${noun}, voir le déroulé`];
 }

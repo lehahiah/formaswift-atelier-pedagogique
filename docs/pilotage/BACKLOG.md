@@ -32,7 +32,7 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-09 | P1 | Sondage complémentaire React Flow (ou autre) comme rendu au-dessus du modèle ; essai à 500 et 1000 nœuds | G2-04 | comparaison chiffrée |
 | G2-10 | P1 | Polices : **Manrope Regular et Bold reçus, licence OFL 1.1 fournie, intégrés aux exports en G1 (30/11)**. **Charte V1.4 appliquée aux exports (30/11).** Reste : validation de la direction, impression, variante italique, charte dans l'interface | charte | exports à la charte |
 | G2-11 | P2 | Relecture indépendante (agent distinct ou humain) de G1 et G2 | | rapport de revue |
-| G2-12 | P1 | Tableaux d'objectifs et d'alignement qui passent à l'échelle : références compactes, matrice D07 (anomalie A-09) | G2-01 | T15 : document de 60 activités proportionné |
+| G2-12 | P1 | Tableaux d'alignement qui passent à l'échelle : listes bornées **faites en G1 (33 vers 18 pages)**, reste la matrice D07 (anomalie A-09) | G2-01 | T15 : document de 60 activités proportionné |
 
 ## Reste du backlog G0 (inchangé)
 

@@ -18,7 +18,7 @@ Version : spikes G1 (branche `g1/faisabilite`). Environnement : Node 22.23.5, Ch
 | T12 | Export apprenant sans note interne ni donnée sensible | **Prouvé** sur la fixture et sur le brouillon | Absence de la note et des alertes de conception dans DOCX et PDF. Aucune donnée de santé n'existe dans le schéma |
 | T13 | Renommage propagé dans toutes les vues | **Partiel** | Arbre, SVG, outline et modèle cohérents ; objectifs liés conservés. Propagation vers les exports non testée après renommage |
 | T14 | Suppression liée : avertissement, annulation, restauration | **Prouvé** (carte) | Aperçu des dépendances, confirmation, Échap annule, objectif détaché non supprimé, Ctrl+Z restaure. Autres entités (ressources, activités) non couvertes |
-| T15 | Word/PDF ouverts, mêmes données, accents, tableaux multipages | **Prouvé avec réserve** | LibreOffice et pdftotext, 60 activités supplémentaires : en-têtes répétés, aucun mot hors page. **Ouverture dans Microsoft Word non testée** |
+| T15 | Word/PDF ouverts, mêmes données, accents, tableaux multipages | **Prouvé avec réserve** | LibreOffice et pdftotext, 60 activités supplémentaires : en-têtes répétés, aucun mot hors page, 18 pages après bornage des listes (33 avant). Cinq pages pour T01 (couverture comprise). **Ouverture dans Microsoft Word non testée** |
 
 ## Essais G1 complémentaires
 

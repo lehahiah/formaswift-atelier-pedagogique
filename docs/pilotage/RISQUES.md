@@ -22,4 +22,4 @@ Probabilité et impact qualitatifs. Les risques G0 sont conservés et réévalu�
 | K16 | Lisibilité des grandes cartes à l'impression | | Moyenne / moyenne | Sous-cartes ≤ 40 nœuds, corps effectif ≥ 12 px en paysage mesuré à 150 nœuds | Hauteur de page et 500+ nœuds non testés |
 | K17 | Dépendance à des outils d'essai (Chromium, LibreOffice) | | Faible / moyenne | Versions consignées ; tests de conversion ignorés si LibreOffice absent | Environnement d'intégration continue à définir |
 | K18 | Fixture incohérente avec le modèle | | Faible / moyenne | Adaptateur et tests ; fixture à mettre à jour côté Drive | Corriger l'original sur décision de la direction |
-| K19 | Tableaux d'export non bornés (cellule « Activités liées ») | | Moyenne / moyenne | Constaté sur le jeu T15 (33 pages) : anomalie A-09 consignée | À traiter en G2-12 |
+| K19 | Tableaux d'export non bornés (cellule « Activités liées ») | | **Réduit** : faible / moyenne | Constaté sur le jeu T15 (33 pages) puis listes bornées (18 pages) | Matrice d'alignement D07 en G2-12 |
