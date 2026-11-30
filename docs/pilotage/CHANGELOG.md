@@ -10,4 +10,5 @@
 - K15 : génération DOCX et PDF dans le navigateur prouvée.
 - G1-06 : rapport de faisabilité, relecture contradictoire, registre des dépendances, décisions DEC-G1-001 à 010.
 - Manrope Regular et Bold (OFL 1.1) fournis par la direction : intégrés dans `assets/fonts/manrope/` avec la licence, utilisés dans le Word (polices intégrées au fichier), le PDF Chromium et le PDF react-pdf (césure automatique désactivée). Contrôle visuel des premières pages.
+- Charte graphique FormaSwift V1.4 (skill `formaswift-charte`) appliquée : palette (turquoise profond pour le texte et les en-têtes, anthracite #2F3E46, rose #F497AB en barre seulement), logo horizontal officiel, tailles de titres, marges de 17 mm, carte aux couleurs de la charte. Les polices du dépôt sont identiques (MD5) à celles de la charte. Le build navigateur a cassé un instant (module Node importé côté client) : détecté par les tests, corrigé.
 - Aucun déploiement, aucune publication.

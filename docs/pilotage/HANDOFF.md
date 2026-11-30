@@ -18,7 +18,7 @@ Microsoft Word, lecteur d'écran, Firefox, Safari, PDF/UA, test novice (T11), ch
 ## Points qui exigent un arbitrage de la direction
 1. **PDF** (DEC-G1-006) : confidentialité sans serveur (react-pdf, non balisé) contre PDF balisé (Chromium serveur) ; impression navigateur non testée.
 2. **Écart au modèle V0.1** (DEC-G1-003) : liens en tableaux d'identifiants, `ActivityAssessment` réduit.
-3. **Charte officielle** (couleurs, logo) : à fournir (K13). Manrope Regular et Bold sont intégrés (OFL 1.1) ; palette actuelle provisoire ; pas d'italique.
+3. **Charte V1.4** : appliquée aux exports (palette, Manrope, logo, barre rose). Elle est marquée « prototype à valider » : confirmer, ainsi que l'impression (CMJN, taille minimale du logo) et l'absence d'italique.
 4. **Fixture Drive** : l'original est incohérent avec le modèle (voir relecture) ; faut-il la corriger côté Drive ?
 
 ## Prochaine action concrète

@@ -14,6 +14,7 @@ import { buildPdfReact } from "../spikes/export-pdf/reactpdf-node.ts";
 import { svgToPng } from "../scripts/svg-to-png.ts";
 import { fontFaceCss, manrope } from "../spikes/shared/fonts.ts";
 import { useManrope } from "../spikes/export-pdf/reactpdf.ts";
+import { logoHorizontal } from "../spikes/shared/charte-node.ts";
 import { bigDeroule, draftProject, t01 } from "./helpers.ts";
 
 const OUT = new URL("../artifacts/g1-03/", import.meta.url).pathname;
@@ -47,9 +48,9 @@ const files: Record<string, string> = {};
 async function makeAll(name: string, data: ProjectData, audience: "concepteur" | "apprenant") {
   const snap = snapshotFor(audience, data);
   const docx = join(OUT, `${name}.docx`);
-  writeFileSync(docx, await buildDocx({ snapshot: snap, map, fonts }));
+  writeFileSync(docx, await buildDocx({ snapshot: snap, map, fonts, logo: logoHorizontal() }));
   const pdf = join(OUT_PDF, `${name}.chromium.pdf`);
-  writeFileSync(pdf, await buildPdfChromium(snap, svg, { fontCss }));
+  writeFileSync(pdf, await buildPdfChromium(snap, svg, { fontCss, logoDataUrl: `data:image/png;base64,${Buffer.from(logoHorizontal()).toString("base64")}` }));
   return { snap, docx, pdf };
 }
 
@@ -168,7 +169,7 @@ describe("G1-04 PDF réel (T01)", () => {
 
   it("react-pdf (option B) : ouvrable et mêmes totaux, mais non balisé", async () => {
     const snap = snapshotFor("concepteur");
-    const buf = await buildPdfReact(snap, map);
+    const buf = await buildPdfReact(snap, { ...map, logo: logoHorizontal() });
     const f = join(OUT_PDF, "T01-concepteur.reactpdf.pdf");
     writeFileSync(f, buf);
     const info = pdfInfo(f);

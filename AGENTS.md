@@ -68,6 +68,7 @@ Les spikes n'alimentent pas `src/` par import : on réécrit proprement en G2 à
 - **Langue** : français pour la documentation et les textes générés. **Pas de tiret cadratin (—)** : utiliser deux-points, parenthèses, virgule ou point selon le sens. Pas de remplacement mécanique par un tiret court.
 - **Copyright** : tout document téléchargeable (Word, PDF, Excel, visuel) porte « © 2026 FormaSwift, www.formaswift.com. Tous droits réservés. » (pied de page de chaque page).
 - Identifiants techniques distincts par domaine (D009, K11) pour éviter les collisions entre catalogues.
+- **Charte graphique** : appliquer la charte FormaSwift V1.4 (skill `formaswift-charte`) : Manrope, turquoise profond #007A6E pour le texte et les en-têtes, anthracite #2F3E46, rose #F497AB jamais pour du texte, logo officiel non recomposé. Constantes dans `spikes/shared/charte.ts`.
 - Aucune clé, aucun secret, aucune donnée personnelle ou de santé dans le code et les fixtures.
 - Dépendances : versions **exactes** (`--save-exact`), licence vérifiée (`npm run g1:licences`), pas de dépendance structurante introduite silencieusement.
 - Commits : messages en français, une intention par commit. Pas de publication ni de déploiement public sans arbitrage.

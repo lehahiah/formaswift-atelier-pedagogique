@@ -56,7 +56,7 @@ Anomalies trouvées par les tests et corrigées : enfants remontés dans le mauv
 
 **Une seule source** : `buildSnapshot` produit l'instantané dont dérivent Word et PDF (et le JSON). Les totaux, objectifs, ressources et titres d'activités sont comparés automatiquement dans les trois formats.
 
-**Mise à jour (30/11, après réception de Manrope)** : les trois exports utilisent désormais Manrope Regular et Bold ; le Word embarque les polices dans le fichier. Contrôle visuel des premières pages des deux PDF seulement ; Word non revu à l'œil après ce changement.
+**Mise à jour (30/11, après réception de Manrope et de la charte V1.4)** : palette, logo horizontal officiel, barre rose sous le titre et tailles de la charte appliqués aux trois exports ; contrôle visuel des premières pages des trois rendus. **Manrope** : les trois exports utilisent désormais Manrope Regular et Bold ; le Word embarque les polices dans le fichier. Contrôle visuel des premières pages des deux PDF seulement ; Word non revu à l'œil après ce changement.
 
 **Word (docx 9.16.2)** : 4 pages A4 (3 sections, déroulé en paysage). OOXML inspecté : 6 tableaux natifs avec ligne d'en-tête répétée, 31 lignes non coupables, titres natifs (Titre, 7 niveaux 1, 4 niveaux 2), carte en image avec texte alternatif, version textuelle équivalente de la carte, pied de page de chaque page avec copyright et « Page X sur Y », langue fr-FR, propriétés du document, aucun tiret cadratin. Converti sans erreur par LibreOffice 24.2.7 : 4 pages, mêmes totaux. Test multi-pages (60 activités ajoutées) : en-têtes répétés, total 7 h 00.
 **Non vérifié** : ouverture dans Microsoft Word, édition réelle des cellules dans Word.
@@ -110,7 +110,7 @@ Rythme de publication npm (relevé du 30/11/2026, indicateur de maintenance, pas
 ## 8. Risques d'accessibilité et de sécurité
 
 **Accessibilité (aucune conformité revendiquée)** :
-- Constaté : tabulation itinérante, focus visible (contour ≥ 2 px), annonces par région `aria-live`, alternative textuelle de la carte, états de couverture en symboles et en mots, aucun glisser-déposer, contrastes calculés : anthracite sur blanc 13,5:1, blanc sur turquoise 5,1:1 (≥ 4,5:1).
+- Constaté : tabulation itinérante, focus visible (contour ≥ 2 px), annonces par région `aria-live`, alternative textuelle de la carte, états de couverture en symboles et en mots, aucun glisser-déposer, contrastes calculés : charte V1.4, anthracite #2F3E46 sur blanc 11,1:1, blanc sur turquoise profond #007A6E 5,2:1, gris de texte #65757D sur blanc 4,8:1 (tous ≥ 4,5:1, valeurs calculées par moi, non auditées).
 - **Non constaté** : usage d'un lecteur d'écran (les événements clavier sont simulés par Playwright), zoom 200 %, mode contraste élevé, audit automatisé, bordures de tableaux (gris 2,5:1 : sous 3:1).
 - Documents : Word structuré (titres, en-têtes de tableau, texte alternatif) mais non vérifié avec le vérificateur d'accessibilité de Word ; PDF A balisé, PDF B non balisé ; aucun PDF/UA.
 
@@ -128,4 +128,4 @@ Rythme de publication npm (relevé du 30/11/2026, indicateur de maintenance, pas
 
 ## 10. Limites de G1
 
-Un seul agent ; un seul navigateur (Chromium 158) ; un seul jeu de données réel (T01) et deux variantes dérivées ; ni Word, ni lecteur d'écran, ni Firefox, ni Safari ; 150 nœuds au plus ; modèle partiel ; mesures de temps prises dans un conteneur cloud ; Manrope et charte officielle absentes (palette provisoire) ; références juridiques non revérifiées (aucune règle juridique implémentée) ; Drive lu en texte converti. Les anomalies trouvées sont listées dans la relecture contradictoire.
+Un seul agent ; un seul navigateur (Chromium 158) ; un seul jeu de données réel (T01) et deux variantes dérivées ; ni Word, ni lecteur d'écran, ni Firefox, ni Safari ; 150 nœuds au plus ; modèle partiel ; mesures de temps prises dans un conteneur cloud ; charte V1.4 appliquée en fin de phase (palette, Manrope, logo officiel) mais **jamais validée par la direction ni contrôlée en impression** (CMJN, taille minimale du logo à 35 mm non vérifiée) ; références juridiques non revérifiées (aucune règle juridique implémentée) ; Drive lu en texte converti. Les anomalies trouvées sont listées dans la relecture contradictoire.

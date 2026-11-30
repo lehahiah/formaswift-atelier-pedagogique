@@ -7,10 +7,11 @@ import {
   Packer, PageNumber, Paragraph, SectionType, Table, TableCell, TableRow, TextRun, WidthType, ShadingType,
 } from "docx";
 import { formatMinutes, type Snapshot } from "../data-model/src/index.ts";
+import { CHARTE, LOGO_RATIO } from "../shared/charte.ts";
 
 export const COPYRIGHT = "© 2026 FormaSwift, www.formaswift.com. Tous droits réservés.";
-// Palette provisoire : charte officielle à confirmer avant validation visuelle (risque K13).
-const TURQ = "00798C", ANTH = "2B2F33", LIGHT = "E6F2F4";
+// Palette de la charte FormaSwift V1.4 (prototype à valider). Turquoise profond pour le texte, rose jamais pour du texte.
+const TURQ = CHARTE.turquoiseProfond, ANTH = CHARTE.anthracite, LIGHT = CHARTE.fondGris, GREY = CHARTE.grisTexte, ROSE = CHARTE.rose;
 const FONT = "Manrope";
 const MISSING = "Non renseigné";
 
@@ -21,7 +22,7 @@ const para = (text: string, o: { bold?: boolean; italics?: boolean; after?: numb
 const bullets = (items: string[], level = 0) =>
   items.map((t) => new Paragraph({ numbering: { reference: "puces", level }, spacing: { after: 40 }, children: [run(t)] }));
 
-const border = { style: BorderStyle.SINGLE, size: 4, color: "9AA7AE" };
+const border = { style: BorderStyle.SINGLE, size: 4, color: CHARTE.grisTexte };
 const borders = { top: border, bottom: border, left: border, right: border };
 
 function cell(lines: string[] | string, width: number, header = false): TableCell {
@@ -48,24 +49,24 @@ function table(headers: string[], widths: number[], rows: (string[] | string)[][
   });
 }
 
-const h1 = (t: string) => new Paragraph({ heading: HeadingLevel.HEADING_1, keepNext: true, spacing: { before: 280, after: 140 }, children: [run(t, { bold: true, size: 30, color: TURQ })] });
+const h1 = (t: string) => new Paragraph({ heading: HeadingLevel.HEADING_1, keepNext: true, spacing: { before: 280, after: 140 }, children: [run(t, { bold: true, size: 34, color: TURQ })] });
 const h2 = (t: string) => new Paragraph({ heading: HeadingLevel.HEADING_2, keepNext: true, spacing: { before: 200, after: 100 }, children: [run(t, { bold: true, size: 24 })] });
 
 function footer(): Footer {
   return new Footer({
     children: [
-      new Paragraph({ alignment: AlignmentType.CENTER, children: [run(COPYRIGHT, { size: 16, color: "5B6770" })] }),
-      new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: ["Page ", PageNumber.CURRENT, " sur ", PageNumber.TOTAL_PAGES], font: FONT, size: 16, color: "5B6770" })] }),
+      new Paragraph({ alignment: AlignmentType.CENTER, children: [run(COPYRIGHT, { size: 16, color: GREY })] }),
+      new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: ["Page ", PageNumber.CURRENT, " sur ", PageNumber.TOTAL_PAGES], font: FONT, size: 16, color: GREY })] }),
     ],
   });
 }
 function header(s: Snapshot): Header {
-  return new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [run(`FormaSwift | Atelier de conception pédagogique | ${s.audience === "apprenant" ? "Version apprenant" : "Version concepteur"}`, { size: 16, color: "5B6770" })] })] });
+  return new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [run(`FormaSwift | Atelier de conception pédagogique | ${s.audience === "apprenant" ? "Version apprenant" : "Version concepteur"}`, { size: 16, color: GREY })] })] });
 }
 
-export interface WordInput { snapshot: Snapshot; map: { png: Uint8Array; width: number; height: number }; fonts?: { regular: Uint8Array; bold: Uint8Array } }
+export interface WordInput { logo?: Uint8Array; snapshot: Snapshot; map: { png: Uint8Array; width: number; height: number }; fonts?: { regular: Uint8Array; bold: Uint8Array } }
 
-export async function buildDocx({ snapshot: s, map, fonts }: WordInput): Promise<Uint8Array> {
+export async function buildDocx({ snapshot: s, map, fonts, logo }: WordInput): Promise<Uint8Array> {
   const portrait = { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } };
   const landscape = { page: { size: { width: 11906, height: 16838, orientation: PageOrientation.LANDSCAPE }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } };
   const W = 9638; // largeur utile portrait (DXA)
@@ -88,7 +89,10 @@ export async function buildDocx({ snapshot: s, map, fonts }: WordInput): Promise
   );
 
   const intro: (Paragraph | Table)[] = [
-    new Paragraph({ heading: HeadingLevel.TITLE, spacing: { after: 100 }, children: [run(s.project.title, { bold: true, size: 44, color: TURQ })] }),
+    ...(logo ? [new Paragraph({ spacing: { after: 240 }, children: [new ImageRun({ type: "png", data: logo, transformation: { width: 170, height: Math.round(170 / LOGO_RATIO) }, altText: { name: "Logo FormaSwift", title: "FormaSwift", description: "Logo FormaSwift" } })] })] : []),
+    new Paragraph({ heading: HeadingLevel.TITLE, spacing: { after: 100 }, children: [run(s.project.title, { bold: true, size: 56, color: ANTH })] }),
+    // barre rose courte sous le titre (charte)
+    new Paragraph({ spacing: { after: 160 }, indent: { right: 8400 }, border: { bottom: { style: BorderStyle.SINGLE, size: 24, color: ROSE, space: 1 } }, children: [] }),
     para("Dossier de conception pédagogique, généré automatiquement à partir des données du projet (cas fictif T01).", { italics: true, after: 200 }),
     h1("Fiche de présentation"),
     fiche,

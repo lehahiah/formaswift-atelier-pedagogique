@@ -16,17 +16,17 @@ export function useManrope(f: { regular: Uint8Array; bold: Uint8Array }) {
   fam = "Manrope"; famBold = "Manrope"; st = mk();
 }
 
-const C = { turq: "#00798C", anth: "#2B2F33", line: "#9AA7AE", light: "#E6F2F4" };
+const C = { turq: "#007A6E", anth: "#2F3E46", line: "#65757D", light: "#F6F9FA", rose: "#F497AB" };
 const mk = () => StyleSheet.create({
-  page: { paddingTop: 50, paddingBottom: 60, paddingHorizontal: 45, fontSize: 9.5, color: C.anth, fontFamily: fam },
-  title: { fontSize: 22, color: C.turq, ...B(), marginBottom: 6 },
-  h2: { fontSize: 14, color: C.turq, ...B(), marginTop: 14, marginBottom: 6 },
+  page: { paddingTop: 50, paddingBottom: 60, paddingHorizontal: 45, fontSize: 10, color: C.anth, fontFamily: fam },
+  title: { fontSize: 28, color: C.anth, ...B(), marginBottom: 6 },
+  h2: { fontSize: 17, color: C.turq, ...B(), marginTop: 14, marginBottom: 6 },
   h3: { fontSize: 11, ...B(), marginTop: 8, marginBottom: 4 },
   row: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: C.line },
   head: { flexDirection: "row", backgroundColor: C.turq },
   cell: { padding: 4, borderRightWidth: 0.5, borderColor: C.line },
-  foot: { position: "absolute", bottom: 24, left: 45, right: 45, textAlign: "center", fontSize: 7, color: "#5B6770" },
-  headTop: { position: "absolute", top: 20, left: 45, right: 45, textAlign: "right", fontSize: 7, color: "#5B6770" },
+  foot: { position: "absolute", bottom: 24, left: 45, right: 45, textAlign: "center", fontSize: 7, color: "#65757D" },
+  headTop: { position: "absolute", top: 20, left: 45, right: 45, textAlign: "right", fontSize: 7, color: "#65757D" },
 });
 let st = mk();
 
@@ -51,7 +51,7 @@ function toDataUrl(bytes: Uint8Array): string {
 }
 
 /** Élément react-pdf commun aux rendus Node (renderToBuffer) et navigateur (pdf().toBlob()). */
-export function reactPdfDocument(s: Snapshot, map: { png: Uint8Array }): ReactNode {
+export function reactPdfDocument(s: Snapshot, map: { png: Uint8Array; logo?: Uint8Array }): ReactNode {
   const part = s.totals.durationComplete ? "" : " (partiel)";
   const chrome = (label: string) => [
     h(Text, { key: "t", style: st.headTop, fixed: true }, `FormaSwift | Atelier de conception pédagogique | ${label}`),
@@ -62,7 +62,9 @@ export function reactPdfDocument(s: Snapshot, map: { png: Uint8Array }): ReactNo
   const doc = h(Document, { title: s.project.title, author: "FormaSwift", language: "fr-FR", subject: "Dossier de conception pédagogique (G1)" } as any,
     h(Page, { size: "A4", style: st.page },
       ...chrome(label),
+      map.logo ? h(Image, { src: toDataUrl(map.logo), style: { width: 128, marginBottom: 14 } }) : null,
       h(Text, { style: st.title }, s.project.title),
+      h(View, { style: { width: 80, borderBottomWidth: 4.5, borderBottomColor: C.rose, marginBottom: 12 } }),
       h(Text, { style: { marginBottom: 6 } }, "Dossier de conception pédagogique, généré automatiquement à partir des données du projet (cas fictif T01)."),
       h(Text, { style: st.h2 }, "Fiche de présentation"),
       table(["Rubrique", "Contenu"], [28, 72], [

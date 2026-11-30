@@ -67,7 +67,7 @@ export function renderSvg(d: ProjectData, opts: { collapsed?: ReadonlySet<string
       const q = placed.get(c.id);
       if (!q) continue;
       const x1 = p.x + p.w, y1 = p.y + p.h / 2, x2 = q.x, y2 = q.y + q.h / 2;
-      edges.push(`<path d="M${x1} ${y1} C${x1 + GAP_X / 2} ${y1} ${x2 - GAP_X / 2} ${y2} ${x2} ${y2}" fill="none" stroke="#5b6770" stroke-width="1.5"/>`);
+      edges.push(`<path d="M${x1} ${y1} C${x1 + GAP_X / 2} ${y1} ${x2 - GAP_X / 2} ${y2} ${x2} ${y2}" fill="none" stroke="#65757D" stroke-width="1.5"/>`);
     }
   }
   for (const p of placed.values()) {
@@ -77,8 +77,8 @@ export function renderSvg(d: ProjectData, opts: { collapsed?: ReadonlySet<string
     const text = wrapLabel(`${SYMBOL[c.state]} ${labelOf(p.node)}`);
     lines.push(
       `<g data-node="${esc(p.node.id)}">` +
-        `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="#ffffff" stroke="#00798c" stroke-width="2"${dash}/>` +
-        `<text font-family="Manrope, Arial, sans-serif" font-size="12" fill="#2b2f33">${text.map((l, i) => `<tspan x="${p.x + 8}" y="${p.y + 6 + (i + 1) * LINE_H - 3}">${esc(l)}</tspan>`).join("")}</text>` +
+        `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="#ffffff" stroke="#007A6E" stroke-width="2"${dash}/>` +
+        `<text font-family="Manrope, Arial, sans-serif" font-size="12" fill="#2F3E46">${text.map((l, i) => `<tspan x="${p.x + 8}" y="${p.y + 6 + (i + 1) * LINE_H - 3}">${esc(l)}</tspan>`).join("")}</text>` +
         `<title>${esc(p.node.label)} : ${c.state}</title></g>`,
     );
   }

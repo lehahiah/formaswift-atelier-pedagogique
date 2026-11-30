@@ -6,6 +6,7 @@ import { buildPdfChromium } from "./chromium.ts";
 import { buildPdfReact } from "./reactpdf-node.ts";
 import { fontFaceCss, manrope } from "../shared/fonts.ts";
 import { useManrope } from "./reactpdf.ts";
+import { logoHorizontal } from "../shared/charte-node.ts";
 import { svgToPng } from "../../scripts/svg-to-png.ts";
 
 const out = new URL("../../artifacts/g1-04/", import.meta.url).pathname;
@@ -16,12 +17,12 @@ const fonts = manrope();
 const fontCss = fontFaceCss(fonts);
 useManrope(fonts);
 for (const audience of ["concepteur", "apprenant"] as const) {
-  const buf = await buildPdfChromium(snapshotFor(audience, data), svg, { fontCss });
+  const buf = await buildPdfChromium(snapshotFor(audience, data), svg, { fontCss, logoDataUrl: `data:image/png;base64,${Buffer.from(logoHorizontal()).toString("base64")}` });
   writeFileSync(`${out}T01-${audience}.chromium.pdf`, buf);
   console.log(`pdf chromium ${audience}: ${buf.length} octets`);
 }
 
 const map = await svgToPng(svg, 2, fontCss);
-const r = await buildPdfReact(snapshotFor("concepteur", data), map);
+const r = await buildPdfReact(snapshotFor("concepteur", data), { ...map, logo: logoHorizontal() });
 writeFileSync(`${out}T01-concepteur.reactpdf.pdf`, r);
 console.log(`pdf react-pdf concepteur: ${r.length} octets`);

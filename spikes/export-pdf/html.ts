@@ -10,7 +10,7 @@ const partial = (s: Snapshot) => (s.totals.durationComplete ? "" : " (partiel)")
  * Gabarit HTML sémantique (titres, tableaux avec <th scope>, figure + figcaption + alt) imprimé par Chromium.
  * Même instantané que le Word : les totaux ne peuvent pas diverger.
  */
-export function renderHtml(s: Snapshot, mapSvg: string, fontCss = ""): string {
+export function renderHtml(s: Snapshot, mapSvg: string, fontCss = "", logoDataUrl = ""): string {
   const status = s.status === "brouillon" || !s.totals.durationComplete ? "Brouillon : des éléments sont incomplets (voir les alertes)" : "Complet pour les données saisies";
   const t = (head: string[], rows: string[][], foot?: string[]) =>
     `<table><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>${foot ? `<tfoot><tr>${foot.map((c) => `<td>${esc(c)}</td>`).join("")}</tr></tfoot>` : ""}</table>`;
@@ -19,26 +19,28 @@ export function renderHtml(s: Snapshot, mapSvg: string, fontCss = ""): string {
 <meta name="author" content="FormaSwift"><meta name="description" content="Dossier de conception pédagogique (G1)">
 <style>
   ${fontCss}
-  @page { size: A4; margin: 18mm 16mm 22mm 16mm; }
+  @page { size: A4; margin: 18mm 17mm 22mm 17mm; }
   @page landscape { size: A4 landscape; }
-  body { font-family: Manrope, Inter, "DejaVu Sans", Arial, sans-serif; color: #2b2f33; font-size: 10pt; line-height: 1.35; }
-  h1.title { color: #00798c; font-size: 22pt; margin: 0 0 4mm; }
-  h2 { color: #00798c; font-size: 15pt; margin: 8mm 0 3mm; break-after: avoid; }
+  body { font-family: Manrope, Inter, "DejaVu Sans", Arial, sans-serif; color: #2f3e46; font-size: 10.5pt; line-height: 1.35; }
+  h1.title { color: #2f3e46; font-size: 28pt; line-height: 1.15; margin: 0 0 3mm; }
+  .bar { width: 28mm; border-bottom: 1.6mm solid #f497ab; margin: 0 0 5mm; }
+  .logo { height: 7.5mm; margin-bottom: 6mm; display: block; }
+  h2 { color: #007a6e; font-size: 17pt; margin: 8mm 0 3mm; break-after: avoid; }
   h3 { font-size: 11.5pt; margin: 5mm 0 2mm; break-after: avoid; }
   table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; }
-  th { background: #00798c; color: #fff; text-align: left; font-size: 9pt; }
-  th, td { border: 0.4pt solid #9aa7ae; padding: 2mm 2.4mm; vertical-align: top; }
+  th { background: #007a6e; color: #fff; text-align: left; font-size: 9pt; }
+  th, td { border: 0.4pt solid #65757d; padding: 2mm 2.4mm; vertical-align: top; }
   thead { display: table-header-group; } tr { break-inside: avoid; }
-  tfoot td { background: #e6f2f4; font-weight: 700; }
+  tfoot td { background: #f6f9fa; font-weight: 700; }
   .land td:nth-child(-n+2) { white-space: nowrap; }
   .land { page: landscape; break-before: page; }
   .newpage { break-before: page; }
   figure { margin: 3mm 0; text-align: center; } figure svg { max-width: 100%; height: auto; }
-  figcaption { font-size: 9pt; color: #5b6770; }
+  figcaption { font-size: 8.5pt; color: #65757d; }
   .note { font-style: italic; }
   ul { margin: 1mm 0 3mm; padding-left: 5mm; }
 </style></head><body>
-<header><h1 class="title">${esc(s.project.title)}</h1>
+<header>${logoDataUrl ? `<img class="logo" src="${logoDataUrl}" alt="Logo FormaSwift">` : ""}<h1 class="title">${esc(s.project.title)}</h1><div class="bar"></div>
 <p class="note">Dossier de conception pédagogique, généré automatiquement à partir des données du projet (cas fictif T01).</p></header>
 <main>
 <h2>Fiche de présentation</h2>

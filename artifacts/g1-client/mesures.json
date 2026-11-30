@@ -1,11 +1,11 @@
 {
   "docxNavigateur": {
-    "octets": 46841,
-    "ms": 90
+    "octets": 47101,
+    "ms": 99
   },
   "pdfNavigateurReactPdf": {
-    "octets": 46242,
-    "ms": 236,
+    "octets": 46006,
+    "ms": 387,
     "balise": false
   }
 }

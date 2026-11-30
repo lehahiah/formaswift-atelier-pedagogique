@@ -29,6 +29,7 @@ Dossier principal : https://drive.google.com/drive/folders/1r6boi28gISsPefaOC4Ah
 | Actif | Fichiers | Licence |
 |---|---|---|
 | Manrope v4.504 (The Manrope Project Authors, https://github.com/sharanda/manrope) | `assets/fonts/manrope/Manrope-Regular.ttf`, `Manrope-Bold.ttf` | SIL OFL 1.1, texte dans `assets/fonts/manrope/OFL.txt` (reçu le 30/11/2026) |
+| Charte graphique FormaSwift V1.4 (octobre 2026, prototype à valider) | skill `formaswift-charte` : palette, règles de logo et de texte (non copiée en entier) ; logo horizontal : `assets/charte/logos/logo_horizontal_transparent_2400px.png` et `01_formaswift_horizontal_couleur.svg` | Propriété FormaSwift, usage interne ; ne pas redistribuer le logo hors des supports FormaSwift |
 
 ## 2. Sources documentaires du dossier « 01 - Sources et références »
 
