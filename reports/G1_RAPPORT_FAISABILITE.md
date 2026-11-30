@@ -23,14 +23,14 @@ Recommandation d'architecture : **application web statique, locale (sans serveur
 - **Documents effectivement consultés** : sur le Drive, les 10 documents de pilotage (INDEX, Orchestrateur V1.0, Cahier V0.2, DECISIONS, BACKLOG, RISQUES, MISSIONS, G1_FAISABILITE, RECETTE, HANDOFF, CHANGELOG), les 7 spécifications V0.1 et `T01_fixture.json`. **Non consultés** : les 14 fichiers du dossier « 01 - Sources et références » (kit DRANE : droits non vérifiés). Les fichiers ont été lus en texte converti : intégrité octet par octet et SHA-256 non vérifiés.
 - **Travaux réellement réalisés** : voir §3 à §8.
 - **Fichiers** : `spikes/` (5 essais), `tests/` (7 fichiers), `scripts/`, `artifacts/` (22 fichiers dont DOCX, PDF, SVG, PNG, JSON), `reports/`, `docs/`, `references/`, `fixtures/`.
-- **Tests** : `npm test` : 87 tests, 87 réussis, 0 échec (`reports/g1-vitest.json`). Deux mutations volontaires ont fait échouer les tests concernés avant restauration du code.
+- **Tests** : `npm test` : 105 tests, 105 réussis, 0 échec (`reports/g1-vitest.json`). Deux mutations volontaires ont fait échouer les tests concernés avant restauration du code.
 - **Décisions** : `docs/decisions/DEC-G1-001` à `010`.
 - **Niveau de confiance** : élevé sur ce qui a été exécuté ; moyen sur la portée (un seul agent, un seul navigateur, un seul jeu de données réel) ; faible sur Word et sur l'accessibilité réelle (non testés).
 - **Prochaine action** : faire trancher les arbitrages, puis G2-01 et G2-02 (voir `docs/pilotage/HANDOFF.md`).
 
 ## 3. G1-01 : modèle de données
 
-Réalisé : schéma Zod `atelier-0.1` versionné, enveloppe d'export (version, date, somme de contrôle SHA-256), migrations, validateurs, calculs, instantané commun. **35 tests.**
+Réalisé : schéma Zod `atelier-0.1` versionné, enveloppe d'export (version, date, somme de contrôle SHA-256), migrations, validateurs, calculs, instantané commun. **53 tests** (dont 18 d'équivalence `zod/mini`).
 
 Prouvé : import de T01 (via adaptateur) ; unicité des identifiants par collection ; 6 types de référence orpheline refusés ; cycles et auto-boucles (décomposition et dépendance) refusés avec le chemin du cycle ; durées négatives ou non entières refusées ; **durée 120 min** calculée sur les occurrences, évaluation intégrée jamais recomptée (T07), évaluation autonome comptée une fois, durée inconnue = total partiel (jamais zéro), durée indicative de grain jamais ajoutée ; couverture 3/3 par activités, évaluations, critères, N/A sur projet vide ; 2 ressources distinctes.
 
@@ -107,7 +107,7 @@ Rythme de publication npm (relevé du 30/11/2026, indicateur de maintenance, pas
 | playwright (tests) | 1.63.0 (la 1.65.1 existe ; 1.63.0 conservée pour correspondre au Chromium installé) | Apache-2.0 | 15 | 13/11/2026 |
 | vitest (tests) | 5.1.2 | MIT | 29 | 25/11/2026 |
 
-**Poids** : validation Zod complète = 454 Ko minifiés (93 Ko gzip), soit 97 % du bundle de la carte (469 Ko, 98 Ko gzip) ; `zod/mini` = 16 Ko (5,7 Ko gzip) pour un schéma équivalent. Bundle d'export : voir §5. L'outil lui-même reste donc léger **à condition d'adopter `zod/mini`** et de charger les exports à la demande.
+**Poids** : validation Zod complète = 454 Ko minifiés (93 Ko gzip), soit 97 % du bundle de la carte (469 Ko, 98 Ko gzip) ; `zod/mini` = 16 Ko (5,7 Ko gzip) pour un schéma équivalent. Bundle d'export : voir §5. L'outil lui-même reste donc léger **à condition d'adopter `zod/mini`** et de charger les exports à la demande. **Prouvé après coup** : le schéma complet réécrit en `zod/mini` donne les mêmes verdicts (18 tests) et un bundle de 25,6 Ko (8,7 Ko gzip) au lieu de 463 Ko (96 Ko gzip) ; un import de constante depuis le module de schéma réembarquait tout Zod, corrigé par `version.ts`. Les validateurs de production restent à brancher sur la variante mini (G2-02).
 
 ## 8. Risques d'accessibilité et de sécurité
 

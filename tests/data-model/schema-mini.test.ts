@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { EnvelopeSchema, ProjectDataSchema, buildEnvelope } from "../../spikes/data-model/src/index.ts";
+import { EnvelopeSchemaMini, ProjectDataSchemaMini } from "../../spikes/data-model/src/schema-mini.ts";
+import { t01 } from "../helpers.ts";
+
+/** Le schéma `zod/mini` doit accepter et refuser exactement les mêmes entrées que le schéma complet. */
+const both = (v: unknown) => [ProjectDataSchema.safeParse(v).success, ProjectDataSchemaMini.safeParse(v).success] as const;
+
+describe("DEC-G1-008 : zod/mini équivalent à zod sur le schéma atelier-0.1", () => {
+  it("accepte T01 normalisé et l'enveloppe d'export (somme de contrôle comprise)", async () => {
+    expect(both(t01())).toEqual([true, true]);
+    const env = await buildEnvelope(t01(), "g1-spike", new Date("2026-11-30T12:00:00Z"));
+    expect(EnvelopeSchema.safeParse(env).success).toBe(true);
+    expect(EnvelopeSchemaMini.safeParse(env).success).toBe(true);
+  });
+
+  const mutations: [string, (d: any) => void][] = [
+    ["identifiant vide", (d) => (d.entities.activities[0].id = "")],
+    ["durée négative", (d) => (d.entities.activities[0].durationMin = -1)],
+    ["durée fractionnaire", (d) => (d.entities.activities[0].durationMin = 1.5)],
+    ["durée absente (undefined)", (d) => delete d.entities.activities[0].durationMin],
+    ["durée null (inconnue) : valide", (d) => (d.entities.activities[0].durationMin = null)],
+    ["type de relation inconnu", (d) => (d.relations.nodeRelations[0].type = "inconnu")],
+    ["tableau remplacé par une chaîne", (d) => (d.entities.nodes = "x")],
+    ["champ obligatoire manquant (titre)", (d) => delete d.project.title],
+    ["titre vide", (d) => (d.project.title = "")],
+    ["objectiveIds non tableau", (d) => (d.entities.grains[0].objectiveIds = "o1")],
+    ["activityId null (évaluation autonome) : valide", (d) => (d.entities.assessments[0].activityId = null)],
+    ["activityId numérique", (d) => (d.entities.assessments[0].activityId = 3)],
+    ["type de nœud valide", (d) => (d.entities.nodes[0].type = "competence")],
+    ["type de nœud invalide", (d) => (d.entities.nodes[0].type = "autre")],
+    ["durée cible null : valide", (d) => (d.project.durationTargetMin = null)],
+  ];
+  it.each(mutations)("mêmes verdicts : %s", (_n, mutate) => {
+    const d = t01() as any;
+    mutate(d);
+    const [full, mini] = both(d);
+    expect(mini).toBe(full);
+  });
+
+  it("mêmes verdicts sur des entrées qui ne sont pas des objets", () => {
+    for (const v of [null, undefined, 42, "x", [], {}, { project: {} }]) {
+      const [full, mini] = both(v);
+      expect(mini).toBe(full);
+      expect(full).toBe(false);
+    }
+  });
+
+  it("enveloppe : version, somme de contrôle malformée", async () => {
+    const env: any = await buildEnvelope(t01(), "g1-spike", new Date("2026-11-30T12:00:00Z"));
+    for (const mutate of [(e: any) => (e.schemaVersion = "atelier-9"), (e: any) => (e.checksum = "xyz"), (e: any) => delete e.exportedAt]) {
+      const e = structuredClone(env);
+      mutate(e);
+      expect(EnvelopeSchemaMini.safeParse(e).success).toBe(EnvelopeSchema.safeParse(e).success);
+      expect(EnvelopeSchemaMini.safeParse(e).success).toBe(false);
+    }
+  });
+});

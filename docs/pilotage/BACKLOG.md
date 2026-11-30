@@ -7,7 +7,7 @@ P0 = indispensable au prototype ; P1 = extension V1 ; P2 = avant publication.
 
 | ID | Mission | État | Preuve |
 |---|---|---|---|
-| G1-01 | Schéma versionné et validation | accepté techniquement | `tests/data-model` (35) |
+| G1-01 | Schéma versionné et validation | accepté techniquement | `tests/data-model` (53) |
 | G1-02 | Carte éditable, clavier, alternative textuelle, 150 nœuds | accepté techniquement, réserves | `tests/mindmap*.ts` (28), `artifacts/g1-02` |
 | G1-03 | DOCX réel | accepté techniquement, **Word non testé** | `tests/exports.test.ts`, `artifacts/g1-03` |
 | G1-04 | PDF réel | accepté techniquement, arbitrage direction (DEC-G1-006) | `artifacts/g1-04` |
@@ -22,7 +22,7 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 |---|---|---|---|---|
 | G2-00 | P0 | Arbitrages de la direction (PDF, écart modèle V0.1, charte) | G1 | décisions consignées |
 | G2-01 | P0 | Compléter le schéma : Variant, Module, PathEdge, Session, Adaptation, SupportAction, Scale, Criterion par objectif, tables de liaison ou équivalent | G2-00 | tests T04, T09, T02 au niveau données |
-| G2-02 | P0 | Réécrire la validation avec `zod/mini` ou chargement différé (DEC-G1-008) | G2-01 | bundle de base ≤ 100 Ko gzip, tests inchangés |
+| G2-02 | P0 | Brancher `validate.ts` et `envelope.ts` sur `schema-mini.ts` (équivalence déjà prouvée en G1 : 18 tests, 8,7 Ko gzip) ; surveiller les imports qui réembarquent le schéma complet | G2-01 | bundle de base ≤ 100 Ko gzip, tests inchangés |
 | G2-03 | P0 | A01 F01 projets, import, sauvegarde en code de production (`src/`) | G2-01 | T08, T14 |
 | G2-04 | P0 | A02 F02 carte et granularisation en production | G2-03 | T06, T13, T14 |
 | G2-05 | P0 | A03 F03 objectifs et grains | G2-04 | T01 |

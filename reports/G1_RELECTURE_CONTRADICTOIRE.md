@@ -56,14 +56,15 @@ Aucune anomalie bloquante n'est ouverte. A-09 est corrigée en partie (reste la 
 9. **Angle mort commun** : mêmes auteur du code et des tests, donc mêmes hypothèses. Exemple : j'ai d'abord écrit un test de lisibilité qui validait un résultat illisible (A-02).
 10. **Licences** : champ `license` lu automatiquement, jamais confronté aux fichiers de licence ni aux binaires embarqués (Chromium, polices).
 11. **Fixture reconstruite** : les tests portent sur la reconstruction, pas sur le fichier Drive octet par octet.
-12. **Manrope** : intégrée après la rédaction de la relecture. Pages regardées ensuite : PDF Chromium page 1, react-pdf pages 1 et 3. Non regardées : Word avec polices intégrées (l'intégration est vérifiée par la présence de `word/fonts/*.odttf`, pas par un rendu), les autres pages, les variantes. Le rendu du Word dans Word lui-même reste inconnu.
-13. **Références juridiques et sources académiques** non revérifiées (aucune règle juridique implémentée).
+12. **Zod mini** : équivalence testée sur T01, l'enveloppe et 15 mutations, pas exhaustivement (pas de test à données aléatoires) ; messages d'erreur de `zod/mini` non comparés à ceux de `zod`. Dépendance cachée (import d'une constante) trouvée **par la mesure**, pas par un test : un test de poids du bundle serait utile en G2.
+13. **Manrope** : intégrée après la rédaction de la relecture. Pages regardées ensuite : PDF Chromium page 1, react-pdf pages 1 et 3. Non regardées : Word avec polices intégrées (l'intégration est vérifiée par la présence de `word/fonts/*.odttf`, pas par un rendu), les autres pages, les variantes. Le rendu du Word dans Word lui-même reste inconnu.
+14. **Références juridiques et sources académiques** non revérifiées (aucune règle juridique implémentée).
 
 ## 5. Critères d'acceptation de G1 (brief §13)
 
 | Critère | Résultat | Réserve |
 |---|---|---|
-| Modèle validé par tests exécutables | Oui (35 tests) | Schéma partiel |
+| Modèle validé par tests exécutables | Oui (53 tests) | Schéma partiel |
 | T01 importé et contrôlé | Oui | Via adaptateur, fixture reconstruite |
 | Carte modifiée et sauvegardée | Oui (11 tests dont carte modifiée puis restaurée après fermeture) | Pas encore d'interface de projet complète |
 | Granularisation représentable sans perte | Oui (aller-retour identique) | Un grain par objectif dans T01 |

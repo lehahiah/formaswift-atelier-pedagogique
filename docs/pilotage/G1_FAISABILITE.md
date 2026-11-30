@@ -2,11 +2,11 @@
 
 Protocoles de départ : `G1_FAISABILITE.md` du G0 (Drive). Jeu de données : `fixtures/T01_fixture.json`, exclusivement fictif. Ce document consigne **ce qui a été réellement exécuté**.
 
-Environnement : Linux (conteneur cloud), Node 22.23.5, Chromium 158.0.8127.36 (Playwright 1.63.0), LibreOffice 24.2.7.2, poppler 24.02.0 (pdftotext, pdfinfo, pdftoppm), Vitest 5.1.2. Commande : `npm test`. Dernière exécution : **87 tests, 87 réussis, 0 échec, 0 ignoré** (`reports/g1-vitest.json`).
+Environnement : Linux (conteneur cloud), Node 22.23.5, Chromium 158.0.8127.36 (Playwright 1.63.0), LibreOffice 24.2.7.2, poppler 24.02.0 (pdftotext, pdfinfo, pdftoppm), Vitest 5.1.2. Commande : `npm test`. Dernière exécution : **105 tests, 105 réussis, 0 échec, 0 ignoré** (`reports/g1-vitest.json`).
 
 | Protocole G0 | Exécuté | Résultat | Preuve |
 |---|---|---|---|
-| 1. JSON : schéma versionné, import, export, réimport, syntaxe invalide, doublon d'identifiant, lien orphelin, cycle, projet valide intact | oui | 35 tests réussis | `tests/data-model/` |
+| 1. JSON : schéma versionné, import, export, réimport, syntaxe invalide, doublon d'identifiant, lien orphelin, cycle, projet valide intact | oui | 53 tests réussis (dont 18 d'équivalence zod/mini) | `tests/data-model/` |
 | 2. Carte : afficher, modifier, déplacer, replier, ajouter, supprimer avec avertissement, alternative textuelle, clavier, SVG, 150 nœuds | oui | 28 tests réussis (modèle, SVG, 8 au clavier dans Chromium) | `tests/mindmap*.ts`, `artifacts/g1-02` |
 | 3. DOCX : titre, tableau natif, carte et alternative, critères, ouverture dans un lecteur, structure OOXML, 120 min, trois objectifs, tableau multipage, accents | oui, **lecteur : LibreOffice uniquement** | réussi | `tests/exports.test.ts`, `artifacts/g1-03` |
 | 4. PDF : même instantané, ouverture, rendu de chaque page, texte extractible, marges, lisibilité, totaux comparés au DOCX et au JSON | oui | réussi (deux moteurs) | `tests/exports.test.ts`, `artifacts/g1-04` |

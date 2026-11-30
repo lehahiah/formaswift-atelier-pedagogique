@@ -1,6 +1,6 @@
 # Recette : état après G1
 
-Version : spikes G1 (branche `g1/faisabilite`). Environnement : Node 22.23.5, Chromium 158.0.8127.36, LibreOffice 24.2.7.2. Commande globale : `npm test` (87 tests, 87 réussis). **Aucune application complète n'existe** : les cas T01 à T15 sont des cas de bout en bout de l'application, G1 n'en prouve que les briques. Statuts : voir AGENTS.md §5.
+Version : spikes G1 (branche `g1/faisabilite`). Environnement : Node 22.23.5, Chromium 158.0.8127.36, LibreOffice 24.2.7.2. Commande globale : `npm test` (105 tests, 105 réussis). **Aucune application complète n'existe** : les cas T01 à T15 sont des cas de bout en bout de l'application, G1 n'en prouve que les briques. Statuts : voir AGENTS.md §5.
 
 | Test | Attendu (cahier V0.2) | Statut G1 | Obtenu et preuve |
 |---|---|---|---|

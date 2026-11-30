@@ -6,7 +6,8 @@
  */
 import { z } from "zod";
 
-export const SCHEMA_VERSION = "atelier-0.1" as const;
+import { SCHEMA_VERSION } from "./version.ts";
+export { SCHEMA_VERSION };
 
 const Id = z.string().min(1, "identifiant vide");
 /** Durée en minutes entières. null = inconnue (jamais zéro implicite, règle R01/R03). */

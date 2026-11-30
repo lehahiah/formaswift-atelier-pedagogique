@@ -1,4 +1,5 @@
-import { SCHEMA_VERSION, type ProjectData } from "./schema.ts";
+import { SCHEMA_VERSION } from "./version.ts";
+import type { ProjectData } from "./schema.ts";
 import { err, type Issue } from "./issues.ts";
 
 export type MigrationResult =

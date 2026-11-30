@@ -6,7 +6,7 @@
 ## État réel
 - Dépôt privé `lehahiah/formaswift-atelier-pedagogique`. `main` : structure initiale. Travail G1 : branche `g1/faisabilite`. **Aucune pull request créée, aucun déploiement, aucune publication.**
 - G1-01 à G1-05 : accepté techniquement avec réserves (voir rapport). G1-06 : rapport produit, **relecture non indépendante**.
-- 87 tests, 87 réussis (`npm test`). Aucune anomalie bloquante ouverte.
+- 105 tests, 105 réussis (`npm test`). Aucune anomalie bloquante ouverte.
 - Aucun code de production : `src/` est vide. Les spikes sont jetables.
 
 ## Fichiers produits
