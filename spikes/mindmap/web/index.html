@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essai carte mentale G1-02</title>
+<style>
+  :root { --turq:#00798c; --rose:#d1495b; --anth:#2b2f33; }
+  body { font-family: Manrope, Arial, sans-serif; color: var(--anth); margin: 16px; }
+  h1 { font-size: 1.2rem; } h2 { font-size: 1rem; }
+  main { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 24px; }
+  ul[role=tree], ul[role=group] { list-style: none; padding-left: 20px; margin: 0; }
+  ul[role=tree] { padding-left: 0; }
+  li[role=treeitem] { padding: 3px 6px; border-radius: 4px; }
+  li[role=treeitem]:focus { outline: 3px solid var(--turq); outline-offset: 1px; }
+  li[aria-selected=true] > .label { font-weight: 700; text-decoration: underline; }
+  li[aria-expanded=false] > .label::after { content: " (replié)"; font-weight: 400; }
+  button { font: inherit; padding: 6px 10px; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--turq); outline-offset: 2px; }
+  pre { background: #f4f6f7; padding: 8px; overflow: auto; }
+  #svgbox { overflow: auto; border: 1px solid #c9d1d6; }
+  .sr { position:absolute; left:-9999px; }
+</style>
+</head>
+<body>
+<h1>Carte des compétences (essai G1-02) : <span id="count"></span> nœud(s)</h1>
+<p>Clavier : flèches pour naviguer, Entrée ou F2 pour renommer, A ou Insertion pour ajouter, Suppr pour supprimer, Alt+flèches pour déplacer, Ctrl+Z / Ctrl+Y annuler / rétablir. Aucun glisser-déposer requis.</p>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<main>
+  <section aria-labelledby="h-tree">
+    <h2 id="h-tree">Arbre éditable</h2>
+    <ul id="tree" role="tree" aria-label="Carte des compétences"></ul>
+    <p><button id="add-root" type="button">Ajouter une compétence principale</button>
+       <button id="dl-svg" type="button">Exporter la carte en SVG</button></p>
+    <h2>Version textuelle équivalente</h2>
+    <pre id="outline" aria-label="Liste indentée des nœuds"></pre>
+  </section>
+  <section aria-labelledby="h-svg">
+    <h2 id="h-svg">Carte graphique (SVG généré)</h2>
+    <div id="svgbox"></div>
+  </section>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <h2 id="dlg-title">Confirmer la suppression</h2>
+  <p id="dlg-text"></p>
+  <button id="dlg-cancel" type="button">Annuler</button>
+  <button id="dlg-ok" type="button">Supprimer la branche</button>
+</dialog>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

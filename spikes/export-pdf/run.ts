@@ -1,0 +1,22 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { renderSvg } from "../mindmap/src/svg.ts";
+import { t01Like } from "../mindmap/src/t01like.ts";
+import { snapshotFor } from "../shared/snapshot-for.ts";
+import { buildPdfChromium } from "./chromium.ts";
+import { buildPdfReact } from "./reactpdf-node.ts";
+import { svgToPng } from "../../scripts/svg-to-png.ts";
+
+const out = new URL("../../artifacts/g1-04/", import.meta.url).pathname;
+mkdirSync(out, { recursive: true });
+const data = t01Like();
+const svg = renderSvg(data);
+for (const audience of ["concepteur", "apprenant"] as const) {
+  const buf = await buildPdfChromium(snapshotFor(audience, data), svg);
+  writeFileSync(`${out}T01-${audience}.chromium.pdf`, buf);
+  console.log(`pdf chromium ${audience}: ${buf.length} octets`);
+}
+
+const map = await svgToPng(svg);
+const r = await buildPdfReact(snapshotFor("concepteur", data), map);
+writeFileSync(`${out}T01-concepteur.reactpdf.pdf`, r);
+console.log(`pdf react-pdf concepteur: ${r.length} octets`);

@@ -1,0 +1,39 @@
+# Backlog : après G1
+
+P0 = indispensable au prototype ; P1 = extension V1 ; P2 = avant publication.
+**Correspondance de numérotation** (DEC-G1-010) : le brief G1 fait foi. Backlog G0 : G1-05 « comparer options et licences » correspond ici à G1-06 ; la sauvegarde (G1-05 du brief) n'existait pas au backlog G0.
+
+## G1 : clos
+
+| ID | Mission | État | Preuve |
+|---|---|---|---|
+| G1-01 | Schéma versionné et validation | accepté techniquement | `tests/data-model` (35) |
+| G1-02 | Carte éditable, clavier, alternative textuelle, 150 nœuds | accepté techniquement, réserves | `tests/mindmap*.ts` (28), `artifacts/g1-02` |
+| G1-03 | DOCX réel | accepté techniquement, **Word non testé** | `tests/exports.test.ts`, `artifacts/g1-03` |
+| G1-04 | PDF réel | accepté techniquement, arbitrage direction (DEC-G1-006) | `artifacts/g1-04` |
+| G1-05 | Sauvegarde et réversibilité | accepté techniquement, Chromium seul | `tests/persistence.browser.test.ts` (10) |
+| G1-06 | Rapport contradictoire, licences, recommandation | produit, **relecture non indépendante** | `reports/` |
+
+Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 : voir `reports/G1_RELECTURE_CONTRADICTOIRE.md`.
+
+## G2 : propositions (rien n'est lancé)
+
+| ID | Pri. | Mission | Dépendance | Acceptation |
+|---|---|---|---|---|
+| G2-00 | P0 | Arbitrages de la direction (PDF, écart modèle V0.1, charte) | G1 | décisions consignées |
+| G2-01 | P0 | Compléter le schéma : Variant, Module, PathEdge, Session, Adaptation, SupportAction, Scale, Criterion par objectif, tables de liaison ou équivalent | G2-00 | tests T04, T09, T02 au niveau données |
+| G2-02 | P0 | Réécrire la validation avec `zod/mini` ou chargement différé (DEC-G1-008) | G2-01 | bundle de base ≤ 100 Ko gzip, tests inchangés |
+| G2-03 | P0 | A01 F01 projets, import, sauvegarde en code de production (`src/`) | G2-01 | T08, T14 |
+| G2-04 | P0 | A02 F02 carte et granularisation en production | G2-03 | T06, T13, T14 |
+| G2-05 | P0 | A03 F03 objectifs et grains | G2-04 | T01 |
+| G2-06 | P0 | Essais d'accessibilité réels : lecteur d'écran (NVDA, VoiceOver), zoom 200 %, contrastes | G2-04 | rapport avec captures et versions |
+| G2-07 | P0 | Ouverture des DOCX produits dans Microsoft Word par une personne, en plus de LibreOffice | G1-03 | constat consigné |
+| G2-08 | P1 | Persistance dans Firefox et Safari ; essai d'éviction du stockage | G1-05 | rapport par navigateur |
+| G2-09 | P1 | Sondage complémentaire React Flow (ou autre) comme rendu au-dessus du modèle ; essai à 500 et 1000 nœuds | G2-04 | comparaison chiffrée |
+| G2-10 | P1 | Polices : obtenir Manrope et vérifier sa licence, intégrer aux exports | charte | exports à la charte |
+| G2-11 | P2 | Relecture indépendante (agent distinct ou humain) de G1 et G2 | | rapport de revue |
+| G2-12 | P1 | Tableaux d'objectifs et d'alignement qui passent à l'échelle : références compactes, matrice D07 (anomalie A-09) | G2-01 | T15 : document de 60 activités proportionné |
+
+## Reste du backlog G0 (inchangé)
+
+A01 à D02, Q01 à Q03 : voir le backlog G0 sur le Drive. G1 ne les a pas modifiés.

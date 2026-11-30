@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "fixture-0.1",
+  "project": {
+    "id": "p1",
+    "title": "Gérer un désaccord professionnel",
+    "durationTargetMin": 120,
+    "audience": "Managers débutants - fictif",
+    "need": "Conduire un échange constructif"
+  },
+  "nodes": [
+    { "id": "c1", "label": "Gérer un désaccord professionnel" },
+    { "id": "c2", "label": "Identifier les faits" },
+    { "id": "c3", "label": "Reformuler sans jugement" },
+    { "id": "c4", "label": "Convenir d’une action" }
+  ],
+  "relations": [
+    { "source": "c1", "target": "c2", "type": "decompose" },
+    { "source": "c1", "target": "c3", "type": "decompose" },
+    { "source": "c1", "target": "c4", "type": "decompose" }
+  ],
+  "objectives": [
+    { "id": "o1", "nodeId": "c2", "label": "Distinguer faits et interprétations" },
+    { "id": "o2", "nodeId": "c3", "label": "Reformuler un désaccord sans jugement" },
+    { "id": "o3", "nodeId": "c4", "label": "Proposer une action de suivi vérifiable" }
+  ],
+  "grains": [
+    { "id": "g1", "objectiveIds": ["o1"] },
+    { "id": "g2", "objectiveIds": ["o2"] },
+    { "id": "g3", "objectiveIds": ["o3"] }
+  ],
+  "sequences": [
+    { "id": "s1", "title": "Analyser", "grainIds": ["g1"] },
+    { "id": "s2", "title": "Pratiquer", "grainIds": ["g2", "g3"] }
+  ],
+  "resources": [
+    { "id": "r1", "title": "Situation fictive et consignes" },
+    { "id": "r2", "title": "Grille d’observation" }
+  ],
+  "activities": [
+    { "id": "a1", "sequenceId": "s1", "title": "Positionnement et analyse", "durationMin": 20, "objectiveIds": ["o1"], "resourceIds": ["r1"] },
+    { "id": "a2", "sequenceId": "s1", "title": "Tri de faits et interprétations", "durationMin": 25, "objectiveIds": ["o1"], "resourceIds": ["r1"] },
+    { "id": "a3", "sequenceId": "s2", "title": "Simulation guidée", "durationMin": 30, "objectiveIds": ["o2"], "resourceIds": ["r1", "r2"] },
+    { "id": "a4", "sequenceId": "s2", "title": "Simulation intégrée et feedback", "durationMin": 35, "objectiveIds": ["o2", "o3"], "resourceIds": ["r2"] },
+    { "id": "a5", "sequenceId": "s2", "title": "Synthèse et plan d’action", "durationMin": 10, "objectiveIds": ["o3"], "resourceIds": ["r2"] }
+  ],
+  "assessments": [
+    { "id": "e1", "activityId": "a2", "objectiveIds": ["o1"], "criterion": "Classe les faits sans attribuer d’intention" },
+    { "id": "e2", "activityId": "a4", "objectiveIds": ["o2", "o3"], "criteria": ["Reformulation neutre et fidèle", "Action précise avec échéance"] }
+  ],
+  "expected": { "durationMin": 120, "objectiveCoverage": 3, "distinctResources": 2 },
+  "internalNote": "Note fictive réservée au concepteur, exclue export apprenant"
+}

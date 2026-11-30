@@ -1,0 +1,12 @@
+# Journal
+
+## G1 : 30/11/2026
+- Dépôt privé `formaswift-atelier-pedagogique` créé par la direction, structure initiale poussée sur `main`, travail sur `g1/faisabilite`.
+- Lecture du Drive (10 documents de pilotage, 7 spécifications, fixture T01). Aucune modification des originaux.
+- G1-01 : schéma Zod `atelier-0.1`, validateurs (unicité, références, cycles), calculs sur occurrences, migration depuis `fixture-0.1`, enveloppe JSON avec somme de contrôle, instantané commun.
+- G1-02 : modèle de carte, arbre ARIA clavier, SVG, sous-cartes. Deux défauts trouvés par les tests puis corrigés : ordre des enfants remontés, dépliage déséquilibré des sous-cartes ; libellés illisibles corrigés par retour à la ligne.
+- G1-03 : export DOCX. G1-04 : export PDF (Chromium et react-pdf).
+- G1-05 : persistance IndexedDB avec révision précédente.
+- K15 : génération DOCX et PDF dans le navigateur prouvée.
+- G1-06 : rapport de faisabilité, relecture contradictoire, registre des dépendances, décisions DEC-G1-001 à 010.
+- Aucun déploiement, aucune publication.

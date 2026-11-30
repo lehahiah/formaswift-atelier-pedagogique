@@ -1,0 +1,16 @@
+import type { ProjectData } from "../../data-model/src/index.ts";
+import { t01Like } from "./t01like.ts";
+
+/** Génère une carte volumineuse déterministe (T06 : 150 nœuds), avec libellés accentués et branches longues. */
+export function bigMap(nodes = 150, fanout = 4): ProjectData {
+  const d = t01Like();
+  d.entities.nodes = [{ id: "n0", label: "Compétence principale très étendue" }];
+  d.relations.nodeRelations = [];
+  d.entities.objectives = []; d.entities.grains = []; d.entities.sequences = []; d.entities.activities = []; d.entities.assessments = []; d.entities.criteria = []; d.entities.resources = [];
+  for (let i = 1; i < nodes; i++) {
+    const parent = Math.floor((i - 1) / fanout);
+    d.entities.nodes.push({ id: `n${i}`, label: `Composante ${i} : décision éclairée et élaboration d’une réponse` });
+    d.relations.nodeRelations.push({ sourceId: `n${parent}`, targetId: `n${i}`, type: "decompose" });
+  }
+  return d;
+}

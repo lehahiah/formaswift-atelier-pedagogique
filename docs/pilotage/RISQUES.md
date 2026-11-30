@@ -1,0 +1,25 @@
+# Risques : revue G1
+
+Probabilité et impact qualitatifs. Les risques G0 sont conservés et réévalués ; K14 à K18 sont nouveaux.
+
+| ID | Risque | Avant | Après G1 | Ce qui a été fait | Résiduel et prochaine revue |
+|---|---|---|---|---|---|
+| K01 | Complexité excessive | Élevée / élevée | inchangé | Périmètre G1 restreint à cinq essais | Test novice réel (T11) non fait, G6 |
+| K02 | Word/PDF illisibles ou impossibles localement | Moyenne / élevée | **Réduit** : moyenne / moyenne | DOCX et PDF réels, ouverts dans LibreOffice, pdftotext, rendu des pages ; génération cliente prouvée | **Word non testé** (G2-07) ; polices de la charte absentes |
+| K03 | Perte de données navigateur | Moyenne / élevée | **Réduit** : moyenne / moyenne | Révision précédente, somme de contrôle, import atomique, rappel d'export | Éviction non évitée (`persisted: false`) ; Firefox et Safari non testés (G2-08) |
+| K04 | Carte non accessible | Élevée / élevée | **Réduit partiellement** | Arbre ARIA, tabulation itinérante, focus visible, outline textuel, états en symboles, annonces | **Lecteur d'écran non testé** ; événements clavier simulés ; aucune revendication de conformité (G2-06) |
+| K05 | Double comptage des durées | Moyenne / élevée | **Traité sur le cas simple** | Calcul sur occurrences, évaluation intégrée, durée inconnue | Chemins alternatifs (T04) hors G1 : modèle `PathEdge` absent |
+| K06 | Droits des sources académiques | Élevée / élevée | inchangé | Aucune source tierce copiée ; registre des références | Licences du kit DRANE non vérifiées, avant diffusion |
+| K07 | Erreur réglementaire | Moyenne / élevée | inchangé | Aucune règle juridique implémentée en G1 | Références non revérifiées ; G6 |
+| K08 | Données sensibles saisies librement | Moyenne / élevée | inchangé | Fixture fictive ; note interne exclue de l'export apprenant (T12) | Avertissements de saisie à concevoir (G2) |
+| K09 | Divergence entre exports et application | Moyenne / élevée | **Réduit** | Instantané commun ; totaux comparés DOCX, PDF, JSON | Deux moteurs PDF : gabarits à garder synchronisés si les deux sont conservés |
+| K10 | Dépendance logicielle incompatible | Moyenne / élevée | **Réduit** | 92 paquets, licences permissives, versions exactes | Champ `license` seulement ; Zod voir K14 |
+| K11 | Collision d'identifiants entre annexes | Moyenne / moyenne | **Confirmé** | 4 familles de collisions relevées (E, A, C, D, voir relecture) ; unicité par collection testée | Préfixes de domaine à adopter au schéma (D009) |
+| K12 | Relecture non indépendante | Élevée / moyenne | inchangé | Limite écrite partout | Revue indépendante (G2-11) |
+| K13 | Charte exacte non disponible | Moyenne / moyenne | inchangé | Palette provisoire (turquoise 00798C, anthracite 2B2F33), contrastes calculés ≥ 5,1:1 | Charte et Manrope à obtenir (G2-10) |
+| K14 | Poids de la validation côté client | | Moyenne / moyenne | Mesuré : Zod complet 454 Ko (93 Ko gzip) ; `zod/mini` 16 Ko | À corriger en G2 (DEC-G1-008) |
+| K15 | PDF balisé incompatible avec « sans serveur » | | **Élevée / moyenne** | Comparaison A, B, C | **Arbitrage de la direction** (DEC-G1-006) |
+| K16 | Lisibilité des grandes cartes à l'impression | | Moyenne / moyenne | Sous-cartes ≤ 40 nœuds, corps effectif ≥ 12 px en paysage mesuré à 150 nœuds | Hauteur de page et 500+ nœuds non testés |
+| K17 | Dépendance à des outils d'essai (Chromium, LibreOffice) | | Faible / moyenne | Versions consignées ; tests de conversion ignorés si LibreOffice absent | Environnement d'intégration continue à définir |
+| K18 | Fixture incohérente avec le modèle | | Faible / moyenne | Adaptateur et tests ; fixture à mettre à jour côté Drive | Corriger l'original sur décision de la direction |
+| K19 | Tableaux d'export non bornés (cellule « Activités liées ») | | Moyenne / moyenne | Constaté sur le jeu T15 (33 pages) : anomalie A-09 consignée | À traiter en G2-12 |
