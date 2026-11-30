@@ -58,6 +58,14 @@ export async function importJson(text: string): Promise<ImportResult> {
   }
   const m = migrate(raw);
   if (!m.ok) return { ok: false, errors: [m.error] };
+  // Un fichier d'une version antérieure est d'abord contrôlé avec sa propre somme de contrôle (calculée sur son contenu d'origine).
+  if (m.migrated) {
+    const r = raw as Record<string, any>;
+    if (typeof r.checksum === "string") {
+      const actual = await sha256Hex(canonicalize({ project: r.project, entities: r.entities, relations: r.relations }));
+      if (actual !== r.checksum) return { ok: false, errors: [err("SOMME_DE_CONTROLE", "Somme de contrôle invalide : le fichier a été modifié ou est corrompu.")] };
+    }
+  }
   let v: ValidationResult;
   if (!m.migrated) {
     const env = EnvelopeSchema.safeParse(m.data);

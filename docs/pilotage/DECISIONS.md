@@ -18,3 +18,6 @@ Décisions G0 (D001 à D010) : voir `DECISIONS.md` sur le Drive, inchangées. Mi
 | DEC-G1-008 | `zod/mini` côté client | Recommandée pour G2 | Oui | |
 | DEC-G1-009 | Registre des licences | Contrôle documentaire | Oui | |
 | DEC-G1-010 | Numérotation des missions | Décision documentaire | Oui | |
+| DEC-G2-001 | Liens explicites quand ils portent une donnée (`AssessmentLink`, `activityIds`) | **Remplace en partie DEC-G1-003 ; à valider avec l'écart au modèle V0.1** | Oui | |
+| DEC-G2-002 | Variantes : périmètre, duplication, aucun lien entre variantes | Décision technique | Oui | |
+| DEC-G2-003 | Parcours : graphe acyclique, durées par chemin, répartition sur le chemin le plus long | Décision technique | Oui | |

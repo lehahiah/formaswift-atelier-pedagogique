@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "atelier-0.1",
+  "schemaVersion": "atelier-0.2",
   "appVersion": "g1-spike",
   "exportedAt": "2026-11-30T14:00:00.000Z",
   "project": {
@@ -72,23 +72,6 @@
         ]
       }
     ],
-    "sequences": [
-      {
-        "id": "s1",
-        "title": "Analyser",
-        "grainIds": [
-          "g1"
-        ]
-      },
-      {
-        "id": "s2",
-        "title": "Pratiquer",
-        "grainIds": [
-          "g2",
-          "g3"
-        ]
-      }
-    ],
     "resources": [
       {
         "id": "r1",
@@ -97,6 +80,32 @@
       {
         "id": "r2",
         "title": "Grille d’observation"
+      }
+    ],
+    "variants": [
+      {
+        "id": "v1",
+        "name": "Variante principale"
+      }
+    ],
+    "modules": [],
+    "sequences": [
+      {
+        "id": "s1",
+        "variantId": "v1",
+        "title": "Analyser",
+        "grainIds": [
+          "g1"
+        ]
+      },
+      {
+        "id": "s2",
+        "variantId": "v1",
+        "title": "Pratiquer",
+        "grainIds": [
+          "g2",
+          "g3"
+        ]
       }
     ],
     "activities": [
@@ -166,17 +175,16 @@
     "assessments": [
       {
         "id": "e1",
-        "activityId": "a2",
-        "objectiveIds": [
-          "o1"
+        "variantId": "v1",
+        "activityIds": [
+          "a2"
         ]
       },
       {
         "id": "e2",
-        "activityId": "a4",
-        "objectiveIds": [
-          "o2",
-          "o3"
+        "variantId": "v1",
+        "activityIds": [
+          "a4"
         ]
       }
     ],
@@ -196,7 +204,14 @@
         "assessmentId": "e2",
         "label": "Action précise avec échéance"
       }
-    ]
+    ],
+    "scales": [],
+    "sessions": [],
+    "interventions": [],
+    "supportActions": [],
+    "adaptations": [],
+    "distancePlans": [],
+    "afestPlans": []
   },
   "relations": {
     "nodeRelations": [
@@ -215,10 +230,36 @@
         "targetId": "c4",
         "type": "decompose"
       }
-    ]
+    ],
+    "assessmentLinks": [
+      {
+        "assessmentId": "e1",
+        "objectiveId": "o1",
+        "criterionIds": [
+          "e1-k1"
+        ]
+      },
+      {
+        "assessmentId": "e2",
+        "objectiveId": "o2",
+        "criterionIds": [
+          "e2-k1",
+          "e2-k2"
+        ]
+      },
+      {
+        "assessmentId": "e2",
+        "objectiveId": "o3",
+        "criterionIds": [
+          "e2-k1",
+          "e2-k2"
+        ]
+      }
+    ],
+    "pathEdges": []
   },
   "provenance": {
     "source": "atelier"
   },
-  "checksum": "2b5cf2f5c2b07d152307a6b95ba5e0c48b03dfe72424c0abea5da438565d4086"
+  "checksum": "7aa54d800ec1eb67401e01cf5c9cc30f31f32ef95672020d02174ae8e0f3f35b"
 }

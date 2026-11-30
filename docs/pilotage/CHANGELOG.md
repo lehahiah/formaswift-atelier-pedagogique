@@ -1,5 +1,11 @@
 # Journal
 
+## G2-01 : 30/11/2026 (branche `g2/schema-complet`)
+- Schéma `atelier-0.2` : variantes, modules, parcours alternatifs (`PathEdge`), sessions, interventions, accompagnement, adaptations, plans FOAD et AFEST, échelles, `AssessmentLink` explicite. Migration depuis `atelier-0.1` (somme de contrôle vérifiée avant) et depuis la fixture.
+- Calculs par variante : durée par chemin, couverture, modalités (lieu, synchronisation, situation, P/S/A), charge des intervenants. Duplication de variante avec remappage. Contrôles OM01, OM04, OM08, A06, A10.
+- Exports : intervalle de durée et tableau des parcours pour les variantes à alternatives.
+- 152 tests. Décisions DEC-G2-001 à 003. Spécification `docs/specifications/SCHEMA_ATELIER_0.2.md`.
+
 ## G1 : 30/11/2026
 - Dépôt privé `formaswift-atelier-pedagogique` créé par la direction, structure initiale poussée sur `main`, travail sur `g1/faisabilite`.
 - Lecture du Drive (10 documents de pilotage, 7 spécifications, fixture T01). Aucune modification des originaux.

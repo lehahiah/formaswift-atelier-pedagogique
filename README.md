@@ -4,14 +4,15 @@ Dépôt privé du projet d'atelier interactif de conception pédagogique. État 
 
 ## Résultat de G1 en bref
 
-Cinq expérimentations indépendantes, **105 tests automatisés** (dont 20 pilotant un Chromium réel : carte, persistance, génération cliente) et des fichiers réellement produits dans [`artifacts/`](./artifacts). Voir le [rapport de faisabilité](./reports/G1_RAPPORT_FAISABILITE.md) et la [relecture contradictoire](./reports/G1_RELECTURE_CONTRADICTOIRE.md). Le franchissement de G1 ne vaut pas autorisation de mise en production.
+Cinq expérimentations indépendantes, **152 tests automatisés** (dont 20 pilotant un Chromium réel : carte, persistance, génération cliente) et des fichiers réellement produits dans [`artifacts/`](./artifacts). Voir le [rapport de faisabilité](./reports/G1_RAPPORT_FAISABILITE.md) et la [relecture contradictoire](./reports/G1_RELECTURE_CONTRADICTOIRE.md). Le franchissement de G1 ne vaut pas autorisation de mise en production.
 
 ## Organisation
 
 | Dossier | Contenu |
 |---|---|
 | `docs/pilotage/` | INDEX, BACKLOG, DECISIONS, RISQUES, RECETTE, CHANGELOG, HANDOFF, MISSIONS, G1_FAISABILITE |
-| `docs/decisions/` | Fiches de décision `DEC-G1-00x` |
+| `docs/decisions/` | Fiches de décision `DEC-G1-00x` et `DEC-G2-00x` |
+| `docs/specifications/` | `SCHEMA_ATELIER_0.2.md` : résumé du schéma de données |
 | `references/` | Registre des sources (liens, licences) |
 | `fixtures/` | `T01_fixture.json` (fictif) |
 | `assets/` | Manrope (OFL), logo et fond de couverture de la charte V1.4 |

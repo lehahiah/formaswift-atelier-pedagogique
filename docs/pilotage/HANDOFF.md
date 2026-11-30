@@ -1,12 +1,13 @@
-# Transmission : fin de G1, préparation de G2
+# Transmission : G1 clos, G2-01 réalisé
 
 ## À lire d'abord
 1. `AGENTS.md`. 2. `reports/G1_RAPPORT_FAISABILITE.md`. 3. `reports/G1_RELECTURE_CONTRADICTOIRE.md`. 4. `docs/pilotage/BACKLOG.md` (section G2). 5. `docs/decisions/`.
 
 ## État réel
+- **G2-01 (30/11)** : schéma `atelier-0.2` (variantes, parcours, sessions, interventions, accompagnement, plans FOAD et AFEST, liens d'évaluation explicites), migration depuis 0.1, calculs par variante, duplication de variante. Branche `g2/schema-complet` (issue de `g1/faisabilite`), 152 tests. Voir `reports/G2-01_RAPPORT.md` et `docs/specifications/SCHEMA_ATELIER_0.2.md`. **Lancé sans que G2-00 (arbitrages) soit levé.**
 - Dépôt privé `lehahiah/formaswift-atelier-pedagogique`. `main` : structure initiale. Travail G1 : branche `g1/faisabilite`. **Aucune pull request créée, aucun déploiement, aucune publication.**
 - G1-01 à G1-05 : accepté techniquement avec réserves (voir rapport). G1-06 : rapport produit, **relecture non indépendante**.
-- 105 tests, 105 réussis (`npm test`). Aucune anomalie bloquante ouverte.
+- 152 tests, 152 réussis (`npm test`). Aucune anomalie bloquante ouverte.
 - Aucun code de production : `src/` est vide. Les spikes sont jetables.
 
 ## Fichiers produits
@@ -22,7 +23,7 @@ Microsoft Word, lecteur d'écran, Firefox, Safari, PDF/UA, test novice (T11), ch
 4. **Fixture Drive** : l'original est incohérent avec le modèle (voir relecture) ; faut-il la corriger côté Drive ?
 
 ## Prochaine action concrète
-Faire trancher les points 1 à 3, puis lancer G2-01 (compléter le schéma) et G2-02 (`zod/mini`), en parallèle de G2-07 (ouverture des DOCX dans Word par une personne).
+Faire trancher les points 1 à 3 (notamment l'écart au modèle V0.1, désormais réduit par DEC-G2-001), puis G2-02 (brancher les validateurs sur `zod/mini`), en parallèle de G2-07 (ouverture des DOCX dans Word par une personne). G2-03 (code de production) ne démarre qu'après.
 
 ## Avertissements
 - La fixture du dépôt est une reconstruction (2 663 octets) du fichier Drive (3 581 octets).

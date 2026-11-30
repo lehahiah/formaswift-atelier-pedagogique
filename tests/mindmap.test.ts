@@ -3,7 +3,7 @@ import { validateProject } from "../spikes/data-model/src/index.ts";
 import { addNode, buildView, countNodes, deleteNode, flatten, moveNode, nodeCoverage, previewDelete, renameNode, reorderNode, toOutline } from "../spikes/mindmap/src/model.ts";
 import { layout, renderSvg, splitSubmaps, wrapLabel } from "../spikes/mindmap/src/svg.ts";
 import { bigMap } from "../spikes/mindmap/src/gen.ts";
-import { t01 } from "./helpers.ts";
+import { dropAssessment, t01 } from "./helpers.ts";
 
 const okData = (r: { ok: boolean; data?: any; reason?: string }) => {
   expect(r.ok, (r as any).reason).toBe(true);
@@ -96,10 +96,10 @@ describe("G1-02 carte : opérations sur T01", () => {
   it("couverture par nœud : états textuels", () => {
     const d = t01();
     expect([...nodeCoverage(d).values()].map((c) => [c.nodeId, c.state])).toEqual([["c1", "sans objectif"], ["c2", "couvert"], ["c3", "couvert"], ["c4", "couvert"]]);
-    d.entities.assessments = d.entities.assessments.filter((e) => e.id !== "e1");
+    dropAssessment(d, "e1");
     expect(nodeCoverage(d).get("c2")!.state).toBe("partiel");
     d.entities.activities = d.entities.activities.filter((a) => !a.objectiveIds.includes("o3"));
-    d.entities.assessments = d.entities.assessments.filter((e) => !e.objectiveIds.includes("o3"));
+    dropAssessment(d, "e2");
     expect(nodeCoverage(d).get("c4")!.state).toBe("non couvert");
   });
 

@@ -81,7 +81,7 @@ Mission et objectif ; documents effectivement consultés ; travaux réellement r
 
 ```bash
 npm install            # versions exactes, aucun téléchargement de navigateur
-npm test               # 105 tests (Vitest), dont Chromium réel pour la carte, la persistance et la génération cliente
+npm test               # 152 tests (Vitest), dont Chromium réel pour la carte, la persistance et la génération cliente
 npm run typecheck
 npm run g1:exports     # régénère les DOCX et PDF dans artifacts/
 npm run g1:licences    # régénère reports/REGISTRE_DEPENDANCES_LICENCES.md

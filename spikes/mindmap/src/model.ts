@@ -3,7 +3,7 @@
  * Opérations pures sur ProjectData : aucune dépendance à une bibliothèque graphique.
  * La carte est une PROJECTION du graphe nodes + relations « decompose » (jamais une seconde saisie).
  */
-import { findCycle, type ProjectData } from "../../data-model/src/index.ts";
+import { findCycle, variantActivities, variantAssessments, type ProjectData } from "../../data-model/src/index.ts";
 
 export interface TreeNode {
   id: string;
@@ -190,12 +190,14 @@ export function deleteNode(d: ProjectData, id: string, opts: { confirmed?: boole
 export interface NodeCoverage { nodeId: string; objectiveIds: string[]; withActivity: number; withAssessment: number; state: "sans objectif" | "non couvert" | "partiel" | "couvert" }
 
 /** Couverture par nœud : états TEXTUELS (pas uniquement couleur). Un objectif est compté une fois. */
-export function nodeCoverage(d: ProjectData): Map<string, NodeCoverage> {
+export function nodeCoverage(d: ProjectData, variantId?: string): Map<string, NodeCoverage> {
+  const acts = variantActivities(d, variantId);
+  const asmIds = new Set(variantAssessments(d, variantId).map((a) => a.id));
   const out = new Map<string, NodeCoverage>();
   for (const n of d.entities.nodes) {
     const objs = d.entities.objectives.filter((o) => o.nodeIds.includes(n.id));
-    const withActivity = objs.filter((o) => d.entities.activities.some((a) => a.objectiveIds.includes(o.id))).length;
-    const withAssessment = objs.filter((o) => d.entities.assessments.some((e) => e.objectiveIds.includes(o.id))).length;
+    const withActivity = objs.filter((o) => acts.some((a) => a.objectiveIds.includes(o.id))).length;
+    const withAssessment = objs.filter((o) => d.relations.assessmentLinks.some((l) => asmIds.has(l.assessmentId) && l.objectiveId === o.id)).length;
     const full = objs.length > 0 && withActivity === objs.length && withAssessment === objs.length;
     const none = objs.length > 0 && withActivity === 0 && withAssessment === 0;
     out.set(n.id, {

@@ -59,7 +59,7 @@ export function renderHtml(s: Snapshot, mapSvg: string, fontCss = "", coverDataU
 ${t(["Rubrique", "Contenu"], [
   ["Intitulé", esc(s.project.title)], ["Public visé", esc(s.project.audience ?? MISSING)], ["Besoin professionnel", esc(s.project.need ?? MISSING)],
   ["Durée cible", s.project.durationTargetMin === null ? MISSING : formatMinutes(s.project.durationTargetMin)],
-  ["Durée prévue (activités)", `${formatMinutes(s.totals.durationMin)}${s.totals.durationComplete ? "" : " (total partiel : au moins une durée inconnue)"}`],
+  ["Durée prévue (activités)", `${s.totals.durationLabel}${s.totals.durationComplete ? "" : " (total partiel : au moins une durée inconnue)"}`],
   ["Objectifs", String(s.totals.objectives)],
   ["Couverture prévue", `Objectifs avec activité : ${s.totals.coverageActivities} ; avec évaluation : ${s.totals.coverageAssessments}`],
   ["Statut du document", status], ["Généré le", s.generatedAt.slice(0, 10)],
@@ -74,10 +74,11 @@ ${t(["Réf.", "Objectif", "Compétence", "Activités liées"], s.objectives.map(
 <figure role="img" aria-label="Carte mentale des compétences. La liste ci-dessous en donne la version textuelle équivalente.">${mapSvg}<figcaption>Carte mentale des compétences (la version textuelle équivalente suit).</figcaption></figure>
 <h3>Version textuelle équivalente de la carte</h3>${tree(s.competencies)}
 <h2>Progression pédagogique</h2>
-${t(["Séquence", "Objectifs travaillés", "Activités", "Durée"], s.progression.map((p) => [esc(p.title), list(p.objectives), list(compactList(p.activities, 6)), `${formatMinutes(p.durationMin)}${p.durationComplete ? "" : " (partiel)"}`]), ["Total", "", "", `${formatMinutes(s.totals.durationMin)}${partial(s)}`])}
+${t(["Séquence", "Objectifs travaillés", "Activités", "Durée"], s.progression.map((p) => [esc(p.title), list(p.objectives), list(compactList(p.activities, 6)), p.durationText]), ["Total", "", "", `${s.totals.durationLabel}${partial(s)}`])}
+${s.paths.length ? `<h3>Parcours alternatifs</h3><p style="break-after: avoid">Les durées des alternatives ne s'additionnent pas : chaque parcours a sa propre durée.</p>${t(["Parcours", "Activités", "Durée"], s.paths.map((p, i) => [`Parcours ${i + 1}`, list(p.activities), `${formatMinutes(p.durationMin)}${p.complete ? "" : " (partiel)"}`]))}` : ""}
 <section class="land"><h2 style="margin-top:0">Déroulé pédagogique</h2>
 <p class="note">Les colonnes consigne détaillée et intervention du formateur ne sont pas modélisées dans le jeu de données T01 : elles sont à compléter.</p>
-${t(["Repère", "Durée", "Séquence", "Objectif(s)", "Activité", "Ressources", "Évaluation (critères)"], s.deroule.map((r) => [esc(r.repere), formatMinutes(r.durationMin), esc(r.sequenceTitle), list(r.objectives), esc(r.activityTitle), list(r.resources), r.assessments.length ? list(r.assessments) : "Aucune évaluation intégrée"]), ["Total", formatMinutes(s.totals.durationMin) + partial(s), "", "", "", "", ""])}
+${t(["Repère", "Durée", "Séquence", "Objectif(s)", "Activité", "Ressources", "Évaluation (critères)"], s.deroule.map((r) => [esc(r.repere), formatMinutes(r.durationMin), esc(r.sequenceTitle), list(r.objectives), esc(r.activityTitle), list(r.resources), r.assessments.length ? list(r.assessments) : "Aucune évaluation intégrée"]), ["Total", s.totals.durationLabel + partial(s), "", "", "", "", ""])}
 </section>
 <section class="newpage"><h2 style="margin-top:0">Ressources nécessaires</h2>
 <p>${s.totals.distinctResources} ressource(s) distincte(s), chacune comptée une seule fois même si elle sert plusieurs activités.</p>

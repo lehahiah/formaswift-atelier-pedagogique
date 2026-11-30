@@ -2,7 +2,7 @@
 
 Protocoles de départ : `G1_FAISABILITE.md` du G0 (Drive). Jeu de données : `fixtures/T01_fixture.json`, exclusivement fictif. Ce document consigne **ce qui a été réellement exécuté**.
 
-Environnement : Linux (conteneur cloud), Node 22.23.5, Chromium 158.0.8127.36 (Playwright 1.63.0), LibreOffice 24.2.7.2, poppler 24.02.0 (pdftotext, pdfinfo, pdftoppm), Vitest 5.1.2. Commande : `npm test`. Dernière exécution : **105 tests, 105 réussis, 0 échec, 0 ignoré** (`reports/g1-vitest.json`).
+Environnement : Linux (conteneur cloud), Node 22.23.5, Chromium 158.0.8127.36 (Playwright 1.63.0), LibreOffice 24.2.7.2, poppler 24.02.0 (pdftotext, pdfinfo, pdftoppm), Vitest 5.1.2. Commande : `npm test`. Dernière exécution : **152 tests, 152 réussis, 0 échec, 0 ignoré** (`reports/g1-vitest.json`).
 
 | Protocole G0 | Exécuté | Résultat | Preuve |
 |---|---|---|---|

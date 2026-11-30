@@ -15,7 +15,7 @@ import { svgToPng } from "../scripts/svg-to-png.ts";
 import { fontFaceCss, manrope } from "../spikes/shared/fonts.ts";
 import { useManrope } from "../spikes/export-pdf/reactpdf.ts";
 import { coverBackground } from "../spikes/shared/charte-node.ts";
-import { bigDeroule, draftProject, t01 } from "./helpers.ts";
+import { bigDeroule, draftProject, t01, t04 } from "./helpers.ts";
 
 const OUT = new URL("../artifacts/g1-03/", import.meta.url).pathname;
 const OUT_PDF = new URL("../artifacts/g1-04/", import.meta.url).pathname;
@@ -185,6 +185,21 @@ describe("G1-04 PDF réel (T01)", () => {
     expect(info).toMatch(/Pages:\s+5/);
     expect(info).toMatch(/Tagged:\s+no/);
     expect(norm(pdfText(f))).toContain("Durée prévue (activités) 2 h 00");
+  }, 60000);
+});
+
+describe("Exports : parcours alternatifs (T04)", () => {
+  it("Word et PDF affichent l'intervalle de durée et le tableau des parcours, sans additionner les alternatives", async () => {
+    const { docx, pdf } = await makeAll("T04-parcours", t04(), "concepteur");
+    for (const t of [norm(docText(docx)), norm(pdfText(pdf))]) {
+      expect(t).toContain("1 h 20 à 1 h 40 selon le parcours");
+      expect(t).toContain("Parcours alternatifs");
+      expect(t).toContain("Parcours 1");
+      expect(t).toContain("Parcours 2");
+      expect(t).toContain("Selon le parcours");
+      expect(t).not.toContain("Durée prévue (activités) 2 h 00"); // la durée cible (2 h) n'est pas la durée prévue
+      expect(t).toContain("Durée prévue (activités) 1 h 20 à 1 h 40 selon le parcours");
+    }
   }, 60000);
 });
 

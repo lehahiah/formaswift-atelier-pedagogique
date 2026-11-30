@@ -18,8 +18,8 @@ const MISSING = "Non renseigné";
 
 const run = (text: string, o: { bold?: boolean; size?: number; color?: string; italics?: boolean } = {}) =>
   new TextRun({ text, font: FONT, size: o.size ?? 21, bold: o.bold, color: o.color ?? ANTH, italics: o.italics });
-const para = (text: string, o: { bold?: boolean; italics?: boolean; after?: number } = {}) =>
-  new Paragraph({ spacing: { after: o.after ?? 120 }, children: [run(text, o)] });
+const para = (text: string, o: { bold?: boolean; italics?: boolean; after?: number; keepNext?: boolean } = {}) =>
+  new Paragraph({ keepNext: o.keepNext, spacing: { after: o.after ?? 120 }, children: [run(text, o)] });
 const bullets = (items: string[], level = 0) =>
   items.map((t) => new Paragraph({ numbering: { reference: "puces", level }, spacing: { after: 40 }, children: [run(t)] }));
 
@@ -81,7 +81,7 @@ export async function buildDocx({ snapshot: s, map, fonts, cover }: WordInput): 
       ["Public visé", s.project.audience ?? MISSING],
       ["Besoin professionnel", s.project.need ?? MISSING],
       ["Durée cible", s.project.durationTargetMin === null ? MISSING : formatMinutes(s.project.durationTargetMin)],
-      ["Durée prévue (activités)", `${formatMinutes(s.totals.durationMin)}${s.totals.durationComplete ? "" : " (total partiel : au moins une durée inconnue)"}`],
+      ["Durée prévue (activités)", `${s.totals.durationLabel}${s.totals.durationComplete ? "" : " (total partiel : au moins une durée inconnue)"}`],
       ["Objectifs", String(s.totals.objectives)],
       ["Couverture prévue", `Objectifs avec activité : ${s.totals.coverageActivities} ; avec évaluation : ${s.totals.coverageAssessments}`],
       ["Statut du document", status],
@@ -136,8 +136,9 @@ export async function buildDocx({ snapshot: s, map, fonts, cover }: WordInput): 
     ...s.competencies.flatMap((c) => bullets([c.label], Math.min(c.depth, 4))),
     h1("Progression pédagogique"),
     table(["Séquence", "Objectifs travaillés", "Activités", "Durée"], [1900, 3300, 3138, 1300],
-      s.progression.map((p) => [p.title, p.objectives, compactList(p.activities, 6), `${formatMinutes(p.durationMin)}${p.durationComplete ? "" : " (partiel)"}`]),
-      ["Total", "", "", `${formatMinutes(s.totals.durationMin)}${s.totals.durationComplete ? "" : " (partiel)"}`]),
+      s.progression.map((p) => [p.title, p.objectives, compactList(p.activities, 6), p.durationText]),
+      ["Total", "", "", `${s.totals.durationLabel}${s.totals.durationComplete ? "" : " (partiel)"}`]),
+    ...(s.paths.length ? [h2("Parcours alternatifs"), para("Les durées des alternatives ne s'additionnent pas : chaque parcours a sa propre durée.", { keepNext: true }), table(["Parcours", "Activités", "Durée"], [1500, 6338, 1800], s.paths.map((p, i) => [`Parcours ${i + 1}`, p.activities, `${formatMinutes(p.durationMin)}${p.complete ? "" : " (partiel)"}`]))] : []),
   ];
 
   const deroule: (Paragraph | Table)[] = [
@@ -145,7 +146,7 @@ export async function buildDocx({ snapshot: s, map, fonts, cover }: WordInput): 
     para("Les colonnes consigne détaillée et intervention du formateur ne sont pas modélisées dans le jeu de données T01 : elles sont à compléter.", { italics: true }),
     table(["Repère", "Durée", "Séquence", "Objectif(s)", "Activité", "Ressources", "Évaluation (critères)"], [2000, 1000, 1400, 2900, 2800, 2270, 2200],
       s.deroule.map((r) => [r.repere, formatMinutes(r.durationMin), r.sequenceTitle, r.objectives, r.activityTitle, r.resources, r.assessments.length ? r.assessments : ["Aucune évaluation intégrée"]]),
-      ["Total", formatMinutes(s.totals.durationMin) + (s.totals.durationComplete ? "" : " (partiel)"), "", "", "", "", ""]),
+      ["Total", s.totals.durationLabel + (s.totals.durationComplete ? "" : " (partiel)"), "", "", "", "", ""]),
   ];
 
   const end: (Paragraph | Table)[] = [

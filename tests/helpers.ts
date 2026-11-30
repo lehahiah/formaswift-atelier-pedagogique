@@ -20,7 +20,33 @@ export function bigDeroule(n: number): ProjectData {
 export function draftProject(): ProjectData {
   const d = t01();
   d.entities.activities[0]!.durationMin = null;
-  d.entities.assessments = d.entities.assessments.filter((e) => e.id !== "e1");
-  d.entities.criteria = d.entities.criteria.filter((k) => k.assessmentId !== "e1");
+  dropAssessment(d, "e1");
+  return d;
+}
+
+/** Retire une évaluation avec ses critères et ses liens (sinon références orphelines). */
+export function dropAssessment(d: ProjectData, id: string): void {
+  d.entities.assessments = d.entities.assessments.filter((e) => e.id !== id);
+  d.entities.criteria = d.entities.criteria.filter((k) => k.assessmentId !== id);
+  d.relations.assessmentLinks = d.relations.assessmentLinks.filter((l) => l.assessmentId !== id);
+}
+
+/** Retire les critères d'une évaluation en gardant l'évaluation et ses liens. */
+export function dropCriteriaOf(d: ProjectData, id: string): void {
+  d.entities.criteria = d.entities.criteria.filter((k) => k.assessmentId !== id);
+  for (const l of d.relations.assessmentLinks) if (l.assessmentId === id) l.criterionIds = [];
+}
+
+/** T04 : tronc de 60 min, puis alternative de 20 ou de 40 min (parcours distincts, durées 80 et 100). */
+export function t04(): ProjectData {
+  const d = t01();
+  dropAssessment(d, "e1");
+  dropAssessment(d, "e2");
+  const act = (id: string, seq: string, min: number) => ({ id, sequenceId: seq, title: `Activité ${id}`, durationMin: min, objectiveIds: ["o1"], resourceIds: [] });
+  d.entities.activities = [act("t1", "s1", 60), act("a", "s2", 20), act("b", "s2", 40)];
+  d.relations.pathEdges = [
+    { id: "p1", variantId: "v1", sourceActivityId: "t1", targetActivityId: "a", condition: "Positionnement réussi" },
+    { id: "p2", variantId: "v1", sourceActivityId: "t1", targetActivityId: "b", condition: "Positionnement à renforcer" },
+  ];
   return d;
 }

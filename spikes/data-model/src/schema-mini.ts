@@ -1,45 +1,69 @@
 /**
- * Variante du schéma « atelier-0.1 » écrite avec `zod/mini` (preuve de DEC-G1-008).
+ * Variante du schéma « atelier-0.2 » écrite avec `zod/mini` (preuve de DEC-G1-008).
  * Même contenu que schema.ts ; seul change le style d'écriture (fonctions plutôt que méthodes chaînées).
+ * Le test `schema-mini.test.ts` vérifie que les deux acceptent et refusent les mêmes entrées.
  */
 import * as z from "zod/mini";
 import { SCHEMA_VERSION } from "./version.ts";
+import { INTERVENTION_CATEGORIES, INTERVENTION_UNITS, LOCATIONS, SITUATIONS, SUPPORT_FUNCTIONS, SYNCHRONIZATIONS } from "./constants.ts";
 
 const Id = z.string().check(z.minLength(1));
+const Ids = z.array(Id);
 const Minutes = z.nullable(z.int().check(z.minimum(0)));
 const Str1 = z.string().check(z.minLength(1));
+const Tri = z.nullable(z.boolean());
+const opt = z.optional;
 
-export const ProjectSchemaMini = z.object({
-  id: Id, title: Str1,
-  need: z.optional(z.string()), audience: z.optional(z.string()),
-  durationTargetMin: z.optional(Minutes), internalNote: z.optional(z.string()),
-});
-const NodeSchema = z.object({
-  id: Id, label: Str1,
-  type: z.optional(z.enum(["competence", "composante", "savoir", "savoir-faire", "comportement", "objectif", "prerequis"])),
-});
-const NodeRelationSchema = z.object({ sourceId: Id, targetId: Id, type: z.enum(["decompose", "requires", "contributes"]), justification: z.optional(z.string()) });
-const ObjectiveSchema = z.object({ id: Id, label: Str1, nodeIds: z.array(Id) });
-const GrainSchema = z.object({ id: Id, title: z.optional(z.string()), indicativeDurationMin: z.optional(Minutes), objectiveIds: z.array(Id) });
-const SequenceSchema = z.object({ id: Id, title: Str1, grainIds: z.array(Id) });
+export const ProjectSchemaMini = z.object({ id: Id, title: Str1, need: opt(z.string()), audience: opt(z.string()), durationTargetMin: opt(Minutes), internalNote: opt(z.string()) });
+const NodeSchema = z.object({ id: Id, label: Str1, type: opt(z.enum(["competence", "composante", "savoir", "savoir-faire", "comportement", "objectif", "prerequis"])) });
+const NodeRelationSchema = z.object({ sourceId: Id, targetId: Id, type: z.enum(["decompose", "requires", "contributes"]), justification: opt(z.string()) });
+const ObjectiveSchema = z.object({ id: Id, label: Str1, nodeIds: Ids });
+const GrainSchema = z.object({ id: Id, title: opt(z.string()), indicativeDurationMin: opt(Minutes), objectiveIds: Ids });
 const ResourceSchema = z.object({ id: Id, title: Str1 });
-const ActivitySchema = z.object({ id: Id, sequenceId: Id, title: Str1, durationMin: Minutes, objectiveIds: z.array(Id), resourceIds: z.array(Id) });
-const AssessmentSchema = z.object({ id: Id, activityId: z.nullable(Id), durationMin: z.optional(Minutes), objectiveIds: z.array(Id) });
-const CriterionSchema = z.object({ id: Id, assessmentId: Id, label: Str1 });
+const VariantSchema = z.object({ id: Id, name: Str1, hypotheses: opt(z.string()), status: opt(z.enum(["brouillon", "retenue", "abandonnee"])) });
+const ModuleSchema = z.object({ id: Id, variantId: Id, title: Str1 });
+const SequenceSchema = z.object({ id: Id, variantId: Id, moduleId: opt(z.nullable(Id)), title: Str1, grainIds: Ids });
+const ActivitySchema = z.object({
+  id: Id, sequenceId: Id, title: Str1, durationMin: Minutes, objectiveIds: Ids, resourceIds: Ids,
+  location: opt(z.nullable(z.enum(LOCATIONS))), synchronization: opt(z.nullable(z.enum(SYNCHRONIZATIONS))), situation: opt(z.nullable(z.enum(SITUATIONS))),
+});
+const AssessmentSchema = z.object({ id: Id, variantId: Id, activityIds: Ids, durationMin: opt(Minutes) });
+const ScaleSchema = z.object({ id: Id, levels: z.array(Str1).check(z.minLength(2)), decisionRule: opt(z.string()) });
+const CriterionSchema = z.object({ id: Id, assessmentId: Id, label: Str1, indicator: opt(z.string()), expectedLevel: opt(z.string()), scaleId: opt(z.nullable(Id)) });
+const AssessmentLinkSchema = z.object({ assessmentId: Id, objectiveId: Id, criterionIds: Ids });
+const PathEdgeSchema = z.object({ id: Id, variantId: Id, sourceActivityId: Id, targetActivityId: Id, condition: opt(z.string()), group: opt(z.string()) });
+const SessionSchema = z.object({ id: Id, variantId: Id, startsAt: opt(z.nullable(z.string())), endsAt: opt(z.nullable(z.string())), capacity: opt(z.nullable(z.int().check(z.minimum(1)))), breaksMin: opt(Minutes), activityIds: Ids });
+const InterventionSchema = z.object({
+  id: Id, variantId: Id, role: Str1, category: z.enum(INTERVENTION_CATEGORIES), durationMin: z.int().check(z.minimum(0)), unit: z.enum(INTERVENTION_UNITS),
+  headcount: z.int().check(z.minimum(1)), activityId: opt(z.nullable(Id)), sessionId: opt(z.nullable(Id)),
+});
+const SupportActionSchema = z.object({
+  id: Id, variantId: Id, fn: z.enum(SUPPORT_FUNCTIONS), action: Str1, moment: opt(z.string()), responsible: opt(z.nullable(z.string())),
+  channel: opt(z.string()), durationMin: opt(Minutes), activityIds: Ids,
+});
+const AdaptationSchema = z.object({
+  id: Id, obstacle: Str1, action: Str1, validation: z.enum(["propose", "valide", "refuse"]), impactMin: opt(Minutes),
+  activityIds: Ids, objectiveIds: Ids, resourceIds: Ids, assessmentIds: Ids,
+});
+const DistancePlanSchema = z.object({ variantId: Id, technicalAssistance: Tri, pedagogicalAssistance: Tri, activityInfo: Tri, assessmentIds: Ids });
+const AfestPlanSchema = z.object({ variantId: Id, workAnalysis: Tri, trainerDesignated: Tri, situationActivityIds: Ids, reflectivePhaseActivityIds: Ids, assessmentIds: Ids });
 
 export const ProjectDataSchemaMini = z.object({
   project: ProjectSchemaMini,
   entities: z.object({
-    nodes: z.array(NodeSchema), objectives: z.array(ObjectiveSchema), grains: z.array(GrainSchema), sequences: z.array(SequenceSchema),
-    resources: z.array(ResourceSchema), activities: z.array(ActivitySchema), assessments: z.array(AssessmentSchema), criteria: z.array(CriterionSchema),
+    nodes: z.array(NodeSchema), objectives: z.array(ObjectiveSchema), grains: z.array(GrainSchema), resources: z.array(ResourceSchema),
+    variants: z.array(VariantSchema).check(z.minLength(1)), modules: z.array(ModuleSchema), sequences: z.array(SequenceSchema),
+    activities: z.array(ActivitySchema), assessments: z.array(AssessmentSchema), criteria: z.array(CriterionSchema), scales: z.array(ScaleSchema),
+    sessions: z.array(SessionSchema), interventions: z.array(InterventionSchema), supportActions: z.array(SupportActionSchema),
+    adaptations: z.array(AdaptationSchema), distancePlans: z.array(DistancePlanSchema), afestPlans: z.array(AfestPlanSchema),
   }),
-  relations: z.object({ nodeRelations: z.array(NodeRelationSchema) }),
+  relations: z.object({ nodeRelations: z.array(NodeRelationSchema), assessmentLinks: z.array(AssessmentLinkSchema), pathEdges: z.array(PathEdgeSchema) }),
 });
 
 export const EnvelopeSchemaMini = z.extend(ProjectDataSchemaMini, {
   schemaVersion: z.literal(SCHEMA_VERSION),
   appVersion: z.string(),
   exportedAt: z.string(),
-  provenance: z.optional(z.object({ source: z.string() })),
-  checksum: z.optional(z.string().check(z.regex(/^[0-9a-f]{64}$/))),
+  provenance: opt(z.object({ source: z.string() })),
+  checksum: opt(z.string().check(z.regex(/^[0-9a-f]{64}$/))),
 });

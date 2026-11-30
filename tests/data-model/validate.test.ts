@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeCoverage, computeDuration, computeResources, validateProject } from "../../spikes/data-model/src/index.ts";
-import { fixtureRaw, t01 } from "../helpers.ts";
+import { dropCriteriaOf, fixtureRaw, t01 } from "../helpers.ts";
 
 const codes = (r: ReturnType<typeof validateProject>) => [...r.errors, ...r.warnings].map((i) => i.code);
 
@@ -60,7 +60,7 @@ describe("G1-01 détection de données invalides (T08)", () => {
     ["ressource d'une activité", (d: any) => d.entities.activities[0].resourceIds.push("r99")],
     ["grain d'une séquence", (d: any) => d.entities.sequences[0].grainIds.push("g99")],
     ["nœud d'une relation", (d: any) => (d.relations.nodeRelations[0].targetId = "c99")],
-    ["activité d'une évaluation", (d: any) => (d.entities.assessments[0].activityId = "a99")],
+    ["activité d'une évaluation", (d: any) => (d.entities.assessments[0].activityIds = ["a99"])],
     ["évaluation d'un critère", (d: any) => (d.entities.criteria[0].assessmentId = "e99")],
   ])("refuse une orpheline : %s", (_n, mutate) => {
     const d: any = t01();
@@ -109,14 +109,17 @@ describe("G1-01 calculs de durée", () => {
   it("T07 : évaluation intégrée à une activité de 30 min = 30 min, pas 60", () => {
     const d = t01();
     d.entities.activities = [{ id: "a1", sequenceId: "s1", title: "Obs", durationMin: 30, objectiveIds: ["o1"], resourceIds: [] }];
-    d.entities.sequences = [{ id: "s1", title: "S", grainIds: ["g1"] }];
-    d.entities.assessments = [{ id: "e1", activityId: "a1", durationMin: 30, objectiveIds: ["o1"] }];
+    d.entities.sequences = [{ id: "s1", variantId: "v1", title: "S", grainIds: ["g1"] }];
+    d.entities.criteria = [];
+    d.entities.assessments = [{ id: "e1", variantId: "v1", activityIds: ["a1"], durationMin: 30 }];
+    d.relations.assessmentLinks = [{ assessmentId: "e1", objectiveId: "o1", criterionIds: [] }];
     expect(computeDuration(d).totalMin).toBe(30);
   });
 
   it("une évaluation autonome planifiée compte une fois", () => {
     const d = t01();
-    d.entities.assessments.push({ id: "e3", activityId: null, durationMin: 15, objectiveIds: ["o1"] });
+    d.entities.assessments.push({ id: "e3", variantId: "v1", activityIds: [], durationMin: 15 });
+    d.relations.assessmentLinks.push({ assessmentId: "e3", objectiveId: "o1", criterionIds: [] });
     expect(computeDuration(d).totalMin).toBe(135);
   });
 
@@ -158,7 +161,7 @@ describe("G1-01 couverture et avertissements de conception", () => {
 
   it("évaluation sans critère : avertissement C03 et couverture critères < couverture évaluations", () => {
     const d = t01();
-    d.entities.criteria = d.entities.criteria.filter((k) => k.assessmentId !== "e1");
+    dropCriteriaOf(d, "e1");
     expect(validateProject(d).warnings.map((w) => w.code)).toContain("C03_EVALUATION_SANS_CRITERE");
     const c = computeCoverage(d);
     expect(c.assessments.numerator).toBe(3);
@@ -167,8 +170,8 @@ describe("G1-01 couverture et avertissements de conception", () => {
 
   it("projet vide : couverture N/A (value null), pas de division par zéro", () => {
     const d = t01();
-    for (const k of Object.keys(d.entities) as (keyof typeof d.entities)[]) (d.entities[k] as unknown[]) = [];
-    d.relations.nodeRelations = [];
+    for (const k of Object.keys(d.entities) as (keyof typeof d.entities)[]) if (k !== "variants") (d.entities[k] as unknown[]) = [];
+    d.relations = { nodeRelations: [], assessmentLinks: [], pathEdges: [] };
     expect(validateProject(d).ok).toBe(true);
     expect(computeCoverage(d).activities).toEqual({ numerator: 0, denominator: 0, value: null });
     expect(computeDuration(d)).toMatchObject({ totalMin: 0, complete: true });

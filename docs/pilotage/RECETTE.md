@@ -1,18 +1,18 @@
 # Recette : état après G1
 
-Version : spikes G1 (branche `g1/faisabilite`). Environnement : Node 22.23.5, Chromium 158.0.8127.36, LibreOffice 24.2.7.2. Commande globale : `npm test` (105 tests, 105 réussis). **Aucune application complète n'existe** : les cas T01 à T15 sont des cas de bout en bout de l'application, G1 n'en prouve que les briques. Statuts : voir AGENTS.md §5.
+Version : spikes G1 (branche `g1/faisabilite`). Environnement : Node 22.23.5, Chromium 158.0.8127.36, LibreOffice 24.2.7.2. Commande globale : `npm test` (152 tests, 152 réussis). **Aucune application complète n'existe** : les cas T01 à T15 sont des cas de bout en bout de l'application, G1 n'en prouve que les briques. Statuts : voir AGENTS.md §5.
 
 | Test | Attendu (cahier V0.2) | Statut G1 | Obtenu et preuve |
 |---|---|---|---|
 | T01 | Atelier 120 min, 3 objectifs, ressources, évaluations, exports | **Brique prouvée** (porte G4 pour le bout en bout) | Fixture importée, 120 min, couverture 3/3, 2 ressources ; DOCX et PDF avec mêmes totaux ; carte éditable et sauvegarde JSON. `tests/data-model`, `tests/exports.test.ts` |
-| T02 | Hybride 840 min : 420 P, 180 S, 240 A | Non exécuté | Modalités absentes du schéma G1 |
-| T03 | AFEST | Non exécuté | `AfestPlan` absent du schéma G1 |
-| T04 | Tronc 60 + alternative 20 ou 40 = 80 / 100 | Non exécuté | `PathEdge` absent du schéma G1 (K05 partiel) |
+| T02 | Hybride 840 min : 420 P, 180 S, 240 A | **Prouvé au niveau données** (G2-01) | Partition 420 + 180 + 240 = 840, vues lieu et synchronisation indépendantes, recalcul après modification d'une durée, charge distincte (110 min, coanimation), alerte FOAD sans assistance. `tests/data-model/g2-schema.test.ts`. Exports : alternatives affichées, répartition et charge **pas encore** |
+| T03 | AFEST | **Prouvé au niveau données** (G2-01) | Alerte sans phase réflexive, phase réflexive distincte exigée, composantes inconnues signalées, pratique ordinaire jamais qualifiée AFEST, AFEST jamais comptée comme lieu |
+| T04 | Tronc 60 + alternative 20 ou 40 = 80 / 100 | **Prouvé** (données et exports Word et PDF) | Chemins de 80 et 100 min, jamais 120 ; convergence, évaluation autonome sur chaque chemin, durée inconnue par chemin, cycles refusés. `g2-schema.test.ts`, `exports.test.ts` |
 | T05 | Ressource référencée trois fois = une ligne de production | **Prouvé au niveau données et exports** | r1 utilisée 3 fois, 2 ressources distinctes, une ligne chacune dans DOCX et PDF |
 | T06 | 150 nœuds, repli, clavier, sous-cartes lisibles | **Prouvé pour le modèle, le SVG et l'arbre** | 150 nœuds chargés en 5 ms (JS), 40 flèches en 1,3 s dans Chromium ; 17 sous-cartes ≤ 21 nœuds, corps effectif ≥ 12 px en A4 paysage ; carte entière 8,8 px (illisible). `artifacts/g1-03/T06-mesures-lisibilite.json`. **Hauteur de page, 500 nœuds et plus, non testés** |
 | T07 | Évaluation intégrée 30 min = 30 min | **Prouvé** (calcul) | `tests/data-model/validate.test.ts` |
 | T08 | JSON malformé ou lien orphelin : refus sans écraser | **Prouvé** | Données et persistance : projet courant inchangé après import invalide |
-| T09 | Variante dupliquée | Non exécuté | `Variant` absent du schéma G1 |
+| T09 | Variante dupliquée | **Prouvé au niveau données et instantané** (G2-01) | Objectifs communs, activités et évaluations séparées, source intacte, alerte propre à la variante, liens entre variantes refusés, copie de copie valide |
 | T10 | Export brouillon explicite | **Prouvé** | Statut « Brouillon », total partiel `1 h 40`, « Non renseigné », alertes, DOCX et PDF |
 | T11 | Test novice réel | **Non exécuté** | Exige une personne réelle (G6) |
 | T12 | Export apprenant sans note interne ni donnée sensible | **Prouvé** sur la fixture et sur le brouillon | Absence de la note et des alertes de conception dans DOCX et PDF. Aucune donnée de santé n'existe dans le schéma |

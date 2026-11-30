@@ -1,0 +1,224 @@
+{
+  "schemaVersion": "atelier-0.1",
+  "appVersion": "g1-spike",
+  "exportedAt": "2026-11-30T14:00:00.000Z",
+  "project": {
+    "id": "p1",
+    "title": "Gérer un désaccord professionnel",
+    "need": "Conduire un échange constructif",
+    "audience": "Managers débutants - fictif",
+    "durationTargetMin": 120,
+    "internalNote": "Note fictive réservée au concepteur, exclue export apprenant"
+  },
+  "entities": {
+    "nodes": [
+      {
+        "id": "c1",
+        "label": "Gérer un désaccord professionnel"
+      },
+      {
+        "id": "c2",
+        "label": "Identifier les faits"
+      },
+      {
+        "id": "c3",
+        "label": "Reformuler sans jugement"
+      },
+      {
+        "id": "c4",
+        "label": "Convenir d’une action"
+      }
+    ],
+    "objectives": [
+      {
+        "id": "o1",
+        "label": "Distinguer faits et interprétations",
+        "nodeIds": [
+          "c2"
+        ]
+      },
+      {
+        "id": "o2",
+        "label": "Reformuler un désaccord sans jugement",
+        "nodeIds": [
+          "c3"
+        ]
+      },
+      {
+        "id": "o3",
+        "label": "Proposer une action de suivi vérifiable",
+        "nodeIds": [
+          "c4"
+        ]
+      }
+    ],
+    "grains": [
+      {
+        "id": "g1",
+        "objectiveIds": [
+          "o1"
+        ]
+      },
+      {
+        "id": "g2",
+        "objectiveIds": [
+          "o2"
+        ]
+      },
+      {
+        "id": "g3",
+        "objectiveIds": [
+          "o3"
+        ]
+      }
+    ],
+    "sequences": [
+      {
+        "id": "s1",
+        "title": "Analyser",
+        "grainIds": [
+          "g1"
+        ]
+      },
+      {
+        "id": "s2",
+        "title": "Pratiquer",
+        "grainIds": [
+          "g2",
+          "g3"
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "r1",
+        "title": "Situation fictive et consignes"
+      },
+      {
+        "id": "r2",
+        "title": "Grille d’observation"
+      }
+    ],
+    "activities": [
+      {
+        "id": "a1",
+        "sequenceId": "s1",
+        "title": "Positionnement et analyse",
+        "durationMin": 20,
+        "objectiveIds": [
+          "o1"
+        ],
+        "resourceIds": [
+          "r1"
+        ]
+      },
+      {
+        "id": "a2",
+        "sequenceId": "s1",
+        "title": "Tri de faits et interprétations",
+        "durationMin": 25,
+        "objectiveIds": [
+          "o1"
+        ],
+        "resourceIds": [
+          "r1"
+        ]
+      },
+      {
+        "id": "a3",
+        "sequenceId": "s2",
+        "title": "Simulation guidée",
+        "durationMin": 30,
+        "objectiveIds": [
+          "o2"
+        ],
+        "resourceIds": [
+          "r1",
+          "r2"
+        ]
+      },
+      {
+        "id": "a4",
+        "sequenceId": "s2",
+        "title": "Simulation intégrée et feedback",
+        "durationMin": 35,
+        "objectiveIds": [
+          "o2",
+          "o3"
+        ],
+        "resourceIds": [
+          "r2"
+        ]
+      },
+      {
+        "id": "a5",
+        "sequenceId": "s2",
+        "title": "Synthèse et plan d’action",
+        "durationMin": 10,
+        "objectiveIds": [
+          "o3"
+        ],
+        "resourceIds": [
+          "r2"
+        ]
+      }
+    ],
+    "assessments": [
+      {
+        "id": "e1",
+        "activityId": "a2",
+        "objectiveIds": [
+          "o1"
+        ]
+      },
+      {
+        "id": "e2",
+        "activityId": "a4",
+        "objectiveIds": [
+          "o2",
+          "o3"
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "id": "e1-k1",
+        "assessmentId": "e1",
+        "label": "Classe les faits sans attribuer d’intention"
+      },
+      {
+        "id": "e2-k1",
+        "assessmentId": "e2",
+        "label": "Reformulation neutre et fidèle"
+      },
+      {
+        "id": "e2-k2",
+        "assessmentId": "e2",
+        "label": "Action précise avec échéance"
+      }
+    ]
+  },
+  "relations": {
+    "nodeRelations": [
+      {
+        "sourceId": "c1",
+        "targetId": "c2",
+        "type": "decompose"
+      },
+      {
+        "sourceId": "c1",
+        "targetId": "c3",
+        "type": "decompose"
+      },
+      {
+        "sourceId": "c1",
+        "targetId": "c4",
+        "type": "decompose"
+      }
+    ]
+  },
+  "provenance": {
+    "source": "atelier"
+  },
+  "checksum": "2b5cf2f5c2b07d152307a6b95ba5e0c48b03dfe72424c0abea5da438565d4086"
+}
