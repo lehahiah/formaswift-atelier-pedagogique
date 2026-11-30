@@ -158,3 +158,17 @@ button.objhead .sub { font-size: .85rem; color: var(--muted); font-weight: 400; 
   button.objhead { grid-template-columns: minmax(0, 1fr) 20px; }
   .objhead .badges, .objhead .pillok, .objhead .pillwatch { display: none; }
 }
+
+/* Carte : panneau du nœud sélectionné (actions groupées) à côté d'une carte graphique plus large */
+.mapgrid { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); }
+/* Sur grand écran : la carte à gauche, large ; le panneau et l'arbre à droite, qui suivent le défilement */
+.mapgrid > div:first-child { order: 2; position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 24px); overflow: auto; }
+@media (max-width: 960px) { .mapgrid { grid-template-columns: minmax(0, 1fr); } .mapgrid > div:first-child { order: 0; position: static; max-height: none; overflow: visible; } }
+.nodepanel { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 14px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+.nodepanel .plabel { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.nodepanel .nodename { margin: 0; font-weight: 700; font-size: 1.1rem; line-height: 1.25; overflow-wrap: anywhere; }
+.nodepanel .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nodepanel .grp h4 { flex-basis: 100%; margin: 0; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.nodepanel button.danger { color: var(--warn-fg); border-color: var(--warn-fg); }
+.nodepanel ul.chips { margin: 0; }
+.tools .meta { align-self: center; }

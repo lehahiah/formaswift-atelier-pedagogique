@@ -8,6 +8,10 @@
 - Historique annuler et rétablir (100 étapes, en mémoire) qui ne défait jamais la fiche ; enregistrement différé (une rafale d'opérations donne une sauvegarde) ; ajout puis saisie de l'intitulé = une seule annulation.
 - Construction unique de l'application avant tous les tests de bout en bout (`vitest.config.ts`, `tests/global-build.ts`). 200 tests.
 
+## G2-21 : 30/11/2026 (branche `g2/carte-panneau`)
+- Carte : barre du haut réduite à trois boutons, panneau « Nœud sélectionné » (actions groupées), carte large à gauche, sélection conservée entre espaces.
+- 255 tests (4 de plus). Rapport `reports/G2-21_RAPPORT.md`.
+
 ## G2-15 : 30/11/2026 (branche `g2/navigation`)
 - Page projet en six espaces (fragment d'URL), menu à gauche, barre d'onglets sur téléphone, vue d'ensemble avec jauges et « À regarder », mode guidé facultatif, objectifs repliables et onglet Grains.
 - 251 tests (8 de plus, 35 adaptés). Rapport `reports/G2-15_RAPPORT.md`, décision DEC-G2-012.

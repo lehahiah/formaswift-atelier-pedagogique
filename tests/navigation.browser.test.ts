@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Page } from "playwright";
-import { createProject, fresh, goSpace, openExample, projectId, startApp, type App } from "./app-helpers.ts";
+import { createProject, fresh, goSpace, openExample, projectId, savedData, startApp, type App } from "./app-helpers.ts";
 
 let app: App;
 beforeAll(async () => { app = await startApp(); }, 60000);
@@ -117,5 +117,45 @@ describe("G2-15 navigation par espaces (menu à gauche, une page à la fois)", (
     expect(await p.locator("li[role=treeitem]").count()).toBe(1);
     await expect.poll(async () => (await p.evaluate(() => document.body.textContent)) ?? "", { timeout: 8000 }).toContain("Enregistré à");
     expect(projectId(p)).toBeTruthy();
+  });
+});
+
+describe("G2-21 carte : panneau du nœud sélectionné", () => {
+  it("le panneau montre le nœud, ses objectifs liés et les actions groupées ; la barre du haut reste courte", async () => {
+    const p = await fresh(app);
+    await openExample(p, "carte");
+    await p.locator("li[role=treeitem]").filter({ hasText: "Reformuler" }).last().click();
+    const panel = p.locator("aside.nodepanel");
+    expect(await panel.locator(".nodename").textContent()).toBe("Reformuler sans jugement");
+    expect(await panel.locator("ul.chips").textContent()).toContain("Reformuler un désaccord sans jugement");
+    expect(await panel.getByRole("group", { name: "Ajouter" }).getByRole("button").count()).toBe(4);
+    expect(await panel.getByRole("group", { name: "Organiser" }).getByRole("button").count()).toBe(6);
+    expect(await p.locator("[role=toolbar] button").allTextContents()).toEqual(["Ajouter une compétence principale", "Annuler", "Rétablir"]);
+  });
+
+  it("le panneau suit la sélection et les actions du panneau s'appliquent au nœud affiché", async () => {
+    const p = await fresh(app);
+    await openExample(p, "carte");
+    await p.locator("li[role=treeitem]").filter({ hasText: "Convenir" }).last().click();
+    expect(await p.locator("aside.nodepanel .nodename").textContent()).toBe("Convenir d’une action");
+    await p.locator("aside.nodepanel").getByRole("button", { name: "Monter", exact: true }).click();
+    const order = () => p.$$eval("li[role=treeitem] > .label", (ls) => ls.map((l) => (l.childNodes[0]?.textContent ?? "").trim()));
+    expect(await order()).toEqual(["Gérer un désaccord professionnel", "Identifier les faits", "Convenir d’une action", "Reformuler sans jugement"]);
+    expect(await p.locator("aside.nodepanel .nodename").textContent()).toBe("Convenir d’une action"); // le panneau reste sur le même nœud
+  });
+
+  it("la sélection est conservée quand on change d'espace puis qu'on revient", async () => {
+    const p = await fresh(app);
+    await openExample(p, "carte");
+    await p.locator("li[role=treeitem]").filter({ hasText: "Convenir" }).last().click();
+    await goSpace(p, "objectifs"); await goSpace(p, "carte");
+    expect(await p.locator("aside.nodepanel .nodename").textContent()).toBe("Convenir d’une action");
+  });
+
+  it("carte vide : pas de panneau, message d'aide", async () => {
+    const p = await fresh(app);
+    await createProject(p, "Vide", "carte");
+    expect(await p.locator("aside.nodepanel").count()).toBe(0);
+    expect(await p.locator(".map").textContent()).toContain("La carte est vide");
   });
 });

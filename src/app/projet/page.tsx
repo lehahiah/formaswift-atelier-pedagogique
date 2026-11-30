@@ -39,6 +39,8 @@ function Project() {
   const [focusObjective, setFocusObjective] = useState<string | null>(null);
   const [space, setSpace] = useState<Space>("vue");
   const [guided, setGuided] = useState(false);
+  const mapSel = useRef<string | undefined>(undefined); // sélection de la carte : mémorisée sans redessiner la page
+  const rememberSel = useCallback((id: string) => { mapSel.current = id; }, []);
   const spaceReady = useRef(false);
   const dataRef = useRef<ProjectData | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -292,6 +294,7 @@ function Project() {
             <h2 id="h-carte" tabIndex={-1}>Carte des compétences</h2>
             <p className="meta">Décomposez la situation professionnelle visée en compétences et composantes. L'ordre et la profondeur sont libres : une branche ne correspond pas forcément à un module.</p>
             <MindMapEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} {...undoProps}
+              initialSelected={mapSel.current} onSelectedChange={rememberSel}
               onAddObjective={(nodeId) => { const cur = dataRef.current; if (!cur) return; const r = addObjective(cur, "Nouvel objectif", [nodeId]); if (r.ok) { changeMap(r.data); setFocusObjective(r.id ?? null); go("objectifs"); } }} />
           </section>
         )}

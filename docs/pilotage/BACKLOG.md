@@ -44,7 +44,7 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-19 | P1 | Persistance de l'historique d'annulation ; avertissement d'édition simultanée entre onglets | G2-04 | tests à deux onglets |
 
 | G2-20 | P1 | Essai des « + » et de la carte sur un téléphone réel (portrait et paysage) ; vérifier le seuil du conseil de rotation | G2-04b | constat sur appareil |
-| G2-21 | P1 | Carte : panneau du nœud sélectionné, barre d'outils allégée, sélection conservée entre espaces ; bandeau fixe de couverture | G2-15 | maquette `SwzpcNSWeokxMgPx7SNqfc` |
+| G2-21 | P1 | Carte : panneau du nœud sélectionné, barre d'outils allégée, sélection conservée entre espaces. **Accepté techniquement (30/11)**, voir `reports/G2-21_RAPPORT.md`. Reste : bandeau fixe de couverture, annulation globale en en-tête | G2-15 | maquette `SwzpcNSWeokxMgPx7SNqfc` |
 
 ## Reste du backlog G0 (inchangé)
 

@@ -17,6 +17,9 @@ export interface MindMapProps {
   canRedo: boolean;
   /** Crée un objectif lié au nœud et amène la saisie de son intitulé (section « Objectifs et grains »). */
   onAddObjective?: (nodeId: string) => void;
+  /** Nœud sélectionné à la réouverture de l'espace (la sélection survit aux changements d'espace). */
+  initialSelected?: string;
+  onSelectedChange?: (id: string) => void;
 }
 
 /**
@@ -24,8 +27,8 @@ export interface MindMapProps {
  * Trois vues synchronisées : arbre éditable (référence, accessible au clavier), carte graphique SVG, version textuelle équivalente.
  * Aucun glisser-déposer n'est requis : clavier, boutons, liste « Déplacer sous » et petits « + » sur la carte font tout.
  */
-export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo, onAddObjective }: MindMapProps) {
-  const [selected, setSelected] = useState("");
+export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo, onAddObjective, initialSelected, onSelectedChange }: MindMapProps) {
+  const [selected, setSelected] = useState(initialSelected ?? "");
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [renaming, setRenaming] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -63,6 +66,8 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
     return () => mq.removeEventListener("change", on);
   }, []);
   const hideHint = () => { setHintHidden(true); try { sessionStorage.setItem("fs-map-hint", "1"); } catch { /* ignoré */ } };
+
+  useEffect(() => { if (selected) onSelectedChange?.(selected); }, [selected, onSelectedChange]);
 
   // la sélection reste valide quand les nœuds changent (suppression, annulation)
   useEffect(() => {
@@ -225,36 +230,49 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
         </p>
       )}
 
-      <div className="tools" role="toolbar" aria-label="Actions sur la carte">
+      <div className="tools" role="toolbar" aria-label="Actions générales sur la carte">
         <button type="button" onClick={() => addChild(null)}>Ajouter une compétence principale</button>
-        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && addChild(node.id)} aria-keyshortcuts="A Insert">Ajouter une branche</button>
-        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && addParent(node.id)} aria-keyshortcuts="P">Ajouter un parent</button>
-        {onAddObjective && <button type="button" className="secondary sm" disabled={!node} onClick={() => { if (node) { onAddObjective(node.id); say(`Objectif ajouté à « ${node.label} » : saisissez son intitulé dans la section Objectifs et grains`); } }} aria-keyshortcuts="O">Ajouter un objectif à ce nœud</button>}
-        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && addSibling(node.id)} aria-keyshortcuts="Shift+A">Ajouter au même niveau</button>
-        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && startRename(node.id, "tree")} aria-keyshortcuts="F2 Enter">Renommer</button>
-        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && apply(reorderNode(data, node.id, -1), `${node.label} monte`)} aria-keyshortcuts="Alt+ArrowUp">Monter</button>
-        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && apply(reorderNode(data, node.id, 1), `${node.label} descend`)} aria-keyshortcuts="Alt+ArrowDown">Descendre</button>
-        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && promote(node.id)} aria-keyshortcuts="Alt+ArrowLeft">Remonter d'un niveau</button>
-        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && demote(node.id)} aria-keyshortcuts="Alt+ArrowRight">Rendre enfant du frère précédent</button>
-        <button type="button" className="secondary sm" disabled={!node || node.children.length === 0} onClick={() => { if (node) { toggle(node.id); say(collapsed.has(node.id) ? "Déplié" : "Replié"); refocus(); } }}>{node && collapsed.has(node.id) ? "Déplier" : "Replier"}</button>
-        <button type="button" className="secondary sm" disabled={!node} onClick={() => node && startDelete(node.id)} aria-keyshortcuts="Delete">Supprimer</button>
         <button type="button" className="secondary sm" disabled={!canUndo} onClick={() => { refocus(); onUndo(); }} aria-keyshortcuts="Control+Z">Annuler</button>
         <button type="button" className="secondary sm" disabled={!canRedo} onClick={() => { refocus(); onRedo(); }} aria-keyshortcuts="Control+Y">Rétablir</button>
+        <span className="meta">Sélectionnez un nœud : les actions qui le concernent sont dans le panneau.</span>
       </div>
-
-      {node && (
-        <label className="f move">Déplacer « {node.label} » sous
-          <select value="" onChange={(e) => { const v = e.target.value; if (!v) return; apply(moveNode(data, node.id, v === "__root" ? null : v), v === "__root" ? `${node.label} devient une racine` : `${node.label} déplacé sous ${labelOf(v)}`); }}>
-            <option value="">Choisir une destination</option>
-            <option value="__root">Aucun parent (compétence principale)</option>
-            {all.filter((x) => x.id !== node.id).map((x) => <option key={x.id} value={x.id}>{"  ".repeat(x.depth)}{x.label}</option>)}
-          </select>
-          <span className="hint">Une branche ne peut pas être placée sous l'une de ses propres sous-branches.</span>
-        </label>
-      )}
 
       <div className="mapgrid">
         <div>
+          {node ? (
+            <aside className="nodepanel" aria-label="Nœud sélectionné">
+              <span className="plabel">Nœud sélectionné</span>
+              <p className="nodename">{node.label}</p>
+              {(() => { const ids = cov.get(node.id)?.objectiveIds ?? []; return ids.length > 0
+                ? <ul className="chips" aria-label="Objectifs liés">{ids.map((id) => <li key={id}>{data.entities.objectives.find((o) => o.id === id)?.label ?? id}</li>)}</ul>
+                : <p className="meta">Aucun objectif lié à ce nœud.</p>; })()}
+              <div className="grp" role="group" aria-label="Ajouter">
+                <h4>Ajouter</h4>
+                <button type="button" className="secondary sm" onClick={() => addChild(node.id)} aria-keyshortcuts="A Insert">Ajouter une branche</button>
+                <button type="button" className="secondary sm" onClick={() => addParent(node.id)} aria-keyshortcuts="P">Ajouter un parent</button>
+                <button type="button" className="secondary sm" onClick={() => addSibling(node.id)} aria-keyshortcuts="Shift+A">Ajouter au même niveau</button>
+                {onAddObjective && <button type="button" className="secondary sm" onClick={() => { onAddObjective(node.id); say(`Objectif ajouté à « ${node.label} » : saisissez son intitulé dans la section Objectifs et grains`); }} aria-keyshortcuts="O">Ajouter un objectif à ce nœud</button>}
+              </div>
+              <div className="grp" role="group" aria-label="Organiser">
+                <h4>Organiser</h4>
+                <button type="button" className="secondary sm" onClick={() => startRename(node.id, "tree")} aria-keyshortcuts="F2 Enter">Renommer</button>
+                <button type="button" className="secondary sm" onClick={() => apply(reorderNode(data, node.id, -1), `${node.label} monte`)} aria-keyshortcuts="Alt+ArrowUp">Monter</button>
+                <button type="button" className="secondary sm" onClick={() => apply(reorderNode(data, node.id, 1), `${node.label} descend`)} aria-keyshortcuts="Alt+ArrowDown">Descendre</button>
+                <button type="button" className="secondary sm" onClick={() => promote(node.id)} aria-keyshortcuts="Alt+ArrowLeft">Remonter d'un niveau</button>
+                <button type="button" className="secondary sm" onClick={() => demote(node.id)} aria-keyshortcuts="Alt+ArrowRight">Rendre enfant du frère précédent</button>
+                <button type="button" className="secondary sm" disabled={node.children.length === 0} onClick={() => { toggle(node.id); say(collapsed.has(node.id) ? "Déplié" : "Replié"); refocus(); }}>{collapsed.has(node.id) ? "Déplier" : "Replier"}</button>
+              </div>
+              <label className="f move">Déplacer « {node.label} » sous
+                <select value="" onChange={(e) => { const v = e.target.value; if (!v) return; apply(moveNode(data, node.id, v === "__root" ? null : v), v === "__root" ? `${node.label} devient une racine` : `${node.label} déplacé sous ${labelOf(v)}`); }}>
+                  <option value="">Choisir une destination</option>
+                  <option value="__root">Aucun parent (compétence principale)</option>
+                  {all.filter((x) => x.id !== node.id).map((x) => <option key={x.id} value={x.id}>{"  ".repeat(x.depth)}{x.label}</option>)}
+                </select>
+                <span className="hint">Une branche ne peut pas être placée sous l'une de ses propres sous-branches.</span>
+              </label>
+              <div><button type="button" className="secondary sm danger" onClick={() => startDelete(node.id)} aria-keyshortcuts="Delete">Supprimer</button></div>
+            </aside>
+          ) : null}
           <h3 id="h-arbre">Arbre des compétences</h3>
           {empty ? (
             <p className="meta">La carte est vide. Commencez par la compétence principale : la situation professionnelle que vos apprenants doivent savoir traiter.</p>

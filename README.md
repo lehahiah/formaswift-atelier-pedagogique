@@ -4,7 +4,7 @@ Dépôt privé du projet d'atelier interactif de conception pédagogique. État 
 
 ## Résultat de G1 en bref
 
-Cinq expérimentations indépendantes, **251 tests automatisés** (dont 20 pilotant un Chromium réel : carte, persistance, génération cliente) et des fichiers réellement produits dans [`artifacts/`](./artifacts). Voir le [rapport de faisabilité](./reports/G1_RAPPORT_FAISABILITE.md) et la [relecture contradictoire](./reports/G1_RELECTURE_CONTRADICTOIRE.md). Le franchissement de G1 ne vaut pas autorisation de mise en production.
+Cinq expérimentations indépendantes, **255 tests automatisés** (dont 20 pilotant un Chromium réel : carte, persistance, génération cliente) et des fichiers réellement produits dans [`artifacts/`](./artifacts). Voir le [rapport de faisabilité](./reports/G1_RAPPORT_FAISABILITE.md) et la [relecture contradictoire](./reports/G1_RELECTURE_CONTRADICTOIRE.md). Le franchissement de G1 ne vaut pas autorisation de mise en production.
 
 ## Organisation
 
