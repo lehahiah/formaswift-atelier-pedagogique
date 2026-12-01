@@ -16,3 +16,4 @@ export { programmeMentions, syllabusMentions, scenarioFacts, countOk, allMention
 export { ACTIVITY_FORMAT_LABELS, ACTIVITY_FORMAT_PLURALS, orderedScenario, addSequence, renameSequence, deleteSequence, addActivity, updateActivity, setActivityObjective, moveActivity, deleteActivity, addAssessment, setAssessmentActivity, setAssessmentObjective, addCriterion, renameCriterion, removeCriterion, deleteAssessment, type ActivityPatch } from "./scenario";
 
 export { programmeBlocks, blocksGaps, inlineText, COPYRIGHT, type Block, type Inline, type DocKind } from "./programme";
+export { dossierBlocks, documentBlocks, isDossier, DOSSIER_LABEL, type AnyDocKind } from "./dossier";

@@ -8,14 +8,14 @@ import {
   AlignmentType, BorderStyle, Document, FrameAnchorType, Footer, Header, HeadingLevel, HorizontalPositionRelativeFrom, ImageRun, LevelFormat, Packer, PageNumber, Paragraph, SectionType, ShadingType,
   Table, TableCell, TableRow, TextRun, TextWrappingType, VerticalPositionRelativeFrom, WidthType,
 } from "docx";
-import { COPYRIGHT, type Block, type DocKind, type Inline } from "../domain/index.ts";
+import { COPYRIGHT, type AnyDocKind, type Block, type Inline } from "../domain/index.ts";
 
 const TURQ = "007A6E", ANTH = "2F3E46", GREY = "65757D", ROSE = "F497AB", ROSE_LIGHT = "FBDDE0", LIGHT = "F6F9FA";
 const FONT = "Manrope";
 const FULL = 9638; // largeur utile A4 portrait, marges de 2 cm (DXA)
 
 export interface ProgrammeDocxOptions {
-  kind: DocKind;
+  kind: AnyDocKind;
   title: string;
   /** Brouillon : des mentions restent à renseigner ; le document porte un bandeau BROUILLON et ses encadrés « À compléter ». */
   draft: boolean;
@@ -25,7 +25,12 @@ export interface ProgrammeDocxOptions {
   /** Lignes d'information en pied de la page de garde (date, public…) ; le copyright y est ajouté. */
   coverMeta?: string[];
   fonts?: { regular: Uint8Array; bold: Uint8Array };
+  /** Carte des compétences rasterisée (PNG), pour le bloc « map » du dossier de conception. Sans elle, la version textuelle seule est produite. */
+  map?: { png: Uint8Array; width: number; height: number };
 }
+
+const KIND_LABEL: Record<AnyDocKind, string> = { programme: "Programme de formation", syllabus: "Syllabus", concepteur: "Dossier de conception, version concepteur", apprenant: "Dossier de conception, version apprenant" };
+const KIND_SUB: Record<AnyDocKind, string> = { programme: "Information du public", syllabus: "Document pédagogique", concepteur: "Atelier de conception pédagogique", apprenant: "Atelier de conception pédagogique" };
 
 const run = (text: string, o: { bold?: boolean; size?: number; color?: string; shade?: string; caps?: boolean } = {}) =>
   new TextRun({ text, font: FONT, size: o.size ?? 21, bold: o.bold, color: o.color ?? ANTH, ...(o.caps ? { allCaps: true } : {}), ...(o.shade ? { shading: { type: ShadingType.CLEAR, fill: o.shade, color: "auto" } } : {}) });
@@ -94,12 +99,15 @@ export async function buildProgrammeDocx(blocks: Block[], o: ProgrammeDocxOption
         children.push(table(b));
         children.push(new Paragraph({ spacing: { after: 60 }, children: [] }));
         break;
+      case "map":
+        if (o.map) children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, keepNext: true, children: [new ImageRun({ type: "png", data: o.map.png, transformation: { width: 600, height: Math.round((600 * o.map.height) / o.map.width) }, altText: { name: "Carte des compétences", title: "Carte des compétences", description: b.alt } })] }));
+        break;
       case "foot":
         break; // le copyright est en pied de chaque page
     }
   }
 
-  const kindLabel = o.kind === "programme" ? "Programme de formation" : "Syllabus";
+  const kindLabel = KIND_LABEL[o.kind];
   const header = new Header({
     children: [new Paragraph({
       alignment: AlignmentType.LEFT, spacing: { after: 120 },
@@ -121,7 +129,7 @@ export async function buildProgrammeDocx(blocks: Block[], o: ProgrammeDocxOption
     const label = (t: string, color: string = GREY) => new TextRun({ text: t, font: FONT, size: 18, bold: true, color, characterSpacing: 20 });
     // le fond officiel porte déjà la mention de copyright ; elle figure aussi dans le texte alternatif de l'image
     const meta = o.coverMeta ?? [];
-    const kind = o.kind === "programme" ? "PROGRAMME DE FORMATION" : "SYLLABUS";
+    const kind = kindLabel.toUpperCase();
     return {
       properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1077, right: 1134 } } },
       children: [
@@ -131,7 +139,7 @@ export async function buildProgrammeDocx(blocks: Block[], o: ProgrammeDocxOption
         new Paragraph({ spacing: { before: 4700, after: 100 }, children: [label(kind, TURQ)] }),
         new Paragraph({ spacing: { after: 300 }, indent: { right: 8560 }, border: { bottom: { style: BorderStyle.SINGLE, size: 36, color: ROSE, space: 1 } }, children: [] }),
         new Paragraph({ spacing: { after: 500, line: 900, lineRule: "exact" }, children: [run(o.title, { bold: true, size: 64, color: ANTH })] }),
-        new Paragraph({ spacing: { after: 100 }, children: [run(o.kind === "programme" ? "Information du public" : "Document pédagogique", { size: 32, color: GREY })] }),
+        new Paragraph({ spacing: { after: 100 }, children: [run(KIND_SUB[o.kind], { size: 32, color: GREY })] }),
         ...meta.map((m, i) => new Paragraph({
           frame: { type: "absolute", position: { x: 1077, y: 14250 + i * 330 }, width: 8200, height: 300, anchor: { horizontal: FrameAnchorType.PAGE, vertical: FrameAnchorType.PAGE } },
           children: i === 0 ? [label(m)] : [run(m, { size: 20, color: GREY })],

@@ -22,6 +22,7 @@ export type Block =
   | { t: "p"; inline: Inline[]; muted?: boolean }
   | { t: "ul"; items: { inline: Inline[]; depth: number }[] }
   | { t: "table"; headers: string[]; rows: Inline[][][] }
+  | { t: "map"; svg: string; alt: string }
   | { t: "foot"; text: string };
 
 const has = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
