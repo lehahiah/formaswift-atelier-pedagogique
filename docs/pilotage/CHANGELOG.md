@@ -1,0 +1,69 @@
+# Journal
+
+## G2-04b : 30/11/2026 (branche `g2/carte-plus`)
+- Demandes de la direction : petits « + » sur la carte (parent au-dessus, enfant, frère après) et conseil de rotation sur téléphone en portrait. `insertParent`, `addSiblingAfter`, `mapGeometry` ; carte graphique interactive avec saisie sur la carte ; touche P ; Maj+A insère après le nœud. 216 tests. Voir `reports/G2-04b_RAPPORT.md`.
+
+## G2-04 : 30/11/2026 (branche `g2/carte`)
+- Carte des compétences en production : modèle et rendu SVG déplacés dans `src/domain/mindmap` ; éditeur `MindMapEditor` dans la fiche projet (arbre ARIA au clavier, barre d'actions, liste « Déplacer sous », carte graphique SVG, version textuelle équivalente, export SVG de la carte et d'une branche).
+- Historique annuler et rétablir (100 étapes, en mémoire) qui ne défait jamais la fiche ; enregistrement différé (une rafale d'opérations donne une sauvegarde) ; ajout puis saisie de l'intitulé = une seule annulation.
+- Construction unique de l'application avant tous les tests de bout en bout (`vitest.config.ts`, `tests/global-build.ts`). 200 tests.
+
+## G2-22 : 01/12/2026 (branche `g2/programme`)
+- Programme de formation et syllabus : fiche de l'offre (`project.offer`, additif), fiche de l'organisme (saisie une fois, dans le navigateur), 19 mentions et 8 éléments de syllabus avec sources, aperçu du document, impression ou PDF (brouillon ou diffusion). Pas de Word (G2-18).
+- 299 tests (19 de plus). Rapport `reports/G2-22_RAPPORT.md`, décision DEC-G2-015. Exemples PDF dans `reports/exemples/` (valeurs fictives).
+
+## G2-26 : 01/12/2026 (branche `g2/parcours`)
+- Parcours en bas à droite dans tous les espaces : pastille réduite, panneau d'étapes cochées et barrées, étape suivante en évidence, « Continuer », exemple de chaque étape, « Masquer le parcours ». S'ouvre une fois après « Créer le projet ». Coches dans le menu. « Pas encore » à la place de « 0 sur 0 » sur un projet vide.
+- Branche issue de `g2/syllabus` (qui contient la liste des mentions du programme, G2-22 étape 1). 280 tests. Rapport `reports/G2-26_RAPPORT.md`.
+
+## G2-24 : 01/12/2026 (branche `g2/bloom`)
+- Taxonomie de Bloom interactive : six marches, 42 verbes avec bulles et fiche, aide au choix, verbe personnalisé, phrase de l'objectif ; bouton dans le formulaire et le détail des objectifs ; marche affichée sur chaque objectif.
+- 276 tests (16 de plus). Rapport `reports/G2-24_RAPPORT.md`, décision DEC-G2-014. Contenu provisoire à relire.
+
+## G2-23 : 01/12/2026 (branche `g2/plateforme`)
+- Présentation en plateforme (barre latérale, menu des espaces dans la barre latérale, récents, conseils), accueil retravaillé avec exemples cliquables, touches ludiques discrètes. Dépendance de développement `@types/react-dom`.
+- 260 tests (5 de plus). Rapport `reports/G2-23_RAPPORT.md`, décision DEC-G2-013.
+
+## G2-21 : 30/11/2026 (branche `g2/carte-panneau`)
+- Carte : barre du haut réduite à trois boutons, panneau « Nœud sélectionné » (actions groupées), carte large à gauche, sélection conservée entre espaces.
+- 255 tests (4 de plus). Rapport `reports/G2-21_RAPPORT.md`.
+
+## G2-15 : 30/11/2026 (branche `g2/navigation`)
+- Page projet en six espaces (fragment d'URL), menu à gauche, barre d'onglets sur téléphone, vue d'ensemble avec jauges et « À regarder », mode guidé facultatif, objectifs repliables et onglet Grains.
+- 251 tests (8 de plus, 35 adaptés). Rapport `reports/G2-15_RAPPORT.md`, décision DEC-G2-012.
+
+## G2-05 : 30/11/2026 (branche `g2/objectifs`)
+- Objectifs et grains en production : liens explicites aux compétences, couverture prévue, durée indicative de grain (jamais additionnée), suppression avec aperçu et détachement, suggestions explicables et facultatives, alertes non bloquantes.
+- « + Objectif » sur la carte (bouton, touche O, barre d'actions) ; historique commun carte et objectifs.
+- 243 tests (27 de plus). Rapport `reports/G2-05_RAPPORT.md`.
+
+## G2-03 : 30/11/2026 (branche `g2/production`)
+- Décisions de la direction (formulaire du 30/11) consignées : DEC-G2-004 à 010. Schéma complet supprimé ; messages d'erreur en français ; domaine déplacé dans `src/domain`, stockage dans `src/storage`.
+- Application Next.js 16.4.6 en export statique : accueil (nouveau projet, reprise, exemple, import, export, duplication, suppression annulable) et fiche projet (édition avec enregistrement automatique, synthèse, contrôles, export, copie). Charte V1.4, Manrope embarquée, aucune requête externe.
+- Domaine : création de projet, duplication avec remappage de tous les identifiants, synthèse. Stockage : suppression annulable, restauration, demande de persistance.
+- 18 tests de bout en bout (Chromium), 10 tests de domaine ; gardes d'indépendance du domaine. Nom de fichier d'export sans accents (voir K20).
+
+## G2-02 : 30/11/2026 (branche `g2/zod-mini`)
+- `schema.ts` réexporte `zod/mini` ; `schema-full.ts` (Zod complet) devient la référence de test. Aucun test existant modifié (152 verts). Messages et chemins d'erreur identiques (21 comparaisons).
+- Garde `tests/bundle.test.ts` (bundles réels esbuild, aucun module `zod/v4/classic`, plafonds). Carte mentale : 98 Ko gzip vers 14 Ko ; persistance 97 vers 15 ; noyau 17 Ko. 175 tests.
+
+## G2-01 : 30/11/2026 (branche `g2/schema-complet`)
+- Schéma `atelier-0.2` : variantes, modules, parcours alternatifs (`PathEdge`), sessions, interventions, accompagnement, adaptations, plans FOAD et AFEST, échelles, `AssessmentLink` explicite. Migration depuis `atelier-0.1` (somme de contrôle vérifiée avant) et depuis la fixture.
+- Calculs par variante : durée par chemin, couverture, modalités (lieu, synchronisation, situation, P/S/A), charge des intervenants. Duplication de variante avec remappage. Contrôles OM01, OM04, OM08, A06, A10.
+- Exports : intervalle de durée et tableau des parcours pour les variantes à alternatives.
+- 152 tests. Décisions DEC-G2-001 à 003. Spécification `docs/specifications/SCHEMA_ATELIER_0.2.md`.
+
+## G1 : 30/11/2026
+- Dépôt privé `formaswift-atelier-pedagogique` créé par la direction, structure initiale poussée sur `main`, travail sur `g1/faisabilite`.
+- Lecture du Drive (10 documents de pilotage, 7 spécifications, fixture T01). Aucune modification des originaux.
+- G1-01 : schéma Zod `atelier-0.1`, validateurs (unicité, références, cycles), calculs sur occurrences, migration depuis `fixture-0.1`, enveloppe JSON avec somme de contrôle, instantané commun.
+- G1-02 : modèle de carte, arbre ARIA clavier, SVG, sous-cartes. Deux défauts trouvés par les tests puis corrigés : ordre des enfants remontés, dépliage déséquilibré des sous-cartes ; libellés illisibles corrigés par retour à la ligne.
+- G1-03 : export DOCX. G1-04 : export PDF (Chromium et react-pdf).
+- G1-05 : persistance IndexedDB avec révision précédente.
+- K15 : génération DOCX et PDF dans le navigateur prouvée.
+- G1-06 : rapport de faisabilité, relecture contradictoire, registre des dépendances, décisions DEC-G1-001 à 010.
+- Manrope Regular et Bold (OFL 1.1) fournis par la direction : intégrés dans `assets/fonts/manrope/` avec la licence, utilisés dans le Word (polices intégrées au fichier), le PDF Chromium et le PDF react-pdf (césure automatique désactivée). Contrôle visuel des premières pages.
+- Charte graphique FormaSwift V1.4 (skill `formaswift-charte`) appliquée : palette (turquoise profond pour le texte et les en-têtes, anthracite #2F3E46, rose #F497AB en barre seulement), logo horizontal officiel, tailles de titres, marges de 17 mm, carte aux couleurs de la charte. Les polices du dépôt sont identiques (MD5) à celles de la charte. Le build navigateur a cassé un instant (module Node importé côté client) : détecté par les tests, corrigé.
+- Page de garde ajoutée aux trois exports (couverture « pédagogie » de la charte, fond officiel). Anomalie A-09 en partie corrigée (listes bornées, 33 vers 18 pages). Durées avec espaces insécables. Pied de page PDF par marges CSS (la couverture n'en a pas).
+- `zod/mini` : variante du schéma complet et 18 tests d'équivalence (mêmes verdicts que `zod`) ; bundle 463 Ko vers 25,6 Ko. Dépendance cachée corrigée (`version.ts`).
+- Aucun déploiement, aucune publication.

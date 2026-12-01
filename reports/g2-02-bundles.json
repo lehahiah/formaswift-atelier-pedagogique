@@ -1,0 +1,26 @@
+{
+  "noyau de données (index.ts)": {
+    "entree": "src/domain/index.ts",
+    "octetsMinifies": 82642,
+    "octetsGzip": 26046,
+    "modulesZodClassique": 0
+  },
+  "carte mentale (interface)": {
+    "entree": "spikes/mindmap/web/app.ts",
+    "octetsMinifies": 54174,
+    "octetsGzip": 18697,
+    "modulesZodClassique": 0
+  },
+  "persistance (interface)": {
+    "entree": "spikes/persistence/web/app.ts",
+    "octetsMinifies": 62552,
+    "octetsGzip": 20231,
+    "modulesZodClassique": 0
+  },
+  "exports Word et PDF (chargés à la demande)": {
+    "entree": "spikes/export-word/web/app.ts",
+    "octetsMinifies": 1619394,
+    "octetsGzip": 573493,
+    "modulesZodClassique": 0
+  }
+}
