@@ -46,6 +46,8 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-20 | P1 | Essai des « + » et de la carte sur un téléphone réel (portrait et paysage) ; vérifier le seuil du conseil de rotation | G2-04b | constat sur appareil |
 | G2-21 | P1 | Carte : panneau du nœud sélectionné, barre d'outils allégée, sélection conservée entre espaces. **Accepté techniquement (30/11)**, voir `reports/G2-21_RAPPORT.md`. Reste : bandeau fixe de couverture, annulation globale en en-tête | G2-15 | maquette `SwzpcNSWeokxMgPx7SNqfc` |
 
+| G2-22 | P1 | **Syllabus et programme de formation**, avec l'ensemble des éléments obligatoires selon Qualiopi (demande de la direction du 01/12, suite du chantier, facultatif pour l'utilisateur). Prérequis : liste des mentions à vérifier dans les textes officiels (référentiel national qualité, Code du travail) ; champs absents du schéma à ajouter (public, prérequis, durée et modalités, tarif, délais d'accès, accessibilité handicap, contact, évaluation, résultats) ; base d'export Word et PDF de G2-18 | G2-18, G2-01 | documents produits à partir d'un projet, mentions vérifiées une à une, relecture par la direction |
+
 ## Reste du backlog G0 (inchangé)
 
 A01 à D02, Q01 à Q03 : voir le backlog G0 sur le Drive. G1 ne les a pas modifiés.
