@@ -8,3 +8,5 @@ export * from "./snapshot.ts";
 export * from "./variants.ts";
 export * from "./project.ts";
 export * from "./objectives.ts";
+
+export { BLOOM_LEVELS, SMART_HINTS, bloomLevelOf, composeObjective, findVerb, isObservableVerb, splitObjective, type BloomLevel, type BloomVerb } from "./bloom";

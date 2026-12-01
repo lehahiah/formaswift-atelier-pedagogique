@@ -8,6 +8,10 @@
 - Historique annuler et rétablir (100 étapes, en mémoire) qui ne défait jamais la fiche ; enregistrement différé (une rafale d'opérations donne une sauvegarde) ; ajout puis saisie de l'intitulé = une seule annulation.
 - Construction unique de l'application avant tous les tests de bout en bout (`vitest.config.ts`, `tests/global-build.ts`). 200 tests.
 
+## G2-24 : 01/12/2026 (branche `g2/bloom`)
+- Taxonomie de Bloom interactive : six marches, 42 verbes avec bulles et fiche, aide au choix, verbe personnalisé, phrase de l'objectif ; bouton dans le formulaire et le détail des objectifs ; marche affichée sur chaque objectif.
+- 276 tests (16 de plus). Rapport `reports/G2-24_RAPPORT.md`, décision DEC-G2-014. Contenu provisoire à relire.
+
 ## G2-23 : 01/12/2026 (branche `g2/plateforme`)
 - Présentation en plateforme (barre latérale, menu des espaces dans la barre latérale, récents, conseils), accueil retravaillé avec exemples cliquables, touches ludiques discrètes. Dépendance de développement `@types/react-dom`.
 - 260 tests (5 de plus). Rapport `reports/G2-23_RAPPORT.md`, décision DEC-G2-013.

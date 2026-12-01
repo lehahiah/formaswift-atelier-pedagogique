@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { BloomPicker } from "./BloomPicker";
 import {
-  addGrain, addObjective, adviseObjective, computeCoverage, deleteGrain, deleteObjective, previewDeleteGrain, previewDeleteObjective,
+  addGrain, addObjective, adviseObjective, bloomLevelOf, computeCoverage, deleteGrain, deleteObjective, previewDeleteGrain, previewDeleteObjective,
   renameGrain, renameObjective, setGrainIndicativeDuration, setGrainObjective, setObjectiveNode, type OpResult, type ProjectData,
 } from "../../domain";
 import { buildView, flatten } from "../../domain/mindmap/model";
@@ -36,6 +37,7 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
   const [notice, setNotice] = useState("");
   const [tab, setTab] = useState<"objectifs" | "grains">("objectifs");
   const [open, setOpen] = useState<string | null>(null);
+  const [picker, setPicker] = useState<{ mode: "new" } | { mode: "edit"; id: string } | null>(null);
   const root = useRef<HTMLDivElement>(null);
 
   const cov = useMemo(() => computeCoverage(data), [data]);
@@ -107,6 +109,7 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
       <form onSubmit={create} className="newobj">
         <label className="f">Nouvel objectif
           <input type="text" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} autoComplete="off" placeholder="Commencez par un verbe d'action : Identifier, Reformuler, Rédiger…" />
+          <span><button type="button" className="secondary sm" onClick={() => setPicker({ mode: "new" })}>Choisir un verbe (taxonomie de Bloom)</button></span>
         </label>
         <label className="f">Compétence liée <span className="hint">Facultatif</span>
           <select value={newNode} onChange={(e) => setNewNode(e.target.value)}>
@@ -132,7 +135,7 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
               <li key={o.id} className="objrow objcard" data-objective={o.id} data-label={o.label} data-open={isOpen}>
                 <button type="button" className="objhead" aria-expanded={isOpen} aria-controls={`obj-detail-${o.id}`} onClick={() => setOpen(isOpen ? null : o.id)}>
                   <span><span className="t">{o.label}</span><span className="sub">{o.nodeIds.length ? o.nodeIds.map(nodeLabel).join(", ") : "Aucune compétence liée"}</span></span>
-                  <span className="badges"><span className="badge">{c?.activityIds.length ?? 0} activité(s)</span><span className="badge">{c?.assessmentIds.length ?? 0} évaluation(s)</span></span>
+                  <span className="badges">{(() => { const b = bloomLevelOf(o.label); return b ? <span className="badge" title={b.definition}>Marche {b.level} · {b.name}</span> : null; })()}<span className="badge">{c?.activityIds.length ?? 0} activité(s)</span><span className="badge">{c?.assessmentIds.length ?? 0} évaluation(s)</span></span>
                   <span className={covered ? "pillok" : "pillwatch"}>{covered ? "Couvert" : "À regarder"}</span>
                   <svg className="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
                 </button>
@@ -141,6 +144,7 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
                   <input id={`obj-label-${o.id}`} key={o.label} type="text" defaultValue={o.label} autoComplete="off"
                     onBlur={(e) => { if (e.currentTarget.value.trim() && e.currentTarget.value.trim() !== o.label) apply(renameObjective(data, o.id, e.currentTarget.value), `Objectif renommé : ${e.currentTarget.value.trim()}`, focusObjectiveId === o.id); }}
                     onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+                  <span><button type="button" className="secondary sm" onClick={() => setPicker({ mode: "edit", id: o.id })}>Choisir un verbe (taxonomie de Bloom)</button></span>
                 </label>
 
                 <div>
@@ -169,6 +173,7 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
                         <p><strong>Suggestion :</strong> {a.message}</p>
                         <details><summary>Pourquoi cette suggestion ?</summary><p>{a.reason}</p>{a.verbs && <p>Pistes de verbes d'action : {a.verbs.join(", ")}.</p>}</details>
                         <div className="row">
+                          {a.code === "OBJECTIF_VAGUE" && <button type="button" className="secondary sm" onClick={() => setPicker({ mode: "edit", id: o.id })}>Choisir un verbe d'action</button>}
                           {a.split && <button type="button" className="secondary sm" onClick={() => split(o.id, a.split!)}>Créer {a.split.length} objectifs séparés</button>}
                           <button type="button" className="secondary sm" onClick={() => setDismissed((s) => new Set([...s, `${o.id}:${a.code}`]))}>Ignorer cette suggestion</button>
                         </div>
@@ -248,6 +253,15 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
       )}
 
       </>}
+
+      <BloomPicker open={picker !== null} onClose={() => setPicker(null)}
+        initialLabel={picker?.mode === "edit" ? (data.entities.objectives.find((x) => x.id === picker.id)?.label ?? "") : newLabel}
+        onUse={(label) => {
+          const p = picker; setPicker(null);
+          if (!p) return;
+          if (p.mode === "new") { setNewLabel(label); setNotice("Intitulé complété : vérifiez-le puis ajoutez l'objectif."); }
+          else apply(renameObjective(data, p.id, label), `Objectif reformulé : ${label}`);
+        }} />
 
       <ConfirmDialog open={delObj !== null} title="Supprimer cet objectif ?" onCancel={() => setDelObj(null)}
         actions={[

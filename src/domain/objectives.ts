@@ -156,7 +156,7 @@ export interface Advice {
   split?: string[];
 }
 
-const VAGUE = ["comprendre", "connaître", "connaitre", "savoir", "maîtriser", "maitriser", "apprécier", "apprecier", "être sensibilisé", "etre sensibilise", "se familiariser", "s'imprégner", "appréhender", "apprehender", "découvrir", "decouvrir"];
+export const NON_OBSERVABLE_VERBS = ["comprendre", "connaître", "connaitre", "savoir", "maîtriser", "maitriser", "apprécier", "apprecier", "être sensibilisé", "etre sensibilise", "se familiariser", "s'imprégner", "appréhender", "apprehender", "découvrir", "decouvrir"];
 export const OBSERVABLE_VERBS = ["identifier", "classer", "reformuler", "rédiger", "calculer", "réaliser", "présenter", "comparer", "justifier", "appliquer", "choisir", "expliquer"];
 const looksLikeInfinitive = (w: string) => /^[a-zàâçéèêëîïôûùüÿœ'-]{4,}(er|ir|re|oir)$/i.test(w.replace(/^(se|s'|d'|de)\s*/i, ""));
 
@@ -172,7 +172,7 @@ export function adviseObjective(label: string): Advice[] {
   if (!text) return [];
   const out: Advice[] = [];
   const lower = text.toLowerCase();
-  const vague = VAGUE.find((v) => lower === v || lower.startsWith(`${v} `) || lower.startsWith(`${v}'`));
+  const vague = NON_OBSERVABLE_VERBS.find((v) => lower === v || lower.startsWith(`${v} `) || lower.startsWith(`${v}'`));
   if (vague) {
     out.push({
       code: "OBJECTIF_VAGUE",

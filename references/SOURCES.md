@@ -47,7 +47,8 @@ Kit « Scénariser sa formation » (DRANE PACA, G. Fosset, juin 2024, v2.1 à 2.
 | W3C, WCAG 2.2 | https://www.w3.org/TR/WCAG22/ | Référence technique | Conformité non auditée |
 | Code du travail L.6313-2, D.6313-3-1, D.6313-3-2 | Légifrance, code.travail.gouv.fr | Règles FOAD, AFEST | Texte officiel, **version à revérifier avant publication** (non revérifié en G1) |
 | France compétences, RNCP37275 ; REAC FPA | francecompetences.fr | Référence métier | Non vérifié |
-| Taxonomie de Bloom, fiche de l'académie de Lyon | https://sbssa.enseigne.ac-lyon.fr/spip/IMG/pdf/taxonomie_de_bloom-2.pdf | Niveaux et verbes d'action (G2-24) | Indiqué par la direction, **non lu ni vérifié** ; droits à vérifier avant de reprendre des textes |
-| Taxonomie de Bloom, F. Muller | http://francois.muller.free.fr/diversifier/taxonomi1.htm | Niveaux et verbes d'action (G2-24) | Indiqué par la direction, **non lu ni vérifié** ; droits à vérifier avant de reprendre des textes |
+| Taxonomie de Bloom, fiche de l'académie de Lyon | https://sbssa.enseigne.ac-lyon.fr/spip/IMG/pdf/taxonomie_de_bloom-2.pdf | Niveaux et verbes d'action (G2-24) | Indiqué par la direction, **non lu** (adresse injoignable depuis l'environnement, 01/12) ; aucun texte recopié ; droits à vérifier avant de reprendre des textes |
+| Anderson et Krathwohl (2001), A Taxonomy for Learning, Teaching, and Assessing (révision de Bloom, 1956) | Ouvrage de référence | Six marches de la version révisée (G2-24) | Connaissance générale de FormaSwift, non rouvert ; citation seulement |
+| Taxonomie de Bloom, F. Muller | http://francois.muller.free.fr/diversifier/taxonomi1.htm | Niveaux et verbes d'action (G2-24) | Indiqué par la direction, **non lu** (adresse injoignable depuis l'environnement, 01/12) ; aucun texte recopié ; droits à vérifier avant de reprendre des textes |
 
 Les références juridiques ont été reprises des spécifications sans nouvelle vérification web : aucune règle juridique n'est implémentée dans le code G1.

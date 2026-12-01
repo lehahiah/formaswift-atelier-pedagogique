@@ -51,8 +51,7 @@ describe("G2-05 objectifs et grains (F03)", () => {
     await openExample(p, "objectifs");
     await section(p).getByLabel("Nouvel objectif").focus();
     await p.keyboard.type("Rédiger un compte rendu clair");
-    await p.keyboard.press("Tab");
-    await p.keyboard.press("Enter"); // sélecteur : ne soumet pas ; on valide avec le bouton
+    await p.keyboard.press("Tab"); // le bouton « Choisir un verbe » suit le champ ; on ne l'active pas
     await section(p).getByLabel(/Compétence liée/).selectOption({ label: "Convenir d’une action" });
     await section(p).getByRole("button", { name: "Ajouter l'objectif" }).click();
     await poll(p, (d) => !!objByLabel(d, "Rédiger un compte rendu clair"))();
