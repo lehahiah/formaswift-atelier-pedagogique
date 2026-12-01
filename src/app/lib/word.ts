@@ -11,11 +11,14 @@ const bytes = async (url: string): Promise<Uint8Array | undefined> => {
  * Polices Manrope et logo : repris de l'application ; s'ils manquent, le document se produit quand même (police de repli).
  */
 export async function exportProgrammeWord(data: ProjectData, org: Organization, kind: DocKind, draft: boolean): Promise<string> {
-  const [{ buildProgrammeDocx }, regular, bold, logo] = await Promise.all([
-    import("../../exports/programmeDocx"), bytes("/fonts/Manrope-Regular.ttf"), bytes("/fonts/Manrope-Bold.ttf"), bytes("/logo-formaswift.png"),
+  const [{ buildProgrammeDocx }, regular, bold, logo, cover] = await Promise.all([
+    import("../../exports/programmeDocx"), bytes("/fonts/Manrope-Regular.ttf"), bytes("/fonts/Manrope-Bold.ttf"), bytes("/logo-formaswift.png"), bytes("/charte/a4_couverture_pedagogie_fond.png"),
   ]);
+  const date = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).toUpperCase();
+  const updated = data.project.offer?.updatedOn;
+  const coverMeta = [`${updated ? `MIS À JOUR LE ${new Date(updated).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).toUpperCase()}` : date}${draft ? "  |  BROUILLON" : ""}`, ...(data.project.audience ? [`Public : ${data.project.audience}`] : [])];
   const out = await buildProgrammeDocx(programmeBlocks(data, org, kind), {
-    kind, title: data.project.title, draft, ...(logo ? { logo } : {}), ...(regular && bold ? { fonts: { regular, bold } } : {}),
+    kind, title: data.project.title, draft, coverMeta, ...(logo ? { logo } : {}), ...(cover ? { cover } : {}), ...(regular && bold ? { fonts: { regular, bold } } : {}),
   });
   const name = safeFilename(`${data.project.title} ${kind === "programme" ? "programme" : "syllabus"}${draft ? " brouillon" : ""}`, "docx");
   downloadBlob(new Blob([out as BlobPart], { type: MIME }), name);

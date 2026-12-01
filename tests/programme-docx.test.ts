@@ -15,10 +15,11 @@ const withOffer = (d: ProjectData, offer: object): ProjectData => ({ ...d, proje
 const FILLED = { prerequisites: "Aucun", recognition: "attestation", financing: "Plan de développement", price: "1 200 € HT", accessDelay: "15 jours", sanction: "Attestation", modalitiesText: "Présentiel", methodsText: "Apports", trainers: "A. Bernard", schedule: "9 h", groupSize: "6 à 12", results: "4,6/5", updatedOn: "2026-12-01", refPedagogical: "A", refAdministrative: "B" };
 const fonts = () => ({ regular: new Uint8Array(readFileSync("assets/fonts/manrope/Manrope-Regular.ttf")), bold: new Uint8Array(readFileSync("assets/fonts/manrope/Manrope-Bold.ttf")) });
 const logo = () => new Uint8Array(readFileSync("public/logo-formaswift.png"));
+const cover = () => new Uint8Array(readFileSync("assets/charte/modeles/a4_couverture_pedagogie_fond.png"));
 const COPY = "© 2026 FormaSwift, www.formaswift.com. Tous droits réservés.";
 
 async function make(name: string, d: ProjectData, kind: DocKind, draft: boolean, org = {}) {
-  const out = await buildProgrammeDocx(programmeBlocks(d, org, kind), { kind, title: d.project.title, draft, fonts: fonts(), logo: logo() });
+  const out = await buildProgrammeDocx(programmeBlocks(d, org, kind), { kind, title: d.project.title, draft, fonts: fonts(), logo: logo(), cover: cover(), coverMeta: ["1 DÉCEMBRE 2026", "Public : Managers débutants"] });
   const f = join(WORK, `${name}.docx`); writeFileSync(f, out); return f;
 }
 
@@ -65,6 +66,21 @@ describe("G2-18 export Word du programme et du syllabus", () => {
     }
   });
 
+  it("page de garde : fond officiel, type de document, titre, date, public et copyright ; aucune page de garde sans fond fourni", async () => {
+    for (const f of [draft, final, syl]) {
+      const x = unzip(f, "word/document.xml");
+      expect(plain(x)).toContain(f === syl ? "SYLLABUS" : "PROGRAMME DE FORMATION");
+      expect(plain(x)).toContain("1 DÉCEMBRE 2026"); expect(plain(x)).toContain("Public : Managers débutants");
+      expect(x).toContain(COPY); // texte alternatif du fond de couverture, qui porte la mention de copyright dans l'image
+      expect((execFileSync("unzip", ["-l", f], { encoding: "utf8" }).match(/word\/media\/[^\s]+/g) ?? []).length).toBeGreaterThanOrEqual(2); // fond et logo
+    }
+    const d = withOffer(example(), FILLED);
+    const noCover = join(WORK, "sans-garde.docx");
+    writeFileSync(noCover, await buildProgrammeDocx(programmeBlocks(d, {}, "programme"), { kind: "programme", title: d.project.title, draft: false }));
+    expect(plain(unzip(noCover, "word/document.xml"))).not.toContain("1 DÉCEMBRE 2026");
+    expect((unzip(noCover, "word/document.xml").match(/<w:sectPr/g) ?? []).length).toBe(1);
+  });
+
   it.runIf(existsSync("/usr/bin/soffice"))("rendu LibreOffice : copyright en pied de chaque page, texte du programme présent, aucune page vide", () => {
     for (const f of [draft, final]) {
       execFileSync("soffice", ["--headless", "--convert-to", "pdf", "--outdir", WORK, f], { stdio: "ignore", timeout: 120000 });
@@ -72,8 +88,9 @@ describe("G2-18 export Word du programme et du syllabus", () => {
       const t = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" });
       const pages = (t.match(/\f/g) ?? []).length;
       expect(pages).toBeGreaterThanOrEqual(1);
-      expect((t.match(/© 2026 FormaSwift, www\.formaswift\.com\. Tous droits réservés\./g) ?? []).length).toBe(pages);
+      expect((t.match(/© 2026 FormaSwift, www\.formaswift\.com\. Tous droits réservés\./g) ?? []).length).toBe(pages - 1); // pieds de page ; la page de garde la porte dans son fond
       expect(t).toContain("Gérer un désaccord professionnel"); expect(t).toContain("Distinguer faits et interprétations");
+      expect(t.split("\f")[0]).toContain("PROGRAMME DE FORMATION"); expect(t.split("\f")[0]).toContain("1 DÉCEMBRE 2026"); // page de garde en première page
       for (const page of t.split("\f").slice(0, pages)) expect(page.replace(/\s/g, "").length).toBeGreaterThan(80);
     }
   }, 240000);

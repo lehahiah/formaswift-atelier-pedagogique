@@ -5,7 +5,8 @@
  * Ne dépend ni de Next ni de React ; chargé à la demande par l'interface (la bibliothèque est lourde).
  */
 import {
-  AlignmentType, BorderStyle, Document, Footer, Header, HeadingLevel, ImageRun, LevelFormat, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType,
+  AlignmentType, BorderStyle, Document, FrameAnchorType, Footer, Header, HeadingLevel, HorizontalPositionRelativeFrom, ImageRun, LevelFormat, Packer, PageNumber, Paragraph, SectionType, ShadingType,
+  Table, TableCell, TableRow, TextRun, TextWrappingType, VerticalPositionRelativeFrom, WidthType,
 } from "docx";
 import { COPYRIGHT, type Block, type DocKind, type Inline } from "../domain/index.ts";
 
@@ -19,6 +20,10 @@ export interface ProgrammeDocxOptions {
   /** Brouillon : des mentions restent à renseigner ; le document porte un bandeau BROUILLON et ses encadrés « À compléter ». */
   draft: boolean;
   logo?: Uint8Array;
+  /** Fond officiel de la page de garde (A4, PNG). Sans lui, pas de page de garde. */
+  cover?: Uint8Array;
+  /** Lignes d'information en pied de la page de garde (date, public…) ; le copyright y est ajouté. */
+  coverMeta?: string[];
   fonts?: { regular: Uint8Array; bold: Uint8Array };
 }
 
@@ -112,6 +117,31 @@ export async function buildProgrammeDocx(blocks: Block[], o: ProgrammeDocxOption
     ],
   });
 
+  const coverSection = o.cover ? (() => {
+    const label = (t: string, color: string = GREY) => new TextRun({ text: t, font: FONT, size: 18, bold: true, color, characterSpacing: 20 });
+    // le fond officiel porte déjà la mention de copyright ; elle figure aussi dans le texte alternatif de l'image
+    const meta = o.coverMeta ?? [];
+    const kind = o.kind === "programme" ? "PROGRAMME DE FORMATION" : "SYLLABUS";
+    return {
+      properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1077, right: 1134 } } },
+      children: [
+        // fond officiel plein page, derrière le texte
+        new Paragraph({ children: [new ImageRun({ type: "png", data: o.cover, transformation: { width: 794, height: 1123 }, altText: { name: "Fond de couverture", title: "Page de garde FormaSwift", description: `Page de garde FormaSwift : ${kind.toLowerCase()} ${o.title}. ${COPYRIGHT}` },
+          floating: { horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, offset: 0 }, verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: 0 }, behindDocument: true, allowOverlap: true, wrap: { type: TextWrappingType.NONE } } })] }),
+        new Paragraph({ spacing: { before: 4700, after: 100 }, children: [label(kind, TURQ)] }),
+        new Paragraph({ spacing: { after: 300 }, indent: { right: 8560 }, border: { bottom: { style: BorderStyle.SINGLE, size: 36, color: ROSE, space: 1 } }, children: [] }),
+        new Paragraph({ spacing: { after: 500, line: 900, lineRule: "exact" }, children: [run(o.title, { bold: true, size: 64, color: ANTH })] }),
+        new Paragraph({ spacing: { after: 100 }, children: [run(o.kind === "programme" ? "Information du public" : "Document pédagogique", { size: 32, color: GREY })] }),
+        ...meta.map((m, i) => new Paragraph({
+          frame: { type: "absolute", position: { x: 1077, y: 14250 + i * 330 }, width: 8200, height: 300, anchor: { horizontal: FrameAnchorType.PAGE, vertical: FrameAnchorType.PAGE } },
+          children: i === 0 ? [label(m)] : [run(m, { size: 20, color: GREY })],
+        })),
+        // paragraphe ordinaire en fin de section : il porte la rupture de section (un paragraphe encadré ne peut pas le faire)
+        new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: "exact" }, children: [] }),
+      ],
+    };
+  })() : null;
+
   const doc = new Document({
     creator: "FormaSwift",
     title: `${kindLabel} : ${o.title}`,
@@ -119,7 +149,10 @@ export async function buildProgrammeDocx(blocks: Block[], o: ProgrammeDocxOption
     ...(o.fonts ? { fonts: [{ name: FONT, data: o.fonts.regular as Buffer, bold: o.fonts.bold as Buffer }] } : {}),
     styles: { default: { document: { run: { font: FONT, size: 21, color: ANTH, language: { value: "fr-FR" } } } } },
     numbering: { config: [{ reference: "puces", levels: [0, 1, 2, 3, 4].map((level) => ({ level, format: LevelFormat.BULLET, text: level % 2 ? "◦" : "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360 + level * 360, hanging: 240 } } } })) }] },
-    sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } }, headers: { default: header }, footers: { default: footer }, children }],
+    sections: [
+      ...(coverSection ? [coverSection] : []),
+      { properties: { ...(coverSection ? { type: SectionType.NEXT_PAGE } : {}), page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } }, headers: { default: header }, footers: { default: footer }, children },
+    ],
   });
   void LIGHT;
   return new Uint8Array(await Packer.toArrayBuffer(doc));

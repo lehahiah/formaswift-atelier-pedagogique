@@ -189,6 +189,8 @@ describe("G2-18 export Word depuis l'application", () => {
     expect(t).toContain("BROUILLON"); expect(t).toContain("À compléter : tarif");
     expect(t).toContain("Distinguer faits et interprétations");
     expect(unzipText(file, "word/footer1.xml")).toContain("© 2026 FormaSwift, www.formaswift.com. Tous droits réservés.");
+    expect(t).toContain("PROGRAMME DE FORMATION"); expect(t).toContain("BROUILLON"); // page de garde
+    expect((execFileSync("unzip", ["-l", file], { encoding: "utf8" }).match(/word\/media\//g) ?? []).length).toBeGreaterThanOrEqual(2); // fond de couverture et logo
     expect(await p.locator("[role=status]", { hasText: "Fichier Word produit" }).count()).toBeGreaterThan(0);
   });
 
