@@ -8,6 +8,10 @@
 - Historique annuler et rétablir (100 étapes, en mémoire) qui ne défait jamais la fiche ; enregistrement différé (une rafale d'opérations donne une sauvegarde) ; ajout puis saisie de l'intitulé = une seule annulation.
 - Construction unique de l'application avant tous les tests de bout en bout (`vitest.config.ts`, `tests/global-build.ts`). 200 tests.
 
+## G2-28 : 01/12/2026 (branche `g2/activites`)
+- Espace Activités : séquences, activités (durée, format, lieu, objectifs), évaluations et critères, résumé en direct (durée, modalités, formats, couverture, mentions du programme). Champ `format` facultatif sur l'activité. Méthodes du programme tirées des formats.
+- 317 tests (10 de plus que 307, hors adaptations). Rapport `reports/G2-28_RAPPORT.md`, décision DEC-G2-016.
+
 ## G2-22 : 01/12/2026 (branche `g2/programme`)
 - Programme de formation et syllabus : fiche de l'offre (`project.offer`, additif), fiche de l'organisme (saisie une fois, dans le navigateur), 19 mentions et 8 éléments de syllabus avec sources, aperçu du document, impression ou PDF (brouillon ou diffusion). Pas de Word (G2-18).
 - 299 tests (19 de plus). Rapport `reports/G2-22_RAPPORT.md`, décision DEC-G2-015. Exemples PDF dans `reports/exemples/` (valeurs fictives).

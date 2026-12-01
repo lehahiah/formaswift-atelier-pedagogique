@@ -15,7 +15,7 @@ const fillAll = async (p: Page) => {
   await openAll(p);
   const v: Record<string, string> = {
     "offer-prerequisites": "Aucun prérequis de diplôme", "offer-accessDelay": "15 jours", "offer-financing": "Plan de développement des compétences", "offer-price": "1 200 € HT (fictif)",
-    "offer-sanction": "Attestation de fin de formation", "offer-modalitiesText": "Présentiel, en groupe", "offer-trainers": "Alex Bernard, titre fictif", "offer-schedule": "9 h à 11 h", "offer-groupSize": "6 à 12",
+    "offer-sanction": "Attestation de fin de formation", "offer-modalitiesText": "Présentiel, en groupe", "offer-methodsText": "Apports et simulations", "offer-trainers": "Alex Bernard, titre fictif", "offer-schedule": "9 h à 11 h", "offer-groupSize": "6 à 12",
     "offer-results": "Satisfaction 4,6 sur 5 (fictif)", "offer-updatedOn": "2026-12-01", "offer-refPedagogical": "Alex Bernard", "offer-refAdministrative": "Camille Martin",
     "org-contact": "Camille Martin, 04 00 00 00 00 (fictif)", "org-handicap": "Référent handicap : Sam Durand (fictif)", "org-rules": "Règlement remis avant l'inscription (fictif)",
   };

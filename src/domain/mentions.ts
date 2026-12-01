@@ -28,6 +28,9 @@ export function scenarioFacts(d: ProjectData) {
     durationKnown: Boolean(dur && dur.complete),
     modalityKnown: Boolean(mod && known(mod.location) && (mod.location.distance === 0 || known(mod.synchronization))),
     hasActivities: acts.length > 0,
+    /** Formats (théorique, groupe, individuel, mise en situation) : tous renseignés, ou au moins un. */
+    formatsAll: acts.length > 0 && acts.every((a) => Boolean(a.format)),
+    formatsSome: acts.some((a) => Boolean(a.format)),
     hasEvaluation: d.entities.assessments.length > 0 && d.entities.criteria.length > 0,
     hasContent: d.entities.sequences.length > 0 || d.entities.nodes.length > 1,
     hasObjectives: d.entities.objectives.length > 0,
@@ -52,7 +55,7 @@ export function programmeMentions(d: ProjectData, org: Organization = {}): Menti
     { n: 7, label: "Délais d'accès", source: "RNQ I1", state: st(has(o.accessDelay)), field: "offer.accessDelay" },
     { n: 8, label: "Tarif", source: "RNQ I1 ; CT L6353-8", state: st(has(o.price)), field: "offer.price" },
     { n: 9, label: "Contacts", source: "RNQ I1 ; CT L6353-8", state: st(has(org.contact)), field: "org.contact" },
-    { n: 10, label: "Méthodes mobilisées", source: "RNQ I1", state: st(f.hasActivities || has(o.methodsText)), field: "offer.methodsText" },
+    { n: 10, label: "Méthodes mobilisées", source: "RNQ I1", state: st(f.formatsAll || has(o.methodsText), f.formatsSome), field: "offer.methodsText", detail: "Précisez le format de chaque activité dans l'espace Activités." },
     { n: 11, label: "Modalités d'évaluation et sanction éventuelle", source: "RNQ I1, I11 ; CT L6353-4, L6353-8", state: has(o.sanction) && evalOk ? "ok" : evalOk || has(o.sanction) ? "partial" : "missing", field: has(o.sanction) ? "offer.evaluationText" : "offer.sanction" },
     { n: 12, label: "Accessibilité (personnes en situation de handicap)", source: "RNQ I1, I26", state: st(has(org.handicap)), field: "org.handicap" },
     { n: 13, label: "Contenu de la formation", source: "CT L6353-8", state: st(f.hasContent), field: null, detail: "Décrivez la carte des compétences ou le déroulé." },

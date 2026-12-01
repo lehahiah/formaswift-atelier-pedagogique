@@ -1,4 +1,4 @@
-import { bloomLevelOf, computeDuration, computeModality, scenarioFacts, type Organization, type ProjectData } from "../../domain";
+import { ACTIVITY_FORMAT_LABELS, ACTIVITY_FORMAT_PLURALS, bloomLevelOf, computeDuration, computeModality, scenarioFacts, type Organization, type ProjectData } from "../../domain";
 import { buildView, flatten } from "../../domain/mindmap/model";
 
 export type DocKind = "programme" | "syllabus";
@@ -25,6 +25,9 @@ export function ProgrammeDocument({ data, org, kind, onGap }: { data: ProjectDat
   const objectives = data.entities.objectives;
   const seqs = data.entities.sequences.map((s) => ({ s, acts: data.entities.activities.filter((a) => a.sequenceId === s.id) }));
   const outline = flatten(buildView(data).roots);
+  const byFormat = new Map<string, number>();
+  for (const act of data.entities.activities) if (act.format) byFormat.set(act.format, (byFormat.get(act.format) ?? 0) + (act.durationMin ?? 0));
+  const methods = [...byFormat.entries()].map(([k, m]) => `${ACTIVITY_FORMAT_PLURALS[k as keyof typeof ACTIVITY_FORMAT_PLURALS]}${m > 0 ? ` (${m} min)` : ""}`).join(", ");
   const evalRows = data.entities.assessments.map((a) => ({
     acts: a.activityIds.map((id) => data.entities.activities.find((x) => x.id === id)?.title).filter(Boolean) as string[],
     crit: data.entities.criteria.filter((c) => c.assessmentId === a.id).map((c) => c.label),
@@ -35,8 +38,8 @@ export function ProgrammeDocument({ data, org, kind, onGap }: { data: ProjectDat
 
   const content = seqs.length > 0 ? (
     kind === "syllabus" ? (
-      <table><thead><tr><th>Séquence</th><th>Activité</th><th>Durée</th></tr></thead><tbody>
-        {seqs.flatMap(({ s, acts }) => acts.map((a, i) => <tr key={a.id}><td>{i === 0 ? s.title : ""}</td><td>{a.title}</td><td>{a.durationMin === null ? "à préciser" : `${a.durationMin} min`}</td></tr>))}
+      <table><thead><tr><th>Séquence</th><th>Activité</th><th>Format</th><th>Durée</th></tr></thead><tbody>
+        {seqs.flatMap(({ s, acts }) => acts.map((a, i) => <tr key={a.id}><td>{i === 0 ? s.title : ""}</td><td>{a.title}</td><td>{a.format ? ACTIVITY_FORMAT_LABELS[a.format] : "à préciser"}</td><td>{a.durationMin === null ? "à préciser" : `${a.durationMin} min`}</td></tr>))}
       </tbody></table>
     ) : <ul>{seqs.map(({ s, acts }) => <li key={s.id}><strong>{s.title}</strong>{acts.length ? ` : ${acts.map((a) => a.title + (a.durationMin === null ? "" : ` (${a.durationMin} min)`)).join(" ; ")}` : ""}</li>)}</ul>
   ) : outline.length > 1 ? <ul>{outline.map((n) => <li key={n.id} style={{ marginLeft: n.depth * 14 }}>{n.label}</li>)}</ul> : <p>{gap("content", "contenu : carte des compétences ou déroulé")}</p>;
@@ -86,7 +89,7 @@ export function ProgrammeDocument({ data, org, kind, onGap }: { data: ProjectDat
 
       <h3>{kind === "syllabus" ? "Méthodes pédagogiques et modalités" : "Modalités et méthodes pédagogiques"}</h3>
       <p>Modalités : {modText ?? txt(o.modalitiesText, "offer.modalitiesText", "modalités pédagogiques (lieu, synchrone ou asynchrone)")}.</p>
-      <p>Méthodes : {f.hasActivities ? data.entities.activities.map((a) => a.title).join(", ") : txt(o.methodsText, "offer.methodsText", "méthodes mobilisées")}.</p>
+      <p>Méthodes : {f.formatsAll ? methods : txt(o.methodsText, "offer.methodsText", "méthodes mobilisées (format de chaque activité)")}.</p>
       {data.entities.resources.length > 0 && <p>Ressources : {data.entities.resources.map((r) => r.title).join(", ")}.</p>}
 
       <h3>Modalités d'évaluation</h3>

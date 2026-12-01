@@ -6,7 +6,7 @@
 import * as z from "zod/mini";
 import fr from "zod/v4/locales/fr.js";
 import { SCHEMA_VERSION } from "./version.ts";
-import { INTERVENTION_CATEGORIES, INTERVENTION_UNITS, LOCATIONS, SITUATIONS, SUPPORT_FUNCTIONS, SYNCHRONIZATIONS } from "./constants.ts";
+import { ACTIVITY_FORMATS, INTERVENTION_CATEGORIES, INTERVENTION_UNITS, LOCATIONS, SITUATIONS, SUPPORT_FUNCTIONS, SYNCHRONIZATIONS } from "./constants.ts";
 
 // Messages d'erreur en français (la langue par défaut de zod/mini est un message générique). Seule la langue française est chargée (6 Ko gzip).
 z.config(fr());
@@ -43,7 +43,7 @@ const ModuleSchema = z.object({ id: Id, variantId: Id, title: Str1 });
 const SequenceSchema = z.object({ id: Id, variantId: Id, moduleId: opt(z.nullable(Id)), title: Str1, grainIds: Ids });
 const ActivitySchema = z.object({
   id: Id, sequenceId: Id, title: Str1, durationMin: Minutes, objectiveIds: Ids, resourceIds: Ids,
-  location: opt(z.nullable(z.enum(LOCATIONS))), synchronization: opt(z.nullable(z.enum(SYNCHRONIZATIONS))), situation: opt(z.nullable(z.enum(SITUATIONS))),
+  format: opt(z.nullable(z.enum(ACTIVITY_FORMATS))), location: opt(z.nullable(z.enum(LOCATIONS))), synchronization: opt(z.nullable(z.enum(SYNCHRONIZATIONS))), situation: opt(z.nullable(z.enum(SITUATIONS))),
 });
 const AssessmentSchema = z.object({ id: Id, variantId: Id, activityIds: Ids, durationMin: opt(Minutes) });
 const ScaleSchema = z.object({ id: Id, levels: z.array(Str1).check(z.minLength(2)), decisionRule: opt(z.string()) });

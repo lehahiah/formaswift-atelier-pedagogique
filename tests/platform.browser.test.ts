@@ -51,7 +51,7 @@ describe("G2-23 présentation en plateforme : barre latérale, exemples, conseil
     const recent = p.locator("aside.side nav.recents a", { hasText: "Premier" });
     await expect.poll(() => recent.count(), { timeout: 5000 }).toBe(1);
     expect(await recent.getAttribute("aria-current")).toBe("page");
-    expect(await p.locator("aside.side nav.pnav-side a").count()).toBe(6);
+    expect(await p.locator("aside.side nav.pnav-side a").count()).toBe(7);
     expect(await p.locator("nav.pnav-bottom").count()).toBe(0);
   });
 
