@@ -1,8 +1,8 @@
 # Registre des dépendances et licences (G1)
 
-Généré par `npm run g1:licences` le 2026-11-30 depuis `node_modules` (versions exactes verrouillées dans package-lock.json).
+Généré par `npm run g1:licences` le 2026-12-01 depuis `node_modules` (versions exactes verrouillées dans package-lock.json).
 
-111 paquets dans l'arbre (dont 79 atteints depuis une dépendance de production).
+115 paquets dans l'arbre (dont 82 atteints depuis une dépendance de production).
 
 | Paquet | Version | Licence | Portée | Directe | Permissive |
 |---|---|---|---|---|---|
@@ -10,12 +10,15 @@ Généré par `npm run g1:licences` le 2026-11-30 depuis `node_modules` (version
 | @esbuild/linux-x64 | 0.28.2 | MIT | développement | non | oui |
 | @img/colour | 1.1.0 | MIT | production | non | oui |
 | @img/sharp-libvips-linux-x64 | 1.3.5 | LGPL-3.0-or-later | production | non | À EXAMINER |
+| @img/sharp-libvips-linuxmusl-x64 | 1.3.5 | LGPL-3.0-or-later | production | non | À EXAMINER |
 | @img/sharp-linux-x64 | 0.35.6 | Apache-2.0 | production | non | oui |
+| @img/sharp-linuxmusl-x64 | 0.35.6 | Apache-2.0 | production | non | oui |
 | @jridgewell/resolve-uri | 3.1.3 | MIT | développement | non | oui |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT | développement | non | oui |
 | @jridgewell/trace-mapping | 0.3.31 | MIT | développement | non | oui |
 | @next/env | 16.4.6 | MIT | production | non | oui |
 | @next/swc-linux-x64-gnu | 16.4.6 | MIT | production | non | oui |
+| @next/swc-linux-x64-musl | 16.4.6 | MIT | production | non | oui |
 | @noble/ciphers | 2.4.0 | MIT | production | non | oui |
 | @noble/hashes | 2.4.0 | MIT | production | non | oui |
 | @react-pdf/fns | 3.1.3 | MIT | production | non | oui |
@@ -39,6 +42,7 @@ Généré par `npm run g1:licences` le 2026-11-30 depuis `node_modules` (version
 | @types/fontkit | 2.0.9 | MIT | production | non | oui |
 | @types/node | 26.6.11 | MIT | production | oui | oui |
 | @types/react | 19.3.3 | MIT | développement | oui | oui |
+| @types/react-dom | 19.3.0 | MIT | développement | oui | oui |
 | @typescript/typescript-linux-x64 | 7.0.2 | Apache-2.0 | développement | non | oui |
 | @vitest/mocker | 5.1.2 | MIT | développement | non | oui |
 | @vitest/spy | 5.1.2 | MIT | développement | non | oui |
@@ -118,11 +122,12 @@ Généré par `npm run g1:licences` le 2026-11-30 depuis `node_modules` (version
 | yoga-layout | 3.2.1 | MIT | production | non | oui |
 | zod | 4.6.7 | MIT | production | oui | oui |
 
-À examiner : @img/sharp-libvips-linux-x64 (LGPL-3.0-or-later), caniuse-lite (CC-BY-4.0).
+À examiner : @img/sharp-libvips-linux-x64 (LGPL-3.0-or-later), @img/sharp-libvips-linuxmusl-x64 (LGPL-3.0-or-later), caniuse-lite (CC-BY-4.0).
 
 ## Notes d'examen des licences non permissives
 
 - **@img/sharp-libvips-linux-x64** (LGPL-3.0-or-later) : binaire libvips de `sharp` (optimisation d'images de Next.js), outil de compilation. Non inclus dans `out/` : l'export statique utilise des images non optimisées. Si un jour distribué, les obligations de la LGPL s'appliquent (à instruire).
+- **@img/sharp-libvips-linuxmusl-x64** (LGPL-3.0-or-later) : AUCUNE NOTE : à examiner avant toute distribution.
 - **caniuse-lite** (CC-BY-4.0) : données de compatibilité des navigateurs lues à la compilation (browserslist). Non incluses dans `out/`. Attribution à prévoir si elles étaient redistribuées.
 
 

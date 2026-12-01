@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { addObjective, computeCoverage, duplicateProject, exportJson, summarizeProject, validateProject, type ProjectData } from "../../domain";
 import { loadProject, saveProject } from "../../storage/store";
@@ -42,6 +43,8 @@ function Project() {
   const mapSel = useRef<string | undefined>(undefined); // sélection de la carte : mémorisée sans redessiner la page
   const rememberSel = useCallback((id: string) => { mapSel.current = id; }, []);
   const spaceReady = useRef(false);
+  const [mobile, setMobile] = useState(false);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const dataRef = useRef<ProjectData | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -69,6 +72,14 @@ function Project() {
     if (mapTimer.current) { clearTimeout(mapTimer.current); mapTimer.current = null; if (dataRef.current) persist(dataRef.current); }
   }, [persist]);
 
+  // le menu des espaces vit dans la barre latérale sur grand écran, en barre d'onglets en bas sur téléphone
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 900px)");
+    const on = () => { setMobile(mq.matches); setSlot(document.getElementById("side-slot")); };
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   /** Navigation entre espaces : le fragment d'URL fait foi (retour arrière, favori, lien direct). */
   useEffect(() => {
     const sync = () => setSpace(spaceFromHash());
@@ -196,9 +207,8 @@ function Project() {
   );
   const undoProps = { onUndo: undo, onRedo: redo, canUndo: history.current.length > 0 && histVersion >= 0, canRedo: future.current.length > 0 && histVersion >= 0 };
 
-  return (
-    <div className="pshell">
-      <nav className="pnav" aria-label="Espaces du projet">
+  const navEl = (
+      <nav className={`pnav ${mobile ? "pnav-bottom" : "pnav-side"}`} aria-label="Espaces du projet">
         {SPACES.map(([k, l]) => (
           <a key={k} href={`#${k}`} aria-current={space === k ? "page" : undefined} onClick={(e) => { e.preventDefault(); go(k); }}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[k]} /></svg>
@@ -207,6 +217,11 @@ function Project() {
           </a>
         ))}
       </nav>
+  );
+
+  return (
+    <div className="pshell">
+      {mobile ? navEl : slot ? createPortal(navEl, slot) : null}
       <div className="pmain">
         <div className="phead">
           <p><a href="/">← Tous mes projets</a></p>

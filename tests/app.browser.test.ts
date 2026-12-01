@@ -308,7 +308,7 @@ describe("G2-03 dupliquer et supprimer (T14)", () => {
     await page.getByRole("button", { name: "Supprimer" }).click();
     await page.locator("dialog button", { hasText: "Supprimer" }).click();
     await page.waitForSelector("text=Annuler la suppression");
-    expect(await titles(page)).toEqual([]);
+    await expect.poll(() => titles(page), { timeout: 5000 }).toEqual([]); // le message précède la fin du rafraîchissement de la liste
     expect(await rawRecord(page, id)).toBeUndefined();
     await page.getByRole("button", { name: "Annuler la suppression" }).click();
     await page.waitForSelector(".proj");

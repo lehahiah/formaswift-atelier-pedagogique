@@ -242,6 +242,7 @@ describe("G2-04 grande carte (T06) et exports graphiques", () => {
     await upload(p, text);
     await p.waitForSelector(".proj");
     await p.getByRole("button", { name: "Ouvrir", exact: true }).click();
+    await p.waitForURL(/\/projet\/\?id=/); await p.waitForSelector("#h-synth"); // la page projet est chargée avant de changer d'espace
     await goSpace(p, "carte");
     await p.waitForSelector("ul[role=tree]");
     expect(await p.$$eval("li[role=treeitem]", (l) => l.length)).toBe(150);

@@ -1,6 +1,6 @@
 /* Charte FormaSwift V1.4 : turquoise profond pour le texte et les contrôles, rose en touche (jamais pour du texte), anthracite. */
 :root {
-  --bg: #F6F9FA; --surface: #FFFFFF; --fg: #2F3E46; --muted: #5A6B73; --line: #CBD6DB;
+  --bg: #F4F8F8; --surface: #FFFFFF; --fg: #2F3E46; --muted: #5A6B73; --line: #DCE5E8;
   --accent: #007A6E; --accent-fg: #FFFFFF; --sel: #E2F1EF; --rose: #F497AB; --rose-soft: #FBDDE0; --warn-fg: #6B2E3B;
 }
 @media (prefers-color-scheme: dark) {
@@ -172,3 +172,80 @@ button.objhead .sub { font-size: .85rem; color: var(--muted); font-weight: 400; 
 .nodepanel button.danger { color: var(--warn-fg); border-color: var(--warn-fg); }
 .nodepanel ul.chips { margin: 0; }
 .tools .meta { align-self: center; }
+
+/* Plateforme : barre latérale, zone centrale calme, halo turquoise, touches ludiques discrètes (surlignage, relief au survol, bouton qui s'enfonce, conseil) */
+.platform { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }
+.platform > .side { position: sticky; top: 0; height: 100vh; overflow: auto; background: var(--surface); border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+.side .brand { display: inline-flex; padding: 2px 8px 12px; }
+.side .brand img, .mobilebar .brand img { height: 28px; width: auto; display: block; }
+@media (prefers-color-scheme: dark) { .side .brand img, .mobilebar .brand img { background: #fff; padding: 3px 8px; border-radius: 7px; box-sizing: content-box; } }
+.gnav, .recents { display: flex; flex-direction: column; gap: 2px; }
+.gnav a, .recents a, .pnav-side a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--fg); text-decoration: none; font-weight: 700; font-size: .92rem; min-height: 38px; }
+.gnav a:hover, .recents a:hover, .pnav-side a:hover { background: var(--sel); }
+.gnav a[aria-current="page"], .recents a[aria-current="page"] { background: var(--sel); color: var(--accent); }
+.gnav a.newlink { color: var(--accent); }
+.gnav svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.side .grp { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 10px 10px 2px; }
+.recents a b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#side-slot { display: flex; flex-direction: column; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
+#side-slot:empty { display: none; }
+.pnav-side { background: none; border: 0; padding: 0; position: static; min-height: 0; align-self: auto; }
+.tipcard { margin-top: auto; display: flex; gap: 10px; align-items: flex-end; }
+.tipcard .gav { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font-weight: 700; flex: none; }
+.tipcard .gb { position: relative; background: var(--rose-soft); border: 1px solid var(--rose); border-radius: 14px 14px 14px 4px; padding: 10px 12px; color: var(--fg); animation: gin .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+.tipcard .gb b { display: block; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.tipcard .gb p { margin: 2px 0 0; font-size: .85rem; line-height: 1.4; }
+.tipcard .gact { display: flex; gap: 6px; margin-top: 8px; }
+.tipcard .gact button { min-height: 0; padding: 2px 10px; font-size: .75rem; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 99px; }
+.tipcard .gx { position: absolute; right: 4px; top: 2px; min-height: 0; padding: 0 6px; background: none; border: 0; color: var(--muted); font-size: 1rem; line-height: 1.2; }
+@keyframes gin { from { opacity: 0; transform: translateY(10px) scale(.95); } }
+.storage { margin: 10px 4px 0; font-size: .75rem; color: var(--muted); }
+.tipcard + .storage { margin-top: 10px; }
+.side > .storage:not(.tipcard + .storage) { margin-top: auto; }
+.stage { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; background: radial-gradient(900px 360px at 50% -80px, rgb(0 182 163 / .10), transparent 70%), var(--bg); }
+.stage main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 32px 32px 48px; }
+.stage .site-footer { border-top: 1px solid var(--line); }
+.stage .site-footer .in { max-width: none; padding: 14px 32px; }
+.mobilebar { display: none; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+body:has(.pshell) .stage main { max-width: none; padding: 0; gap: 0; }
+.pshell { display: block; min-height: 0; }
+.pmain { margin: 0 auto; }
+
+/* accueil */
+.hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hero h1 { margin-top: 12px; }
+.hero .bar { margin: 12px auto 8px; }
+.hero .lead { margin-inline: auto; }
+.pillnote { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 3px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); font-size: .8rem; color: var(--muted); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); }
+mark { background: var(--sel); color: var(--accent); padding: 0 .14em; border-radius: .2em; border: 2px solid var(--accent); box-shadow: 3px 3px 0 var(--rose); display: inline-block; rotate: -1.5deg; }
+.card .card { box-shadow: none; }
+.card { border-radius: 12px; box-shadow: 0 1px 2px rgb(47 62 70 / .05), 0 8px 24px rgb(47 62 70 / .05); }
+@media (prefers-color-scheme: dark) { .card { box-shadow: none; } }
+.composer { border-radius: 16px; }
+.ex .lbl { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ex { display: flex; flex-direction: column; gap: 6px; }
+.exrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.exrow button { padding: 5px 12px; min-height: 0; font-size: .85rem; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 99px; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background .2s, border-color .2s; }
+.exrow button:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--sel); }
+.exrow button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); transform: scale(1.04); }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+button.qcard { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 14px; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; font-weight: 400; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), border-color .2s; }
+button.qcard:hover { transform: translateY(-3px) rotate(-.6deg); border-color: var(--accent); }
+button.qcard b { display: block; font-size: .95rem; }
+button.qcard .sub { display: block; color: var(--muted); font-size: .85rem; }
+button.qcard .ic { width: 34px; height: 34px; border-radius: 9px; background: var(--sel); color: var(--accent); display: grid; place-items: center; flex: none; }
+button.qcard .ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+button:not(.secondary):not(.qcard):not(.step):not(.objhead):not(.gx) { box-shadow: 0 3px 0 rgb(0 0 0 / .16); transition: transform .12s, box-shadow .12s; }
+button:not(.secondary):not(.qcard):not(.step):not(.objhead):not(.gx):active { transform: translateY(3px); box-shadow: none; }
+.proj { border-radius: 12px; transition: border-color .2s; }
+.proj:hover { border-color: var(--accent); }
+
+@media (max-width: 900px) {
+  .platform { grid-template-columns: minmax(0, 1fr); }
+  .platform > .side { display: none; }
+  .mobilebar { display: block; }
+  .stage main { padding: 20px 16px 96px; }
+  .stage .site-footer .in { padding-inline: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .tipcard .gb { animation: none; } button.qcard:hover { transform: none; } }

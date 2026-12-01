@@ -84,6 +84,20 @@ export async function listProjects(): Promise<{ id: string; savedAt: string; rev
   } finally { db.close(); }
 }
 
+/** Titres des projets les plus récents, pour la barre latérale : lecture légère, sans contrôle complet (affichage seulement ; l'ouverture d'un projet, elle, vérifie tout). */
+export async function listRecentTitles(limit = 5): Promise<{ id: string; title: string; savedAt: string }[]> {
+  const db = await openDb();
+  try {
+    const all = (await tx<StoredRecord[]>(db, "readonly", (s) => s.getAll())) as StoredRecord[];
+    return all
+      .sort((a, b) => b.current.savedAt.localeCompare(a.current.savedAt))
+      .slice(0, limit)
+      .flatMap((r) => {
+        try { const t = (JSON.parse(r.current.text) as { project?: { title?: unknown } }).project?.title; return typeof t === "string" && t ? [{ id: r.id, title: t, savedAt: r.current.savedAt }] : []; } catch { return []; }
+      });
+  } finally { db.close(); }
+}
+
 /** Import JSON atomique : n'écrit rien si le fichier est invalide ; ne remplace un projet existant que sur demande explicite. */
 export async function importIntoStore(text: string, opts: { replace?: boolean } = {}): Promise<{ ok: true; id: string; replaced: boolean; warnings: Issue[] } | { ok: false; errors: Issue[] }> {
   const r = await importJson(text);

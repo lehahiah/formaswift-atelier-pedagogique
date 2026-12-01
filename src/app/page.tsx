@@ -4,6 +4,7 @@ import { ConfirmDialog } from "./components/ConfirmDialog";
 import { createProject, duplicateProject, fixtureToAtelier, importJson, exportJson, type Issue, type ProjectData } from "../domain";
 import { deleteProject, listProjects, loadProject, requestPersistence, restoreRecord, saveProject, type StoredRecord } from "../storage/store";
 import { downloadText, formatDate, MAX_IMPORT_BYTES, noteExport, noteSaveSafe, safeFilename } from "./lib/home";
+import { burst, EXAMPLES } from "./lib/fx";
 import fixture from "../../fixtures/T01_fixture.json";
 
 type Item = { id: string; savedAt: string; revisions: number; title: string };
@@ -20,6 +21,7 @@ export default function Home() {
   const [toDelete, setToDelete] = useState<Item | null>(null);
   const [undo, setUndo] = useState<{ rec: StoredRecord; title: string } | null>(null);
   const [pending, setPending] = useState<{ data: ProjectData; migrated?: string } | null>(null);
+  const [exSel, setExSel] = useState(-1);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => {
@@ -123,10 +125,11 @@ export default function Home() {
 
   return (
     <>
-      <header>
-        <h1>Atelier de conception pédagogique</h1>
+      <header className="hero">
+        <p className="pillnote"><span className="dot" aria-hidden="true" />Vos projets restent dans ce navigateur : rien n'est envoyé nulle part</p>
+        <h1>Quelle <mark>formation</mark> concevons-nous ?</h1>
         <div className="bar" aria-hidden="true" />
-        <p className="lead">Concevez une formation en construisant la vôtre. Vos projets restent dans ce navigateur : rien n'est envoyé nulle part. Exportez-les régulièrement en JSON.</p>
+        <p className="lead">Concevez une formation en construisant la vôtre : situation professionnelle, compétences, objectifs. Exportez vos projets régulièrement en JSON.</p>
       </header>
 
       <div role="status" aria-live="polite">
@@ -148,6 +151,52 @@ export default function Home() {
           {errors.length > 8 && <p className="meta">Et {errors.length - 8} autre(s) erreur(s).</p>}
         </div>
       )}
+
+      <section className="card composer" aria-labelledby="h-nouveau">
+        <h2 id="h-nouveau">Nouveau projet</h2>
+        <form onSubmit={(e) => void onCreate(e)} className="card" style={{ border: 0, padding: 0 }}>
+          <div className="ex">
+            <span className="lbl" id="l-ex">Partir d'un exemple : un clic remplit les champs, vous les modifiez ensuite</span>
+            <div className="exrow" role="group" aria-labelledby="l-ex">
+              {EXAMPLES.map((x, i) => (
+                <button key={x.title} type="button" aria-pressed={exSel === i}
+                  onClick={(e) => { setTitle(x.title); setNeed(x.need); setAudience(x.audience); setExSel(i); burst(e.clientX, e.clientY); }}>{x.title}</button>
+              ))}
+            </div>
+          </div>
+          <label className="f">Titre du projet
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required aria-required="true" autoComplete="off" />
+          </label>
+          <div className="grid">
+            <label className="f">Besoin professionnel <span className="hint">Facultatif</span>
+              <textarea value={need} onChange={(e) => setNeed(e.target.value)} />
+            </label>
+            <label className="f">Public visé <span className="hint">Facultatif</span>
+              <textarea value={audience} onChange={(e) => setAudience(e.target.value)} />
+            </label>
+          </div>
+          <div><button type="submit">Créer le projet</button></div>
+        </form>
+      </section>
+
+      <section className="card" aria-labelledby="h-ouvrir">
+        <h2 id="h-ouvrir">Pour démarrer</h2>
+        <div className="quick">
+          <button type="button" className="qcard" onClick={() => void onExample()}>
+            <span className="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6" /></svg></span>
+            <span><b>Ouvrir l'exemple « Gérer un désaccord professionnel »</b><span className="sub">Un projet complet : carte, objectifs, activités</span></span>
+          </button>
+        </div>
+        <label className="f">Importer un fichier JSON exporté depuis l'atelier
+          <input ref={fileRef} type="file" accept="application/json,.json" onChange={(e) => void onFile(e.target.files?.[0])} />
+          <span className="hint">Le fichier est contrôlé en entier avant toute écriture : s'il est invalide ou altéré, vos projets restent intacts.</span>
+        </label>
+        <div className="row">
+          <button type="button" className="secondary" onClick={() => void requestPersistence().then((p) => setMsg({ kind: p ? "ok" : "notice", text: p ? "Le navigateur a accepté de protéger les données de l'atelier." : "Le navigateur n'a pas accordé cette protection : exportez vos projets en JSON." }))}>
+            Demander au navigateur de protéger mes données
+          </button>
+        </div>
+      </section>
 
       <section className="card" aria-labelledby="h-reprendre">
         <h2 id="h-reprendre">Reprendre un projet</h2>
@@ -171,39 +220,9 @@ export default function Home() {
         )}
       </section>
 
-      <section className="card" aria-labelledby="h-nouveau">
-        <h2 id="h-nouveau">Nouveau projet</h2>
-        <form onSubmit={(e) => void onCreate(e)} className="card" style={{ border: 0, padding: 0 }}>
-          <label className="f">Titre du projet
-            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required aria-required="true" autoComplete="off" />
-          </label>
-          <div className="grid">
-            <label className="f">Besoin professionnel <span className="hint">Facultatif</span>
-              <textarea value={need} onChange={(e) => setNeed(e.target.value)} />
-            </label>
-            <label className="f">Public visé <span className="hint">Facultatif</span>
-              <textarea value={audience} onChange={(e) => setAudience(e.target.value)} />
-            </label>
-          </div>
-          <div><button type="submit">Créer le projet</button></div>
-        </form>
-      </section>
+      
 
-      <section className="card" aria-labelledby="h-ouvrir">
-        <h2 id="h-ouvrir">Ouvrir un exemple ou un fichier</h2>
-        <div className="row">
-          <button type="button" className="secondary" onClick={() => void onExample()}>Ouvrir l'exemple « Gérer un désaccord professionnel »</button>
-        </div>
-        <label className="f">Importer un fichier JSON exporté depuis l'atelier
-          <input ref={fileRef} type="file" accept="application/json,.json" onChange={(e) => void onFile(e.target.files?.[0])} />
-          <span className="hint">Le fichier est contrôlé en entier avant toute écriture : s'il est invalide ou altéré, vos projets restent intacts.</span>
-        </label>
-        <div className="row">
-          <button type="button" className="secondary" onClick={() => void requestPersistence().then((p) => setMsg({ kind: p ? "ok" : "notice", text: p ? "Le navigateur a accepté de protéger les données de l'atelier." : "Le navigateur n'a pas accordé cette protection : exportez vos projets en JSON." }))}>
-            Demander au navigateur de protéger mes données
-          </button>
-        </div>
-      </section>
+      
 
       <ConfirmDialog
         open={toDelete !== null} title="Supprimer ce projet ?" onCancel={() => setToDelete(null)}
