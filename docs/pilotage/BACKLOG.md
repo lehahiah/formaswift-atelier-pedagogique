@@ -40,7 +40,7 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-16 | P1 | Suppression d'une variante, comparaison de variantes (hors G2-01) | G2-03 | T09 complet |
 
 | G2-17 | P1 | Carte de plus de 500 nœuds : virtualisation de l'arbre et de la liste « Déplacer sous » (non testé au-delà de 150) | G2-04 | mesures à 500 et 1000 nœuds |
-| G2-18 | P1 | Exports Word et PDF dans l'application. **Étape 1 faite (01/12)** : Word du programme et du syllabus, modèle de document commun à l'aperçu, au PDF et au Word, voir `reports/G2-18_RAPPORT.md`. Reste : dossier de conception (concepteur et apprenant) et carte dans les documents, page de garde, PDF balisé (G2-14) | G2-05 | lot C |
+| G2-18 | P1 | Exports Word et PDF dans l'application. **Étape 1 faite (01/12)** : Word du programme et du syllabus, modèle de document commun à l'aperçu, au PDF et au Word, voir `reports/G2-18_RAPPORT.md`. **Étape 2 faite (01/12)** : dossier de conception concepteur et apprenant avec la carte, Word et PDF, voir `reports/G2-18_RAPPORT.md`. Reste : PDF balisé (G2-14), ouverture dans Microsoft Word (G2-07), carte lisible au-delà de 40 nœuds | G2-05 | lot C |
 | G2-19 | P1 | Persistance de l'historique d'annulation ; avertissement d'édition simultanée entre onglets | G2-04 | tests à deux onglets |
 
 | G2-20 | P1 | Essai des « + » et de la carte sur un téléphone réel (portrait et paysage) ; vérifier le seuil du conseil de rotation | G2-04b | constat sur appareil |

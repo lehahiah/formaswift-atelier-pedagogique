@@ -1,5 +1,12 @@
 # Journal
 
+## G2-18 étape 2 : 01/12/2026 (branche `g2/dossier-conception`)
+- **Dossier de conception pédagogique** dans l'espace Export, en deux versions (concepteur, apprenant), avec la **carte des compétences** et sa version textuelle équivalente. Aperçu, Word (carte en image PNG avec texte alternatif, page de garde, copyright en pied de page) et PDF par impression.
+- Même instantané que les autres exports (`buildSnapshot`) ; nouveau modèle `src/domain/dossier.ts` en blocs, bloc `map` ajouté au modèle de document ; `programmeDocx.ts` gère les quatre documents.
+- Version apprenant : ni note interne, ni alertes de conception, ni couverture (T12). Carte dessinée dans le navigateur avec Manrope incorporée au SVG avant rasterisation.
+- Tests : `tests/dossier.test.ts` (10, dont rendu LibreOffice) et `tests/dossier.browser.test.ts` (6). Exemples fictifs dans `reports/exemples/`. Décision DEC-G2-018, rapport `reports/G2-18_RAPPORT.md` (étape 2).
+- Correction de rédaction : G2-28 et G2-18 étape 1 sont fusionnés dans `main` (demande de fusion n° 2).
+
 ## G2-04b : 30/11/2026 (branche `g2/carte-plus`)
 - Demandes de la direction : petits « + » sur la carte (parent au-dessus, enfant, frère après) et conseil de rotation sur téléphone en portrait. `insertParent`, `addSiblingAfter`, `mapGeometry` ; carte graphique interactive avec saisie sur la carte ; touche P ; Maj+A insère après le nœud. 216 tests. Voir `reports/G2-04b_RAPPORT.md`.
 

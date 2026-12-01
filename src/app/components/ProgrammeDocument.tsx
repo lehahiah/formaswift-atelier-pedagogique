@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { programmeBlocks, type Block, type DocKind, type Inline, type Organization, type ProjectData } from "../../domain";
+import { documentBlocks, type AnyDocKind, type Block, type DocKind, type Inline, type Organization, type ProjectData } from "../../domain";
 
 export type { DocKind };
 
@@ -7,8 +7,8 @@ export type { DocKind };
  * Le document tel qu'il est produit : programme de formation (information du public) ou syllabus (document pédagogique).
  * Il affiche le modèle `programmeBlocks`, le même que celui de l'export Word. Chaque mention absente est un encadré « À compléter » cliquable.
  */
-export function ProgrammeDocument({ data, org, kind, onGap }: { data: ProjectData; org: Organization; kind: DocKind; onGap?: (field: string) => void }) {
-  const blocks = programmeBlocks(data, org, kind);
+export function ProgrammeDocument({ data, org, kind, onGap }: { data: ProjectData; org: Organization; kind: AnyDocKind; onGap?: (field: string) => void }) {
+  const blocks = documentBlocks(data, org, kind);
   const inline = (xs: Inline[]) => xs.map((x, i) => {
     if (x.t === "text") return <Fragment key={i}>{x.bold ? <strong>{x.text}</strong> : x.text}</Fragment>;
     if (x.t === "br") return <br key={i} />;
@@ -17,7 +17,7 @@ export function ProgrammeDocument({ data, org, kind, onGap }: { data: ProjectDat
   });
   const title = blocks.find((b): b is Extract<Block, { t: "title" }> => b.t === "title")?.text ?? "";
   return (
-    <article className="progdoc" aria-label={kind === "programme" ? "Programme de formation" : "Syllabus"}>
+    <article className="progdoc" aria-label={{ programme: "Programme de formation", syllabus: "Syllabus", concepteur: "Dossier de conception, version concepteur", apprenant: "Dossier de conception, version apprenant" }[kind]}>
       {blocks.map((b, i) => {
         switch (b.t) {
           case "kicker": return <span key={i} className="meta">{b.text}</span>;
@@ -29,6 +29,7 @@ export function ProgrammeDocument({ data, org, kind, onGap }: { data: ProjectDat
             <table key={i}><thead><tr>{b.headers.map((h) => <th key={h}>{h}</th>)}</tr></thead>
               <tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}>{inline(c)}</td>)}</tr>)}</tbody></table>
           );
+          case "map": return <figure key={i} className="mapfig" role="img" aria-label={b.alt} dangerouslySetInnerHTML={{ __html: b.svg }} />;
           case "foot": return <div key={i} className="foot">{b.text}</div>;
         }
       })}

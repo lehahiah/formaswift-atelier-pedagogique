@@ -29,3 +29,23 @@ Sortir le programme de formation et le syllabus en Word, depuis l'application, a
 
 ## Prochaine action
 Ouvrir un exemple dans Microsoft Word, puis G2-18 suite (dossier de conception et carte dans l'application).
+
+---
+
+# Étape 2 : dossier de conception (01/12/2026, branche `g2/dossier-conception`)
+
+Statut : **accepté techniquement**, non validé par la direction, non audité indépendamment.
+
+## Réalisé
+- Carte « Dossier de conception pédagogique » dans l'espace Export : versions **concepteur** et **apprenant**, aperçu, **Word** (page de garde, carte en image, copyright et pagination en pied de page) et **PDF** par impression.
+- Contenu : fiche, alertes et note interne (concepteur seulement), objectifs, **carte et sa version textuelle**, progression, déroulé avec format de chaque activité, ressources, évaluations et critères.
+- Décision DEC-G2-018. Deux exemples fictifs : `reports/exemples/dossier-conception-concepteur.docx` et `-apprenant.docx`.
+
+## Tests
+`tests/dossier.test.ts` (10 : différences concepteur et apprenant, carte identique à celle de l'application, formats, projet vide, structure du Word, note interne absente de tout le paquet du fichier apprenant, rendu LibreOffice avec copyright sur chaque page) et `tests/dossier.browser.test.ts` (6 : aperçu, deux téléchargements Word, PDF imprimé, chargement à la demande, projet vide). Exécutés trois fois de suite : 16 sur 16 ; suite complète trois fois de suite : 350 sur 350. Carte du Word contrôlée à l'œil (texte en Manrope).
+
+## Anomalies trouvées
+- Intertitres rendus en capitales par le style : mes premiers tests cherchaient la casse normale (erreur de test, pas du produit). Le PDF coupe parfois un mot en capitales espacées (« TEX TUELLE ») : tests normalisés.
+
+## Limites
+Word non ouvert dans Microsoft Word (LibreOffice seulement) ; PDF non balisé (G2-14) ; carte illisible au-delà de 40 nœuds (version textuelle complète) ; Chromium seul ; relecture non indépendante ; la note interne ne peut être saisie que par import (aucun champ dans l'application).

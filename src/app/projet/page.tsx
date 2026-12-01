@@ -8,6 +8,7 @@ import { MindMapEditor } from "../components/MindMapEditor";
 import { ObjectivesEditor } from "../components/ObjectivesEditor";
 import { ParcoursWidget } from "../components/ParcoursWidget";
 import { ProgrammeEditor } from "../components/ProgrammeEditor";
+import { DossierEditor } from "../components/DossierEditor";
 import { ScenarioEditor } from "../components/ScenarioEditor";
 import { loadOrganization, saveOrganization } from "../../storage/organization";
 import { downloadText, formatDate, noteExport, noteSaveSafe, reminderFor, safeFilename } from "../lib/home";
@@ -367,6 +368,12 @@ function Project() {
           <section className="card" aria-labelledby="h-prog">
             <h2 id="h-prog">Programme de formation et syllabus</h2>
             <ProgrammeEditor data={live} org={org} onOffer={changeOffer} onOrg={changeOrg} onNavigate={(k) => go(k)} />
+          </section>
+        )}
+        {space === "export" && (
+          <section className="card" aria-labelledby="h-dossier">
+            <h2 id="h-dossier">Dossier de conception pédagogique</h2>
+            <DossierEditor data={live} org={org} />
           </section>
         )}
       </div>
