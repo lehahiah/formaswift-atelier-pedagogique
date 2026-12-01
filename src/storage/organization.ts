@@ -5,7 +5,7 @@ import type { Organization } from "../domain/index.ts";
  * Stockées dans ce navigateur (localStorage) : elles ne sont PAS dans le fichier JSON d'un projet ; elles sont reprises dans les documents produits.
  */
 const KEY = "atelier-organisme-v1";
-const FIELDS = ["contact", "handicap", "rules"] as const;
+const FIELDS = ["name", "author", "contact", "handicap", "rules"] as const;
 
 export function loadOrganization(): Organization {
   try {

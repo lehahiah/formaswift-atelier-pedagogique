@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { allMentionsPresent, countOk, programmeMentions, syllabusMentions, CERT_FIELDS, type Mention, type Offer, type Organization, type ProjectData } from "../../domain";
 import { ProgrammeDocument, type DocKind } from "./ProgrammeDocument";
 import { exportProgrammeWord } from "../lib/word";
+import { printEstablishedBy } from "../lib/print";
 
 type Field = { ref: string; label: string; kind: "text" | "area" | "date" | "check"; group: string; hint?: string };
 const GROUPS = ["Public et accès", "Reconnaissance", "Conditions", "Déroulé (si le projet ne le décrit pas encore)", "Organisation", "Résultats et mise à jour", "Syllabus", "Mon organisme (commun à tous vos projets)"] as const;
@@ -50,7 +51,8 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate }: {
   const o = data.project.offer ?? {};
   const mentions = useMemo<Mention[]>(() => (kind === "programme" ? programmeMentions(data, org) : syllabusMentions(data, org)), [data, org, kind]);
   const ok = countOk(mentions);
-  const ready = allMentionsPresent(mentions);
+  const established = !!org.name?.trim() && !!org.author?.trim();
+  const ready = allMentionsPresent(mentions) && established;
   const certNeeded = o.recognition === "rncp" || o.recognition === "rs";
 
   function focusField(field: string) {
@@ -73,7 +75,8 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate }: {
   function print(draft: boolean) {
     document.body.classList.add("printing");
     setNote(draft ? "Impression d'un brouillon : les mentions manquantes y figurent en « À compléter »." : "Impression du document à diffuser.");
-    const done = () => { document.body.classList.remove("printing"); window.removeEventListener("afterprint", done); };
+    const clear = printEstablishedBy(org);
+    const done = () => { document.body.classList.remove("printing"); clear(); window.removeEventListener("afterprint", done); };
     window.addEventListener("afterprint", done);
     window.print();
   }
@@ -110,7 +113,7 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate }: {
           <section className="card prog-sum" aria-labelledby="h-mentions">
             <h3 id="h-mentions">Mentions renseignées : {ok} sur {mentions.length}</h3>
             <div className="pc-track" aria-hidden="true"><i style={{ width: `${(100 * ok) / mentions.length}%` }} /></div>
-            <p className="meta" role="status" aria-live="polite">{ready ? "Toutes les mentions de la liste sont renseignées. La conformité reste appréciée par l'auditeur." : `${mentions.length - ok} mention(s) à renseigner avant de diffuser. Un brouillon reste imprimable, avec des encadrés « À compléter ».`}</p>
+            <p className="meta" role="status" aria-live="polite">{ready ? "Toutes les mentions de la liste sont renseignées. La conformité reste appréciée par l'auditeur." : `${[mentions.length - ok > 0 && `${mentions.length - ok} mention(s) à renseigner`, !established && "la structure et la personne qui établissent le document (carte « Établi par », plus haut)"].filter(Boolean).join(" et ")} avant de diffuser. Un brouillon reste imprimable, avec des encadrés « À compléter ».`}</p>
             <div className="row">
               <button type="button" className="secondary" disabled={busy} onClick={() => void word(true)}>Exporter un brouillon (Word)</button>
               <button type="button" disabled={!ready || busy} onClick={() => void word(false)}>Exporter pour diffusion (Word)</button>

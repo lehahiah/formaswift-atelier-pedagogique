@@ -24,6 +24,8 @@ export interface ProgrammeDocxOptions {
   cover?: Uint8Array;
   /** Lignes d'information en pied de la page de garde (date, public…) ; le copyright y est ajouté. */
   coverMeta?: string[];
+  /** Qui établit le document (structure, personne) : rappelé dans l'en-tête de chaque page. */
+  establishedBy?: string;
   fonts?: { regular: Uint8Array; bold: Uint8Array };
   /** Carte des compétences rasterisée (PNG), pour le bloc « map » du dossier de conception. Sans elle, la version textuelle seule est produite. */
   map?: { png: Uint8Array; width: number; height: number };
@@ -114,7 +116,7 @@ export async function buildProgrammeDocx(blocks: Block[], o: ProgrammeDocxOption
       border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: "D9E3E6", space: 4 } },
       children: [
         ...(o.logo ? [new ImageRun({ type: "png", data: o.logo, transformation: { width: 126, height: 21 }, altText: { name: "FormaSwift", title: "Logo FormaSwift", description: "FormaSwift" } }), run("      ", { size: 16 })] : []),
-        run(`${kindLabel} | ${o.title}`, { size: 16, color: GREY }),
+        run(`${kindLabel} | ${o.title}${o.establishedBy ? ` | Établi par ${o.establishedBy}` : ""}`, { size: 16, color: GREY }),
       ],
     })],
   });

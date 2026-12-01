@@ -1,4 +1,4 @@
-import { documentBlocks, isDossier, DOSSIER_LABEL, type AnyDocKind, type Organization, type ProjectData } from "../../domain";
+import { documentBlocks, establishedByText, isDossier, DOSSIER_LABEL, type AnyDocKind, type Organization, type ProjectData } from "../../domain";
 import { renderSvg } from "../../domain/mindmap/svg";
 import { downloadBlob, safeFilename } from "./home";
 
@@ -45,10 +45,10 @@ export async function exportProgrammeWord(data: ProjectData, org: Organization, 
   const date = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).toUpperCase();
   const updated = data.project.offer?.updatedOn;
   const dateLine = dossier ? `${DOSSIER_LABEL[kind].toUpperCase()}  |  ${date}` : updated ? `MIS À JOUR LE ${new Date(updated).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).toUpperCase()}` : date;
-  const coverMeta = [`${dateLine}${draft ? "  |  BROUILLON" : ""}`, ...(data.project.audience ? [`Public : ${data.project.audience}`] : [])];
+  const coverMeta = [`${dateLine}${draft ? "  |  BROUILLON" : ""}`, ...(establishedByText(org) ? [`Établi par : ${establishedByText(org)}`] : []), ...(data.project.audience ? [`Public : ${data.project.audience}`] : [])];
   const map = dossier ? await mapPng(data, regular) : undefined;
   const out = await buildProgrammeDocx(documentBlocks(data, org, kind), {
-    kind, title: data.project.title, draft, coverMeta, ...(map ? { map } : {}), ...(logo ? { logo } : {}), ...(cover ? { cover } : {}), ...(regular && bold ? { fonts: { regular, bold } } : {}),
+    kind, title: data.project.title, draft, coverMeta, ...(establishedByText(org) ? { establishedBy: establishedByText(org) } : {}), ...(map ? { map } : {}), ...(logo ? { logo } : {}), ...(cover ? { cover } : {}), ...(regular && bold ? { fonts: { regular, bold } } : {}),
   });
   const name = safeFilename(`${data.project.title} ${dossier ? `dossier de conception ${kind}` : kind === "programme" ? "programme" : "syllabus"}${draft ? " brouillon" : ""}`, "docx");
   downloadBlob(new Blob([out as BlobPart], { type: MIME }), name);

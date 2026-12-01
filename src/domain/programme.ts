@@ -47,6 +47,14 @@ export const blocksGaps = (blocks: Block[]): { field: string; label: string }[] 
   return out;
 };
 
+/** « Établi par » : la structure et la personne qui réalisent le document (jamais FormaSwift par défaut). Absent de la fiche : encadré « À compléter ». */
+export function establishedBy(org: Organization): Inline[] {
+  const part = (v: string | undefined, field: string, label: string): Inline[] => (has(v) ? [T(v.trim())] : [gap(field, label)]);
+  return [T("Établi par : ", true), ...part(org.name, "org.name", "nom de la structure (fiche de l'organisme)"), T(", "), ...part(org.author, "org.author", "nom de la personne (fiche de l'organisme)")];
+}
+/** Texte court pour les en-têtes et la page de garde ; vide tant que la fiche ne le permet pas. */
+export const establishedByText = (org: Organization): string => [org.name, org.author].filter(has).map((v) => v.trim()).join(", ");
+
 export function programmeBlocks(data: ProjectData, org: Organization, kind: DocKind): Block[] {
   const o = data.project.offer ?? {};
   const f = scenarioFacts(data);
@@ -71,6 +79,7 @@ export function programmeBlocks(data: ProjectData, org: Organization, kind: DocK
 
   B.push({ t: "kicker", text: syl ? "Syllabus, document pédagogique" : "Programme de formation, information du public" });
   B.push({ t: "title", text: data.project.title });
+  B.push({ t: "p", inline: establishedBy(org) });
 
   B.push({ t: "h", text: "Public et prérequis" });
   if (has(data.project.audience)) B.push({ t: "p", inline: [T(data.project.audience)] });

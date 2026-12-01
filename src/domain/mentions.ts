@@ -8,7 +8,8 @@ import type { Offer, ProjectData } from "./schema.ts";
 import { computeDuration, computeModality } from "./compute.ts";
 
 /** Informations de l'organisme, communes à tous ses projets (saisies une seule fois). */
-export interface Organization { contact?: string; handicap?: string; rules?: string }
+/** Fiche de l'organisme, saisie une fois : `name` et `author` disent qui établit les documents (pour ne pas les confondre avec un document FormaSwift). */
+export interface Organization { name?: string; author?: string; contact?: string; handicap?: string; rules?: string }
 export type MentionState = "ok" | "partial" | "missing";
 /** `offer.xxx` ou `org.xxx` : le champ à renseigner ; null si la mention vient des données du projet. */
 export type FieldRef = `offer.${keyof Offer & string}` | `org.${keyof Organization & string}` | "offer.certification";

@@ -9,7 +9,7 @@ import { buildSnapshot, formatMinutes, compactList, type Audience } from "./snap
 import { buildView, flatten } from "./mindmap/model.ts";
 import { renderSvg } from "./mindmap/svg.ts";
 import { ACTIVITY_FORMAT_LABELS } from "./scenario.ts";
-import { COPYRIGHT, programmeBlocks, type Block, type DocKind, type Inline } from "./programme.ts";
+import { COPYRIGHT, establishedBy, programmeBlocks, type Block, type DocKind, type Inline } from "./programme.ts";
 import type { Organization } from "./mentions.ts";
 
 const MISSING = "Non renseigné";
@@ -20,7 +20,7 @@ const nbsp = (s: string) => s.replace(/ /g, " ");
 
 export const DOSSIER_LABEL: Record<Audience, string> = { concepteur: "Version concepteur", apprenant: "Version apprenant" };
 
-export function dossierBlocks(data: ProjectData, audience: Audience, generatedAt = new Date().toISOString()): Block[] {
+export function dossierBlocks(data: ProjectData, audience: Audience, generatedAt = new Date().toISOString(), org: Organization = {}): Block[] {
   const tree = flatten(buildView(data).roots).map((n) => ({ id: n.id, label: n.label, depth: n.depth }));
   const s = buildSnapshot(data, { audience, generatedAt, competencyTree: tree });
   const fmt = new Map(data.entities.activities.map((a) => [a.id, a.format ? ACTIVITY_FORMAT_LABELS[a.format] : ""]));
@@ -31,6 +31,7 @@ export function dossierBlocks(data: ProjectData, audience: Audience, generatedAt
 
   B.push({ t: "kicker", text: `Dossier de conception pédagogique, ${DOSSIER_LABEL[audience].toLowerCase()}` });
   B.push({ t: "title", text: s.project.title });
+  B.push({ t: "p", inline: establishedBy(org) });
 
   B.push({ t: "h", text: "Fiche de présentation" });
   const rows: [string, string][] = [
@@ -102,4 +103,4 @@ export function dossierBlocks(data: ProjectData, audience: Audience, generatedAt
 export type AnyDocKind = DocKind | Audience;
 export const isDossier = (k: AnyDocKind): k is Audience => k === "concepteur" || k === "apprenant";
 export const documentBlocks = (data: ProjectData, org: Organization, kind: AnyDocKind, generatedAt?: string): Block[] =>
-  isDossier(kind) ? dossierBlocks(data, kind, generatedAt) : programmeBlocks(data, org, kind);
+  isDossier(kind) ? dossierBlocks(data, kind, generatedAt, org) : programmeBlocks(data, org, kind);

@@ -27,7 +27,7 @@ describe("G2-18 export Word du programme et du syllabus", () => {
   let draft = "", final = "", syl = "";
   beforeAll(async () => {
     draft = await make("brouillon", example(), "programme", true);
-    final = await make("diffusion", withOffer(example(), FILLED), "programme", false, { contact: "Camille Martin, 04 00 00 00 00", handicap: "Référent handicap", rules: "Règlement remis avant l'inscription" });
+    final = await make("diffusion", withOffer(example(), FILLED), "programme", false, { name: "Cabinet Exemple", author: "Alex Martin", contact: "Camille Martin, 04 00 00 00 00", handicap: "Référent handicap", rules: "Règlement remis avant l'inscription" });
     syl = await make("syllabus", withOffer(example(), FILLED), "syllabus", false);
   });
 
@@ -36,6 +36,14 @@ describe("G2-18 export Word du programme et du syllabus", () => {
     expect(d).toContain("BROUILLON"); expect(d).toContain("À compléter : tarif");
     expect(f).not.toContain("BROUILLON"); expect(f).not.toContain("À compléter");
     expect(f).toContain("1 200 € HT"); expect(f).toContain("Camille Martin, 04 00 00 00 00");
+  });
+
+  it("« Établi par » dans l'en-tête de chaque page quand il est fourni, absent sinon", async () => {
+    const d = example();
+    const out = await buildProgrammeDocx(programmeBlocks(d, { name: "Cabinet Exemple", author: "Alex Martin" }, "programme"), { kind: "programme", title: d.project.title, draft: true, fonts: fonts(), establishedBy: "Cabinet Exemple, Alex Martin" });
+    const f = join(WORK, "etabli.docx"); writeFileSync(f, out);
+    expect(plain(unzip(f, "word/header1.xml"))).toContain("Établi par Cabinet Exemple, Alex Martin");
+    expect(plain(unzip(draft, "word/header1.xml"))).not.toContain("Établi par");
   });
 
   it("titres natifs (Titre et Titre 2), tableaux natifs à en-tête répété, aucune italique", () => {
