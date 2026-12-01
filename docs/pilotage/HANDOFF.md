@@ -29,7 +29,7 @@ Microsoft Word, lecteur d'écran, Firefox, Safari, PDF/UA, test novice (T11), ch
 4. **Fixture Drive** : l'original est incohérent avec le modèle (voir relecture) ; faut-il la corriger côté Drive ?
 
 ## Prochaine action concrète
-G2-05, G2-15, G2-21, G2-23 et G2-24 sont faits (acceptés techniquement ; liste de verbes Bloom à relire). G2-26 (parcours en bas à droite) est fait. Demandes en attente : G2-22 (syllabus et programme : mentions et maquette faites, reste le modèle de données et l'export), G2-25 (critères d'objectif enregistrés), G2-27 (import d'un référentiel). Suite au choix de la direction : G2-18 (carte et exports dans l'application) ou G2-13. En parallèle, côté humain : ouvrir un Word produit dans Microsoft Word et essayer l'application avec un lecteur d'écran (G2-06, G2-07).
+G2-05, G2-15, G2-21, G2-23 et G2-24 sont faits (acceptés techniquement ; liste de verbes Bloom à relire). G2-26 (parcours en bas à droite) est fait. Demandes en attente : G2-22 (programme et syllabus : fait avec PDF par impression ; reste le Word), G2-25 (critères d'objectif enregistrés), G2-27 (import d'un référentiel). Suite au choix de la direction : G2-18 (carte et exports dans l'application) ou G2-13. En parallèle, côté humain : ouvrir un Word produit dans Microsoft Word et essayer l'application avec un lecteur d'écran (G2-06, G2-07).
 
 *Ancienne rédaction, conservée pour mémoire :*
 Faire trancher les points 1 à 3 (notamment l'écart au modèle V0.1, désormais réduit par DEC-G2-001), puis G2-02 (brancher les validateurs sur `zod/mini`), en parallèle de G2-07 (ouverture des DOCX dans Word par une personne). G2-03 (code de production) ne démarre qu'après.

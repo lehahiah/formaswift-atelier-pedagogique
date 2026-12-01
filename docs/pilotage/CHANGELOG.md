@@ -8,6 +8,10 @@
 - Historique annuler et rétablir (100 étapes, en mémoire) qui ne défait jamais la fiche ; enregistrement différé (une rafale d'opérations donne une sauvegarde) ; ajout puis saisie de l'intitulé = une seule annulation.
 - Construction unique de l'application avant tous les tests de bout en bout (`vitest.config.ts`, `tests/global-build.ts`). 200 tests.
 
+## G2-22 : 01/12/2026 (branche `g2/programme`)
+- Programme de formation et syllabus : fiche de l'offre (`project.offer`, additif), fiche de l'organisme (saisie une fois, dans le navigateur), 19 mentions et 8 éléments de syllabus avec sources, aperçu du document, impression ou PDF (brouillon ou diffusion). Pas de Word (G2-18).
+- 299 tests (19 de plus). Rapport `reports/G2-22_RAPPORT.md`, décision DEC-G2-015. Exemples PDF dans `reports/exemples/` (valeurs fictives).
+
 ## G2-26 : 01/12/2026 (branche `g2/parcours`)
 - Parcours en bas à droite dans tous les espaces : pastille réduite, panneau d'étapes cochées et barrées, étape suivante en évidence, « Continuer », exemple de chaque étape, « Masquer le parcours ». S'ouvre une fois après « Créer le projet ». Coches dans le menu. « Pas encore » à la place de « 0 sur 0 » sur un projet vide.
 - Branche issue de `g2/syllabus` (qui contient la liste des mentions du programme, G2-22 étape 1). 280 tests. Rapport `reports/G2-26_RAPPORT.md`.

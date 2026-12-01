@@ -236,8 +236,8 @@ button.qcard b { display: block; font-size: .95rem; }
 button.qcard .sub { display: block; color: var(--muted); font-size: .85rem; }
 button.qcard .ic { width: 34px; height: 34px; border-radius: 9px; background: var(--sel); color: var(--accent); display: grid; place-items: center; flex: none; }
 button.qcard .ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-button:not(.secondary):not(.qcard):not(.step):not(.objhead):not(.gx):not(.pc-go):not(.pc-ex) { box-shadow: 0 3px 0 rgb(0 0 0 / .16); transition: transform .12s, box-shadow .12s; }
-button:not(.secondary):not(.qcard):not(.step):not(.objhead):not(.gx):not(.pc-go):not(.pc-ex):active { transform: translateY(3px); box-shadow: none; }
+button:not(.secondary):not(.qcard):not(.step):not(.objhead):not(.gx):not(.pc-go):not(.pc-ex):not([role="tab"]) { box-shadow: 0 3px 0 rgb(0 0 0 / .16); transition: transform .12s, box-shadow .12s; }
+button:not(.secondary):not(.qcard):not(.step):not(.objhead):not(.gx):not(.pc-go):not(.pc-ex):not([role="tab"]):active { transform: translateY(3px); box-shadow: none; }
 .proj { border-radius: 12px; transition: border-color .2s; }
 .proj:hover { border-color: var(--accent); }
 
@@ -348,3 +348,49 @@ dialog.bloom[open] { display: flex; }
 .parcours .pc-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 @media (max-width: 900px) { .parcours { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); right: 12px; } }
 @media (prefers-reduced-motion: reduce) { .parcours .pc-track i { transition: none; } }
+
+/* Programme de formation et syllabus (G2-22) */
+.prog { display: flex; flex-direction: column; gap: 14px; }
+.prog-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; }
+.prog-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.prog-view { position: sticky; top: 12px; min-width: 0; }
+.prog .pc-track { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.prog .pc-track i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.prog h3 { margin: 0; font-size: 1rem; }
+.prog .prog-sum { gap: 10px; }
+ul.ml { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+ul.ml li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+ul.ml li:first-child { border-top: 0; }
+ul.ml .src { font-size: .72rem; color: var(--muted); }
+.prog .chip { font-size: .72rem; font-weight: 700; padding: 1px 9px; border-radius: 99px; white-space: nowrap; }
+.prog .chip.s-ok { background: var(--sel); color: var(--accent); }
+.prog .chip.s-partial { background: #FFF1D9; color: #6B4300; }
+.prog .chip.s-missing { background: var(--rose-soft); color: var(--warn-fg); }
+@media (prefers-color-scheme: dark) { .prog .chip.s-partial { background: #3A2E18; color: #F2B968; } }
+.prog details.grp { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.prog details.grp > summary { cursor: pointer; padding: 10px 14px; display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.prog details.grp .in { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+.prog select { font: inherit; font-weight: 400; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-width: 100%; }
+/* le document : papier clair, toujours lisible même en thème sombre */
+.paper { background: #fff; color: #2F3E46; border: 1px solid var(--line); border-radius: 6px; padding: 28px 32px; max-height: calc(100vh - 40px); overflow: auto; }
+.progdoc { font-size: .92rem; }
+.progdoc h2 { font-size: 1.4rem; line-height: 1.2; color: #007A6E; margin: 2px 0 4px; }
+.progdoc .rb { width: 64px; height: 5px; border-radius: 3px; background: #F497AB; margin: 8px 0 14px; }
+.progdoc h3 { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: #007A6E; margin: 16px 0 4px; }
+.progdoc p { margin: 3px 0; } .progdoc ul { margin: 3px 0; padding-left: 18px; }
+.progdoc .meta { color: #5F6F77; font-size: .8rem; }
+.progdoc table { border-collapse: collapse; width: 100%; font-size: .82rem; }
+.progdoc th, .progdoc td { border: 1px solid #D9E3E6; padding: 5px 8px; text-align: left; vertical-align: top; }
+.progdoc th { background: #E4F3F1; }
+.progdoc .foot { margin-top: 18px; border-top: 1px solid #D9E3E6; padding-top: 8px; font-size: .72rem; color: #5F6F77; }
+.progdoc .lv { display: inline-block; font-size: .7rem; font-weight: 700; background: #E4F3F1; color: #007A6E; border-radius: 99px; padding: 0 8px; margin-left: 6px; white-space: nowrap; }
+.progdoc a.gap { display: inline-block; background: #FBDDE0; color: #2F3E46; border: 1px dashed #C45C77; border-radius: 6px; padding: 0 8px; font-size: .78rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+#print-root { display: none; }
+.print-draft { margin: 0 0 8px; font-size: .8rem; font-weight: 700; color: #8A4B00; }
+@media print {
+  body.printing > *:not(#print-root) { display: none !important; }
+  body.printing #print-root { display: block; background: #fff; color: #2F3E46; font-family: var(--font-manrope), Arial, sans-serif; }
+  body.printing .progdoc a.gap { border-style: solid; }
+  @page { margin: 18mm 16mm 22mm; @bottom-center { content: "© 2026 FormaSwift, www.formaswift.com. Tous droits réservés."; font-size: 8pt; color: #5F6F77; } }
+}
+@media (max-width: 980px) { .prog-cols { grid-template-columns: minmax(0, 1fr); } .prog-view { position: static; } .paper { max-height: none; padding: 18px; } }

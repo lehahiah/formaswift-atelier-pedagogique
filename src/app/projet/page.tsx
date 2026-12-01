@@ -2,11 +2,13 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
-import { addObjective, computeCoverage, duplicateProject, exportJson, summarizeProject, validateProject, type ProjectData } from "../../domain";
+import { addObjective, computeCoverage, duplicateProject, exportJson, summarizeProject, validateProject, type Offer, type Organization, type ProjectData } from "../../domain";
 import { loadProject, saveProject } from "../../storage/store";
 import { MindMapEditor } from "../components/MindMapEditor";
 import { ObjectivesEditor } from "../components/ObjectivesEditor";
 import { ParcoursWidget } from "../components/ParcoursWidget";
+import { ProgrammeEditor } from "../components/ProgrammeEditor";
+import { loadOrganization, saveOrganization } from "../../storage/organization";
 import { downloadText, formatDate, noteExport, noteSaveSafe, reminderFor, safeFilename } from "../lib/home";
 
 const HISTORY_LIMIT = 100;
@@ -43,6 +45,8 @@ function Project() {
   const [guided, setGuided] = useState(true);
   const [welcome, setWelcome] = useState(false);
   const [pcOpen, setPcOpen] = useState(false);
+  const [org, setOrg] = useState<Organization>({});
+  const offerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [exported, setExported] = useState(false);
   const mapSel = useRef<string | undefined>(undefined); // sélection de la carte : mémorisée sans redessiner la page
   const rememberSel = useCallback((id: string) => { mapSel.current = id; }, []);
@@ -74,6 +78,7 @@ function Project() {
   }, [persist]);
   const flush = useCallback(() => {
     if (mapTimer.current) { clearTimeout(mapTimer.current); mapTimer.current = null; if (dataRef.current) persist(dataRef.current); }
+    if (offerTimer.current) { clearTimeout(offerTimer.current); offerTimer.current = null; if (dataRef.current) persist(dataRef.current); }
   }, [persist]);
 
   // le menu des espaces vit dans la barre latérale sur grand écran, en barre d'onglets en bas sur téléphone
@@ -163,6 +168,21 @@ function Project() {
       persist(next);
     }, 800);
   }
+
+  useEffect(() => { setOrg(loadOrganization()); }, []);
+  /** Fiche de l'offre : comme la fiche du projet, enregistrement différé sans historique d'annulation. */
+  const changeOffer = useCallback((patch: Partial<Offer>) => {
+    const cur = dataRef.current; if (!cur) return;
+    const offer = { ...(cur.project.offer ?? {}), ...patch } as Offer;
+    for (const k of Object.keys(offer) as (keyof Offer)[]) if (offer[k] === undefined) delete offer[k];
+    const next = { ...cur, project: { ...cur.project, offer } };
+    dataRef.current = next; setLive(next); setStatus("Modification en cours");
+    if (offerTimer.current) clearTimeout(offerTimer.current);
+    offerTimer.current = setTimeout(() => { offerTimer.current = null; if (dataRef.current) persist(dataRef.current); }, 800);
+  }, [persist]);
+  const changeOrg = useCallback((patch: Partial<Organization>) => {
+    setOrg((cur) => { const next = { ...cur, ...patch }; if (!saveOrganization(next)) setProblem("Le navigateur ne conserve pas la fiche de l'organisme (stockage indisponible)."); return next; });
+  }, []);
 
   async function onExport() {
     const d = dataRef.current; if (!d) return;
@@ -331,6 +351,12 @@ function Project() {
               <button type="button" onClick={() => void onExport()}>Exporter en JSON</button>
               <button type="button" className="secondary" onClick={() => void onDuplicate()}>Dupliquer ce projet</button>
             </div>
+          </section>
+        )}
+        {space === "export" && (
+          <section className="card" aria-labelledby="h-prog">
+            <h2 id="h-prog">Programme de formation et syllabus</h2>
+            <ProgrammeEditor data={live} org={org} onOffer={changeOffer} onOrg={changeOrg} onNavigate={(k) => go(k)} />
           </section>
         )}
       </div>

@@ -1,0 +1,157 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { allMentionsPresent, countOk, programmeMentions, syllabusMentions, CERT_FIELDS, type Mention, type Offer, type Organization, type ProjectData } from "../../domain";
+import { ProgrammeDocument, type DocKind } from "./ProgrammeDocument";
+
+type Field = { ref: string; label: string; kind: "text" | "area" | "date" | "check"; group: string; hint?: string };
+const GROUPS = ["Public et accès", "Reconnaissance", "Conditions", "Déroulé (si le projet ne le décrit pas encore)", "Organisation", "Résultats et mise à jour", "Syllabus", "Mon organisme (commun à tous vos projets)"] as const;
+const FIELDS: Field[] = [
+  { ref: "offer.prerequisites", label: "Prérequis", kind: "area", group: GROUPS[0] },
+  { ref: "offer.noPrerequisites", label: "Aucun prérequis", kind: "check", group: GROUPS[0] },
+  { ref: "offer.accessDelay", label: "Délais d'accès", kind: "text", group: GROUPS[0] },
+  { ref: "offer.financing", label: "Modalités de financement", kind: "area", group: GROUPS[2] },
+  { ref: "offer.price", label: "Tarif", kind: "text", group: GROUPS[2] },
+  { ref: "offer.sanction", label: "Sanction éventuelle de la formation", kind: "text", group: GROUPS[2], hint: "Par exemple : attestation de fin de formation, ou « aucune »." },
+  { ref: "offer.durationText", label: "Durée", kind: "text", group: GROUPS[3], hint: "Utilisée seulement si les durées des activités ne sont pas toutes connues." },
+  { ref: "offer.modalitiesText", label: "Modalités pédagogiques", kind: "text", group: GROUPS[3], hint: "Lieu (présentiel, distance), synchrone ou asynchrone." },
+  { ref: "offer.methodsText", label: "Méthodes mobilisées", kind: "area", group: GROUPS[3] },
+  { ref: "offer.evaluationText", label: "Modalités d'évaluation", kind: "area", group: GROUPS[3] },
+  { ref: "offer.trainers", label: "Formateurs : nom, diplôme, titre ou référence (un par ligne)", kind: "area", group: GROUPS[4] },
+  { ref: "offer.schedule", label: "Horaires", kind: "text", group: GROUPS[4] },
+  { ref: "offer.groupSize", label: "Effectif (minimum et maximum)", kind: "text", group: GROUPS[4] },
+  { ref: "offer.results", label: "Indicateurs de résultats et méthode de calcul", kind: "area", group: GROUPS[5], hint: "Par exemple : taux de satisfaction, nombre de réponses, méthode de calcul." },
+  { ref: "offer.updatedOn", label: "Date de mise à jour de l'information", kind: "date", group: GROUPS[5] },
+  { ref: "offer.refPedagogical", label: "Référent pédagogique", kind: "text", group: GROUPS[6] },
+  { ref: "offer.refAdministrative", label: "Référent administratif", kind: "text", group: GROUPS[6] },
+  { ref: "org.contact", label: "Contact (personne chargée des relations avec les stagiaires)", kind: "area", group: GROUPS[7] },
+  { ref: "org.handicap", label: "Accessibilité aux personnes en situation de handicap (référent, conditions d'accès, adaptations)", kind: "area", group: GROUPS[7] },
+  { ref: "org.rules", label: "Règlement intérieur applicable (lien ou renvoi)", kind: "text", group: GROUPS[7] },
+];
+const CERT_LABELS: Record<(typeof CERT_FIELDS)[number], string> = { label: "Libellé exact de la certification", code: "Code RNCP ou RS", certifier: "Certificateur", level: "Niveau de la certification", registeredOn: "Date d'enregistrement", nextSteps: "Poursuites d'études envisageables (ou aucune)" };
+const idOf = (ref: string) => `f-${ref.replace(/\./g, "-")}`;
+const STATE_TEXT = { ok: "Présent", partial: "Partiel", missing: "Manquant" } as const;
+
+/**
+ * Programme de formation et syllabus (G2-22) : liste des mentions avec leur source, champs à renseigner, aperçu du document, impression ou PDF.
+ * L'atelier signale ce qui manque ; il ne dit jamais « conforme » : la conformité est appréciée par l'auditeur.
+ */
+export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate }: {
+  data: ProjectData; org: Organization;
+  onOffer: (patch: Partial<Offer>) => void; onOrg: (patch: Partial<Organization>) => void; onNavigate: (space: "carte" | "objectifs") => void;
+}) {
+  const [kind, setKind] = useState<DocKind>("programme");
+  const [mounted, setMounted] = useState(false);
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(new Set([GROUPS[0]]));
+  const [note, setNote] = useState("");
+  useEffect(() => setMounted(true), []);
+  const o = data.project.offer ?? {};
+  const mentions = useMemo<Mention[]>(() => (kind === "programme" ? programmeMentions(data, org) : syllabusMentions(data, org)), [data, org, kind]);
+  const ok = countOk(mentions);
+  const ready = allMentionsPresent(mentions);
+  const certNeeded = o.recognition === "rncp" || o.recognition === "rs";
+
+  function focusField(field: string) {
+    if (field === "objectives") { onNavigate("objectifs"); return; }
+    if (field === "content") { onNavigate("carte"); return; }
+    const ref = field === "offer.certification" ? "offer.certification.label" : field;
+    const group = FIELDS.find((f) => f.ref === field)?.group ?? (field.startsWith("offer.certification") || field === "offer.recognition" ? GROUPS[1] : GROUPS[0]);
+    setOpenGroups((s) => new Set([...s, group]));
+    // le groupe doit être déplié avant que le champ puisse recevoir le focus
+    setTimeout(() => { const el = document.getElementById(idOf(ref)); if (el) { el.scrollIntoView({ block: "center" }); (el as HTMLElement).focus({ preventScroll: true }); } }, 30);
+  }
+
+  function print(draft: boolean) {
+    document.body.classList.add("printing");
+    setNote(draft ? "Impression d'un brouillon : les mentions manquantes y figurent en « À compléter »." : "Impression du document à diffuser.");
+    const done = () => { document.body.classList.remove("printing"); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    window.print();
+  }
+
+  const value = (ref: string): string => {
+    if (ref.startsWith("org.")) return (org as Record<string, string | undefined>)[ref.slice(4)] ?? "";
+    return String((o as Record<string, unknown>)[ref.slice(6)] ?? "");
+  };
+  const change = (ref: string, v: string | boolean) => {
+    if (ref.startsWith("org.")) onOrg({ [ref.slice(4)]: v as string } as Partial<Organization>);
+    else onOffer({ [ref.slice(6)]: v } as Partial<Offer>);
+  };
+  const missing = (g: string) => FIELDS.filter((f) => f.group === g && f.kind !== "check").filter((f) => !value(f.ref).trim()).length;
+
+  const input = (f: Field) => f.kind === "check" ? (
+    <label key={f.ref} className="f inline"><input id={idOf(f.ref)} type="checkbox" checked={o.noPrerequisites === true} onChange={(e) => change(f.ref, e.target.checked)} /> {f.label}</label>
+  ) : (
+    <label key={f.ref} className="f">{f.label}{f.hint && <span className="hint">{f.hint}</span>}
+      {f.kind === "area"
+        ? <textarea id={idOf(f.ref)} value={value(f.ref)} onChange={(e) => change(f.ref, e.target.value)} rows={2} />
+        : <input id={idOf(f.ref)} type={f.kind === "date" ? "date" : "text"} value={value(f.ref)} onChange={(e) => change(f.ref, e.target.value)} autoComplete="off" />}
+    </label>
+  );
+
+  return (
+    <div className="prog">
+      <p className="meta">Le document est produit à partir de votre projet. Ce qui manque s'affiche en rose dans le document et dans la liste : un clic vous amène au champ à remplir. L'atelier signale ce qui manque ; il ne dit jamais « conforme » : c'est l'auditeur qui apprécie.</p>
+      <div className="seg" role="tablist" aria-label="Document">
+        <button type="button" role="tab" aria-selected={kind === "programme"} onClick={() => setKind("programme")}>Programme (public)</button>
+        <button type="button" role="tab" aria-selected={kind === "syllabus"} onClick={() => setKind("syllabus")}>Syllabus (pédagogique)</button>
+      </div>
+      <div className="prog-cols">
+        <div className="prog-side">
+          <section className="card prog-sum" aria-labelledby="h-mentions">
+            <h3 id="h-mentions">Mentions renseignées : {ok} sur {mentions.length}</h3>
+            <div className="pc-track" aria-hidden="true"><i style={{ width: `${(100 * ok) / mentions.length}%` }} /></div>
+            <p className="meta" role="status" aria-live="polite">{ready ? "Toutes les mentions de la liste sont renseignées. La conformité reste appréciée par l'auditeur." : `${mentions.length - ok} mention(s) à renseigner avant de diffuser. Un brouillon reste imprimable, avec des encadrés « À compléter ».`}</p>
+            <div className="row">
+              <button type="button" className="secondary" onClick={() => print(true)}>Imprimer un brouillon (PDF)</button>
+              <button type="button" disabled={!ready} onClick={() => print(false)}>Imprimer pour diffusion (PDF)</button>
+            </div>
+            <p className="meta">{note || "Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF ». Le fichier Word viendra avec l'export dans l'application."}</p>
+          </section>
+          <section className="card" aria-labelledby="h-liste">
+            <h3 id="h-liste">Liste des mentions et leur source</h3>
+            <ul className="ml">
+              {mentions.map((m) => (
+                <li key={m.n}>
+                  <span className={`chip s-${m.state}`}>{STATE_TEXT[m.state]}</span>
+                  <span>{m.state !== "ok" ? (m.field ? <a href={`#${idOf(m.field)}`} onClick={(e) => { e.preventDefault(); focusField(m.field!); }}>{m.label}</a> : <>{m.label}{m.detail ? <span className="meta"> ({m.detail})</span> : null}</>) : m.label}</span>
+                  <span className="src">{m.source}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="meta">Sources : RNQ = référentiel national qualité V10 (indicateur n°) ; CT = Code du travail. Les exemples de preuves du guide ne sont pas des pièces obligatoires.</p>
+          </section>
+          {GROUPS.map((g) => (
+            <details key={g} className="grp" open={openGroups.has(g)} onToggle={(e) => { const open = (e.currentTarget as HTMLDetailsElement).open; setOpenGroups((s) => { const n = new Set(s); if (open) n.add(g); else n.delete(g); return n; }); }}>
+              <summary><span>{g}</span><span className="meta">{missing(g) + (g === GROUPS[1] && !o.recognition ? 1 : 0)} à remplir</span></summary>
+              <div className="in">
+                {FIELDS.filter((f) => f.group === g).map(input)}
+                {g === GROUPS[1] && (
+                  <>
+                    <label className="f">Type de reconnaissance de la formation délivrée
+                      <select id={idOf("offer.recognition")} value={o.recognition ?? ""} onChange={(e) => onOffer({ recognition: (e.target.value || undefined) as Offer["recognition"] })}>
+                        <option value="">Choisir…</option>
+                        <option value="none">Aucune reconnaissance particulière</option>
+                        <option value="attestation">Attestation de fin de formation</option>
+                        <option value="rncp">Certification inscrite au RNCP</option>
+                        <option value="rs">Certification inscrite au RS</option>
+                      </select>
+                    </label>
+                    {certNeeded && CERT_FIELDS.map((k) => (
+                      <label key={k} className="f">{CERT_LABELS[k]}
+                        <input id={idOf(`offer.certification.${k}`)} type="text" value={o.certification?.[k] ?? ""} autoComplete="off"
+                          onChange={(e) => onOffer({ certification: { ...(o.certification ?? {}), [k]: e.target.value } })} />
+                      </label>
+                    ))}
+                  </>
+                )}
+              </div>
+            </details>
+          ))}
+        </div>
+        <div className="prog-view"><div className="paper"><ProgrammeDocument data={data} org={org} kind={kind} onGap={focusField} /></div></div>
+      </div>
+      {mounted && createPortal(<div id="print-root">{!ready && <p className="print-draft">BROUILLON : des mentions restent à renseigner.</p>}<ProgrammeDocument data={data} org={org} kind={kind} /></div>, document.body)}
+    </div>
+  );
+}

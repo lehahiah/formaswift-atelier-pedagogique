@@ -13,6 +13,7 @@ export const ProjectDataSchema = ProjectDataSchemaMini;
 export const EnvelopeSchema = EnvelopeSchemaMini;
 
 export type Project = z.infer<typeof ProjectSchemaMini>;
+export type Offer = NonNullable<Project["offer"]>;
 export type ProjectData = z.infer<typeof ProjectDataSchemaMini>;
 export type Envelope = z.infer<typeof EnvelopeSchemaMini>;
 export type Activity = ProjectData["entities"]["activities"][number];

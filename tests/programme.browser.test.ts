@@ -1,0 +1,171 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Page } from "playwright";
+import { collapseParcours, createProject, download, fresh, goSpace, openExample, projectId, savedData, startApp, type App } from "./app-helpers.ts";
+
+let app: App;
+beforeAll(async () => { app = await startApp(); }, 60000);
+afterAll(async () => { await app?.close(); });
+
+const openAll = (p: Page) => p.evaluate(() => document.querySelectorAll(".prog details.grp").forEach((d) => { (d as HTMLDetailsElement).open = true; }));
+const fillAll = async (p: Page) => {
+  await openAll(p);
+  const v: Record<string, string> = {
+    "offer-prerequisites": "Aucun prérequis de diplôme", "offer-accessDelay": "15 jours", "offer-financing": "Plan de développement des compétences", "offer-price": "1 200 € HT (fictif)",
+    "offer-sanction": "Attestation de fin de formation", "offer-modalitiesText": "Présentiel, en groupe", "offer-trainers": "Alex Bernard, titre fictif", "offer-schedule": "9 h à 11 h", "offer-groupSize": "6 à 12",
+    "offer-results": "Satisfaction 4,6 sur 5 (fictif)", "offer-updatedOn": "2026-12-01", "offer-refPedagogical": "Alex Bernard", "offer-refAdministrative": "Camille Martin",
+    "org-contact": "Camille Martin, 04 00 00 00 00 (fictif)", "org-handicap": "Référent handicap : Sam Durand (fictif)", "org-rules": "Règlement remis avant l'inscription (fictif)",
+  };
+  for (const [id, val] of Object.entries(v)) await p.locator(`#f-${id}`).fill(val);
+  await p.locator("#f-offer-recognition").selectOption("attestation");
+};
+const stateOf = (p: Page, label: string) => p.locator("ul.ml li", { hasText: label }).first().locator(".chip").textContent();
+const pdfText = async (p: Page): Promise<{ text: string; pages: number }> => {
+  await p.emulateMedia({ media: "print" });
+  const buf = await p.pdf({ preferCSSPageSize: true });
+  await p.emulateMedia({ media: "screen" });
+  const dir = mkdtempSync(join(tmpdir(), "prog-")); const f = join(dir, "doc.pdf"); writeFileSync(f, buf);
+  const text = execFileSync("pdftotext", ["-layout", f, "-"], { encoding: "utf8" });
+  return { text, pages: (text.match(/\f/g) ?? []).length };
+};
+
+describe("G2-22 programme de formation et syllabus", () => {
+  it("l'espace Export propose le programme : 19 mentions avec leur source, ce qui manque en rose, le document en aperçu", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await p.waitForSelector("#h-prog");
+    expect(await p.locator("ul.ml li").count()).toBe(19);
+    expect(await p.locator("#h-mentions").textContent()).toMatch(/Mentions renseignées : \d+ sur 19/);
+    expect(await stateOf(p, "Objectifs")).toBe("Présent");
+    expect(await stateOf(p, "Tarif")).toBe("Manquant");
+    expect(await p.locator("ul.ml li", { hasText: "Tarif" }).locator(".src").textContent()).toContain("CT L6353-8");
+    expect(await p.locator(".paper a.gap").count()).toBeGreaterThan(5);
+    expect(await p.getByRole("button", { name: "Imprimer pour diffusion (PDF)" }).isDisabled()).toBe(true);
+    expect(await p.getByRole("button", { name: "Imprimer un brouillon (PDF)" }).isEnabled()).toBe(true);
+  });
+
+  it("un clic sur une mention manquante, ou sur l'encadré rose du document, déplie le groupe et met le focus sur le champ", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await p.locator("ul.ml li", { hasText: "Tarif" }).getByRole("link").click();
+    await expect.poll(() => p.evaluate(() => document.activeElement?.id)).toBe("f-offer-price");
+    await p.locator(".paper a.gap", { hasText: "financement" }).click();
+    await expect.poll(() => p.evaluate(() => document.activeElement?.id)).toBe("f-offer-financing");
+  });
+
+  it("saisir une mention l'enregistre dans le projet (fiche de l'offre), la fait passer à « Présent » et la place dans le document ; elle survit au rechargement", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await openAll(p);
+    const before = Number((await p.locator("#h-mentions").textContent())!.match(/: (\d+) sur/)![1]!);
+    await p.locator("#f-offer-price").fill("1 200 € HT par stagiaire");
+    expect(await stateOf(p, "Tarif")).toBe("Présent");
+    expect(await p.locator(".paper").textContent()).toContain("1 200 € HT par stagiaire");
+    expect(Number((await p.locator("#h-mentions").textContent())!.match(/: (\d+) sur/)![1]!)).toBe(before + 1);
+    await expect.poll(async () => (await savedData(p, projectId(p))).project.offer?.price, { timeout: 8000 }).toBe("1 200 € HT par stagiaire");
+    await p.reload(); await p.waitForSelector("#h-prog");
+    expect(await stateOf(p, "Tarif")).toBe("Présent");
+  });
+
+  it("certification RNCP ou RS : six champs, mention « Partiel » tant qu'il en manque, « Présent » quand tous sont renseignés ; absence de certification possible", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await openAll(p);
+    expect(await p.locator("#f-offer-certification-label").count()).toBe(0);
+    await p.locator("#f-offer-recognition").selectOption("rncp");
+    expect(await p.locator("input[id^=f-offer-certification-]").count()).toBe(6);
+    await p.locator("#f-offer-certification-label").fill("Titre fictif");
+    expect(await stateOf(p, "reconnaissance")).toBe("Partiel");
+    for (const [k, v] of [["code", "RNCP00000"], ["certifier", "Certificateur fictif"], ["level", "Niveau 4"], ["registeredOn", "2024-01-01"], ["nextSteps", "Aucune poursuite d'études"]] as [string, string][]) await p.locator(`#f-offer-certification-${k}`).fill(v);
+    expect(await stateOf(p, "reconnaissance")).toBe("Présent");
+    await p.locator("#f-offer-recognition").selectOption("none");
+    expect(await stateOf(p, "reconnaissance")).toBe("Présent");
+    expect(await p.locator(".paper").textContent()).toContain("Aucune reconnaissance particulière");
+  });
+
+  it("l'organisme est saisi une seule fois : contact, accessibilité et règlement intérieur servent tous les projets, sans entrer dans leur fichier JSON", async () => {
+    const p = await fresh(app);
+    await createProject(p, "Projet A", "export");
+    await openAll(p);
+    expect(await stateOf(p, "Contacts")).toBe("Manquant");
+    await p.locator("#f-org-contact").fill("Relations stagiaires : 04 00 00 00 00 (fictif)");
+    expect(await stateOf(p, "Contacts")).toBe("Présent");
+    // un second projet reprend la fiche de l'organisme
+    await p.goto(new URL("/", p.url()).href);
+    await p.getByLabel("Titre du projet").fill("Projet B");
+    await p.getByRole("button", { name: "Créer le projet" }).click();
+    await p.waitForURL(/\/projet\/\?id=/); await collapseParcours(p);
+    await goSpace(p, "export");
+    expect(await stateOf(p, "Contacts")).toBe("Présent");
+    expect(await p.locator(".paper").textContent()).toContain("Relations stagiaires : 04 00 00 00 00 (fictif)");
+    const json = await download(p, () => p.getByRole("button", { name: "Exporter en JSON" }).click());
+    expect(json).not.toContain("Relations stagiaires");
+  });
+
+  it("toutes les mentions renseignées : l'impression pour diffusion s'active, sans jamais afficher « conforme » comme verdict", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await fillAll(p);
+    expect(await p.locator("#h-mentions").textContent()).toContain("19 sur 19");
+    expect(await p.locator("[role=status]", { hasText: "Toutes les mentions" }).first().textContent()).toContain("La conformité reste appréciée par l'auditeur");
+    expect(await p.getByRole("button", { name: "Imprimer pour diffusion (PDF)" }).isEnabled()).toBe(true);
+    expect(await p.locator(".paper a.gap").count()).toBe(0);
+  });
+
+  it("syllabus : marche de Bloom de chaque objectif, plan développé, alignement objectifs, activités et évaluations, référents", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await p.getByRole("tab", { name: /Syllabus/ }).click();
+    expect(await p.locator("ul.ml li").count()).toBe(8);
+    const doc = await p.locator(".paper").textContent();
+    expect(doc).toContain("Marche 4 · Analyser");
+    expect(doc).toContain("Marche 2 · Comprendre");
+    expect(doc).toContain("Plan développé");
+    expect(doc).toContain("Alignement objectifs, activités, évaluations");
+    expect(doc).toContain("Classe les faits sans attribuer d’intention");
+    expect(await p.locator(".paper table").count()).toBe(2);
+  });
+
+  it("PDF : seul le document est imprimé, avec le copyright en pied de chaque page et les mentions manquantes en « À compléter » pour un brouillon", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await p.evaluate(() => { (window as any).__printed = 0; window.print = () => { (window as any).__printed++; }; });
+    await p.getByRole("button", { name: "Imprimer un brouillon (PDF)" }).click();
+    expect(await p.evaluate(() => (window as any).__printed)).toBe(1);
+    expect(await p.evaluate(() => document.body.classList.contains("printing"))).toBe(true);
+    const { text, pages } = await pdfText(p);
+    expect(text).toContain("Exemple : Gérer un désaccord professionnel");
+    expect(text).toContain("À compléter");
+    expect(text).toContain("BROUILLON");
+    expect(text).toContain("Distinguer faits et interprétations");
+    expect(text).not.toContain("Nouveau projet"); // pas de barre latérale
+    expect(text).not.toContain("Parcours :");      // pas de parcours
+    expect((text.match(/© 2026 FormaSwift, www\.formaswift\.com\. Tous droits réservés\./g) ?? []).length).toBeGreaterThanOrEqual(pages);
+    await p.evaluate(() => document.body.classList.remove("printing"));
+  });
+
+  it("PDF pour diffusion : aucun « À compléter » ni mention de brouillon dans le document imprimé", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await fillAll(p);
+    await p.evaluate(() => { (window as any).__printed = 0; window.print = () => { (window as any).__printed++; }; });
+    await p.getByRole("button", { name: "Imprimer pour diffusion (PDF)" }).click();
+    expect(await p.evaluate(() => (window as any).__printed)).toBe(1);
+    const { text } = await pdfText(p);
+    expect(text).toContain("1 200 € HT (fictif)");
+    expect(text).toContain("Camille Martin, 04 00 00 00 00 (fictif)"); // fiche de l'organisme reprise
+    expect(text).not.toContain("À compléter");
+    expect(text).not.toContain("BROUILLON");
+    await p.evaluate(() => document.body.classList.remove("printing"));
+  });
+
+  it("téléphone : l'espace Export tient dans l'écran, sans défilement horizontal", async () => {
+    const p = await fresh(app, { width: 390, height: 800, touch: true });
+    await openExample(p, "export");
+    await p.waitForSelector("#h-prog");
+    expect(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+});

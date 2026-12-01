@@ -18,7 +18,21 @@ const Str1 = z.string().check(z.minLength(1));
 const Tri = z.nullable(z.boolean());
 const opt = z.optional;
 
-export const ProjectSchemaMini = z.object({ id: Id, title: Str1, need: opt(z.string()), audience: opt(z.string()), durationTargetMin: opt(Minutes), internalNote: opt(z.string()) });
+/** Fiche de l'offre (programme et syllabus, G2-22) : champs facultatifs et additifs, un fichier sans ce bloc reste valide. Textes libres : aucune règle métier n'est imposée ici. */
+export const RECOGNITIONS = ["none", "attestation", "rncp", "rs"] as const;
+const CertificationSchema = z.object({
+  label: opt(z.string()), code: opt(z.string()), certifier: opt(z.string()), level: opt(z.string()), registeredOn: opt(z.string()), nextSteps: opt(z.string()),
+});
+export const OfferSchemaMini = z.object({
+  prerequisites: opt(z.string()), noPrerequisites: opt(z.boolean()),
+  recognition: opt(z.enum(RECOGNITIONS)), certification: opt(CertificationSchema),
+  financing: opt(z.string()), price: opt(z.string()), accessDelay: opt(z.string()), sanction: opt(z.string()),
+  trainers: opt(z.string()), schedule: opt(z.string()), groupSize: opt(z.string()), results: opt(z.string()), updatedOn: opt(z.string()),
+  refPedagogical: opt(z.string()), refAdministrative: opt(z.string()),
+  /** À défaut de déroulé détaillé dans le projet : textes saisis à la main, utilisés seulement si les données du projet ne suffisent pas. */
+  durationText: opt(z.string()), modalitiesText: opt(z.string()), methodsText: opt(z.string()), evaluationText: opt(z.string()),
+});
+export const ProjectSchemaMini = z.object({ id: Id, title: Str1, need: opt(z.string()), audience: opt(z.string()), durationTargetMin: opt(Minutes), internalNote: opt(z.string()), offer: opt(OfferSchemaMini) });
 const NodeSchema = z.object({ id: Id, label: Str1, type: opt(z.enum(["competence", "composante", "savoir", "savoir-faire", "comportement", "objectif", "prerequis"])) });
 const NodeRelationSchema = z.object({ sourceId: Id, targetId: Id, type: z.enum(["decompose", "requires", "contributes"]), justification: opt(z.string()) });
 const ObjectiveSchema = z.object({ id: Id, label: Str1, nodeIds: Ids });

@@ -1,6 +1,6 @@
 # Mentions du programme de formation et du syllabus (G2-22)
 
-Date : 01/12/2026. Statut : **brouillon de travail, à relire par la direction**. Rédigé à partir des textes lus pendant cette session, sans interprétation juridique au-delà de ce qui est cité.
+Date : 01/12/2026. Statut : **liste validée par la direction le 01/12/2026** (liste des 19 mentions, fiche de l'organisme saisie une seule fois, contenu du syllabus). Les points « à vérifier » restent ouverts. Rédigé à partir des textes lus pendant cette session, sans interprétation juridique au-delà de ce qui est cité.
 
 ## Sources lues (et leur portée)
 | Code | Source | Statut |
