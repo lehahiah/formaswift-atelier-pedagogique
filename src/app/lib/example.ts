@@ -3,7 +3,7 @@ import { buildView, flatten } from "../../domain/mindmap/model";
 import fixture from "../../../fixtures/T01_fixture.json";
 
 /** Exemple affiché à chaque étape du parcours : tiré de l'exemple « Gérer un désaccord professionnel », jamais copié dans les projets. */
-export type StepKey = "fiche" | "carte" | "objectifs" | "controles" | "export";
+export type StepKey = "fiche" | "carte" | "objectifs" | "activites" | "controles" | "export";
 export interface StepExample { title: string; lines: string[]; note: string }
 
 let cache: ProjectData | null = null;
@@ -29,6 +29,12 @@ export function stepExample(key: StepKey): StepExample {
         title: "Exemple d'objectifs",
         lines: d.entities.objectives.map((o) => { const b = bloomLevelOf(o.label); return `${o.label}${b ? ` (marche ${b.level}, ${b.name})` : ""}`; }),
         note: "Un verbe d'action observable, puis ce que l'apprenant fait. Le bouton « Choisir un verbe » vous aide.",
+      };
+    case "activites":
+      return {
+        title: "Exemple de déroulé",
+        lines: [...d.entities.sequences.map((q) => `${q.title} : ${d.entities.activities.filter((a) => a.sequenceId === q.id).map((a) => `${a.title}${a.durationMin === null ? "" : ` (${a.durationMin} min)`}`).join(" ; ")}`), `Évaluations : ${d.entities.criteria.map((c) => c.label).join(" ; ")}`],
+        note: "Chaque activité a une durée, un format (théorique, groupe, individuel, mise en situation), un lieu et les objectifs qu'elle travaille.",
       };
     case "controles":
       return {

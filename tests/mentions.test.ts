@@ -20,7 +20,7 @@ describe("G2-22 mentions du programme et du syllabus", () => {
     expect(state(d, 2)).toBe("ok");   // objectifs
     expect(state(d, 13)).toBe("ok");  // contenu
     expect(state(d, 4)).toBe("ok");   // durée : toutes connues
-    expect(state(d, 10)).toBe("ok");  // méthodes : activités présentes
+    expect(state(d, 10)).toBe("missing");  // méthodes : les activités n'ont pas de format
     expect(state(d, 5)).toBe("missing"); // lieu et synchronisation inconnus : rien n'est supposé
     expect(state(d, 11)).toBe("partial"); // évaluation connue, sanction éventuelle non indiquée
     expect(state(d, 8)).toBe("missing"); // tarif
@@ -64,7 +64,7 @@ describe("G2-22 mentions du programme et du syllabus", () => {
 
   it("toutes les mentions renseignées : « prêt à relire », jamais « conforme »", () => {
     const d = withOffer(example(), {
-      prerequisites: "Aucun", recognition: "attestation", financing: "Plan de développement des compétences", price: "1 200 € HT", accessDelay: "15 jours", sanction: "Attestation",
+      prerequisites: "Aucun", methodsText: "Apports et simulations", recognition: "attestation", financing: "Plan de développement des compétences", price: "1 200 € HT", accessDelay: "15 jours", sanction: "Attestation",
       modalitiesText: "Présentiel, groupe", trainers: "A. Bernard, titre", schedule: "9 h à 11 h", groupSize: "6 à 12", results: "Satisfaction 4,6/5", updatedOn: "2026-12-01",
       refPedagogical: "A. Bernard", refAdministrative: "C. Martin",
     });

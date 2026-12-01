@@ -8,6 +8,7 @@ import { MindMapEditor } from "../components/MindMapEditor";
 import { ObjectivesEditor } from "../components/ObjectivesEditor";
 import { ParcoursWidget } from "../components/ParcoursWidget";
 import { ProgrammeEditor } from "../components/ProgrammeEditor";
+import { ScenarioEditor } from "../components/ScenarioEditor";
 import { loadOrganization, saveOrganization } from "../../storage/organization";
 import { downloadText, formatDate, noteExport, noteSaveSafe, reminderFor, safeFilename } from "../lib/home";
 
@@ -15,7 +16,7 @@ const HISTORY_LIMIT = 100;
 
 /** Espaces de travail du projet : une page à la fois, adressable par le fragment d'URL (#carte). */
 const SPACES = [
-  ["vue", "Vue d'ensemble"], ["fiche", "Fiche"], ["carte", "Carte"], ["objectifs", "Objectifs"], ["controles", "Contrôles"], ["export", "Export"],
+  ["vue", "Vue d'ensemble"], ["fiche", "Fiche"], ["carte", "Carte"], ["objectifs", "Objectifs"], ["activites", "Activités"], ["controles", "Contrôles"], ["export", "Export"],
 ] as const;
 type Space = (typeof SPACES)[number][0];
 const ICONS: Record<Space, string> = {
@@ -23,6 +24,7 @@ const ICONS: Record<Space, string> = {
   fiche: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7",
   carte: "M7.5 12H12c2 0 3-6 4.5-6M12 12c2 0 3 6 4.5 6M2.5 12a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M16.5 6a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M16.5 18a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0",
   objectifs: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M10.800 12a1.200 1.200 0 1 0 2.400 0a1.200 1.200 0 1 0-2.400 0",
+  activites: "M4 6h16M4 12h10M4 18h13M19 10l2 2-2 2",
   controles: "M12 3l9 16H3zM12 10v4M12 17v.5",
   export: "M12 3v12M7 10l5 5 5-5M4 20h16",
 };
@@ -218,15 +220,16 @@ function Project() {
   const nObj = live.entities.objectives.length;
   const linked = live.entities.objectives.filter((o) => o.nodeIds.length > 0).length;
   const target = (code: string): Space => (/OBJECTIF|GRAIN/.test(code) ? "objectifs" : "controles");
-  const steps: { key: "fiche" | "carte" | "objectifs" | "controles" | "export"; label: string; hint: string; done: boolean }[] = [
+  const steps: { key: "fiche" | "carte" | "objectifs" | "activites" | "controles" | "export"; label: string; hint: string; done: boolean }[] = [
     { key: "fiche", label: "Décrire le besoin", hint: "Le besoin et le public, en quelques lignes.", done: Boolean(live.project.need) },
     { key: "carte", label: "Cartographier les compétences", hint: "Décomposer la situation visée en branches.", done: live.entities.nodes.length > 1 },
     { key: "objectifs", label: "Rédiger les objectifs", hint: "Un verbe d'action observable pour chacun.", done: nObj > 0 },
+    { key: "activites", label: "Construire le déroulé", hint: "Séquences, activités, évaluations et critères.", done: live.entities.activities.length > 0 },
     { key: "controles", label: "Relire les contrôles", hint: "Des conseils, rien ne bloque.", done: nObj > 0 && warnings.length === 0 },
     { key: "export", label: "Sauvegarder (export JSON)", hint: "Le fichier est votre vraie sauvegarde.", done: exported },
   ];
   const stepDone = (k: Space) => steps.some((x) => x.key === k && x.done);
-  const counts: Partial<Record<Space, number>> = { carte: live.entities.nodes.length, objectifs: nObj, controles: warnings.length };
+  const counts: Partial<Record<Space, number>> = { carte: live.entities.nodes.length, objectifs: nObj, activites: live.entities.activities.length, controles: warnings.length };
   const Meter = ({ label, n, d }: { label: string; n: number; d: number }) => (
     <div className="card meter"><span className="lbl">{label}</span><span className="big">{d === 0 ? "Pas encore" : `${n} sur ${d}`}</span><div className="track" aria-hidden="true"><i style={{ width: `${pc(n, d)}%` }} /></div></div>
   );
@@ -330,6 +333,13 @@ function Project() {
             <h2 id="h-objectifs" tabIndex={-1}>Objectifs et grains</h2>
             <ObjectivesEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} {...undoProps}
               focusObjectiveId={focusObjective} onFocused={() => setFocusObjective(null)} />
+          </section>
+        )}
+
+        {space === "activites" && (
+          <section className="card" aria-labelledby="h-activites">
+            <h2 id="h-activites" tabIndex={-1}>Déroulé de la formation</h2>
+            <ScenarioEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} {...undoProps} />
           </section>
         )}
 

@@ -11,10 +11,10 @@ const hash = (p: Page) => new URL(p.url()).hash;
 const noHScroll = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 describe("G2-15 navigation par espaces (menu à gauche, une page à la fois)", () => {
-  it("un nouveau projet s'ouvre sur la vue d'ensemble ; le menu a six espaces et marque la page courante", async () => {
+  it("un nouveau projet s'ouvre sur la vue d'ensemble ; le menu a sept espaces et marque la page courante", async () => {
     const p = await fresh(app);
     await createProject(p, "Navigation", "vue");
-    expect((await menu(p).locator("a").allTextContents()).map((t) => t.replace(/\d+$/, "").trim())).toEqual(["Vue d'ensemble", "Fiche", "Carte", "Objectifs", "Contrôles", "Export"]);
+    expect((await menu(p).locator("a").allTextContents()).map((t) => t.replace(/\d+$/, "").trim())).toEqual(["Vue d'ensemble", "Fiche", "Carte", "Objectifs", "Activités", "Contrôles", "Export"]);
     expect(await menu(p).locator("a[aria-current=page]").textContent()).toContain("Vue d'ensemble");
     expect(await p.locator("section.card").count()).toBeGreaterThan(0);
     // un seul espace affiché à la fois
@@ -84,9 +84,9 @@ describe("G2-15 navigation par espaces (menu à gauche, une page à la fois)", (
     const p = await fresh(app);
     await createProject(p, "Parcours", "vue");
     const w = p.locator("aside.parcours");
-    expect(await w.locator(".pc-pill").textContent()).toContain("Parcours : 0 sur 5");
+    expect(await w.locator(".pc-pill").textContent()).toContain("Parcours : 0 sur 6");
     await w.locator(".pc-pill").click();
-    expect(await w.locator("ol.pc-steps li").count()).toBe(5);
+    expect(await w.locator("ol.pc-steps li").count()).toBe(6);
     expect(await w.locator("li[data-state=now] .pc-label").textContent()).toBe("Décrire le besoin");
     expect(await w.locator("li[data-state=now] .pc-go").getAttribute("aria-current")).toBe("step");
     // il suit l'utilisateur dans tous les espaces
@@ -99,7 +99,7 @@ describe("G2-15 navigation par espaces (menu à gauche, une page à la fois)", (
     await expect.poll(() => w.locator("li").first().getAttribute("data-state"), { timeout: 5000 }).toBe("done");
     expect(await w.locator("li[data-state=done] .pc-label").evaluate((e) => getComputedStyle(e).textDecorationLine)).toBe("line-through");
     expect(await w.locator("li[data-state=now] .pc-label").textContent()).toBe("Cartographier les compétences");
-    expect(await w.locator(".pc-pill").textContent()).toContain("Parcours : 1 sur 5");
+    expect(await w.locator(".pc-pill").textContent()).toContain("Parcours : 1 sur 6");
     expect(await p.locator("nav.pnav-side a", { hasText: "Fiche" }).locator(".tick").count()).toBe(1); // coche dans le menu
   });
 
@@ -122,7 +122,7 @@ describe("G2-15 navigation par espaces (menu à gauche, une page à la fois)", (
     const w = p.locator("aside.parcours");
     await w.locator(".pc-pill").click();
     const before = await savedData(p, projectId(p));
-    const expected: [number, string][] = [[0, "Conduire un échange constructif"], [1, "Gérer un désaccord professionnel"], [2, "Distinguer faits et interprétations"], [3, "rien ne bloque"], [4, "gerer-un-desaccord-professionnel.json"]];
+    const expected: [number, string][] = [[0, "Conduire un échange constructif"], [1, "Gérer un désaccord professionnel"], [2, "Distinguer faits et interprétations"], [3, "Positionnement et analyse"], [4, "rien ne bloque"], [5, "gerer-un-desaccord-professionnel.json"]];
     for (const [i, text] of expected) {
       await w.locator("ol.pc-steps li").nth(i).getByRole("button", { name: "Voir un exemple" }).click();
       await p.locator("dialog[open]").waitFor();
@@ -160,7 +160,7 @@ describe("G2-15 navigation par espaces (menu à gauche, une page à la fois)", (
     const box = await menu(p).boundingBox();
     expect(box!.y + box!.height).toBeGreaterThan(790);
     expect(box!.width).toBeGreaterThan(380);
-    for (const s of ["vue", "fiche", "carte", "objectifs", "controles", "export"] as const) {
+    for (const s of ["vue", "fiche", "carte", "objectifs", "activites", "controles", "export"] as const) {
       await menu(p).locator(`a[href="#${s}"]`).tap();
       await p.waitForFunction((h) => window.location.hash === `#${h}`, s);
       expect(await noHScroll(p), `défilement horizontal dans ${s}`).toBe(true);

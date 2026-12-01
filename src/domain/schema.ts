@@ -5,9 +5,9 @@
 import type * as z from "zod/mini";
 import { EnvelopeSchemaMini, ProjectDataSchemaMini, ProjectSchemaMini } from "./schema-mini.ts";
 import { SCHEMA_VERSION } from "./version.ts";
-import { INTERVENTION_CATEGORIES, INTERVENTION_UNITS, LOCATIONS, SITUATIONS, SUPPORT_FUNCTIONS, SYNCHRONIZATIONS } from "./constants.ts";
+import { ACTIVITY_FORMATS, INTERVENTION_CATEGORIES, INTERVENTION_UNITS, LOCATIONS, SITUATIONS, SUPPORT_FUNCTIONS, SYNCHRONIZATIONS } from "./constants.ts";
 
-export { SCHEMA_VERSION, INTERVENTION_CATEGORIES, INTERVENTION_UNITS, LOCATIONS, SITUATIONS, SUPPORT_FUNCTIONS, SYNCHRONIZATIONS };
+export { SCHEMA_VERSION, ACTIVITY_FORMATS, INTERVENTION_CATEGORIES, INTERVENTION_UNITS, LOCATIONS, SITUATIONS, SUPPORT_FUNCTIONS, SYNCHRONIZATIONS };
 export const ProjectSchema = ProjectSchemaMini;
 export const ProjectDataSchema = ProjectDataSchemaMini;
 export const EnvelopeSchema = EnvelopeSchemaMini;

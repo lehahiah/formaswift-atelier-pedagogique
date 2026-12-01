@@ -15,7 +15,7 @@ const fillAll = async (p: Page) => {
   await openAll(p);
   const v: Record<string, string> = {
     "offer-prerequisites": "Aucun prérequis de diplôme", "offer-accessDelay": "15 jours", "offer-financing": "Plan de développement des compétences", "offer-price": "1 200 € HT (fictif)",
-    "offer-sanction": "Attestation de fin de formation", "offer-modalitiesText": "Présentiel, en groupe", "offer-trainers": "Alex Bernard, titre fictif", "offer-schedule": "9 h à 11 h", "offer-groupSize": "6 à 12",
+    "offer-sanction": "Attestation de fin de formation", "offer-modalitiesText": "Présentiel, en groupe", "offer-methodsText": "Apports et simulations", "offer-trainers": "Alex Bernard, titre fictif", "offer-schedule": "9 h à 11 h", "offer-groupSize": "6 à 12",
     "offer-results": "Satisfaction 4,6 sur 5 (fictif)", "offer-updatedOn": "2026-12-01", "offer-refPedagogical": "Alex Bernard", "offer-refAdministrative": "Camille Martin",
     "org-contact": "Camille Martin, 04 00 00 00 00 (fictif)", "org-handicap": "Référent handicap : Sam Durand (fictif)", "org-rules": "Règlement remis avant l'inscription (fictif)",
   };
@@ -167,5 +167,69 @@ describe("G2-22 programme de formation et syllabus", () => {
     await openExample(p, "export");
     await p.waitForSelector("#h-prog");
     expect(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+});
+
+describe("G2-18 export Word depuis l'application", () => {
+  const unzipText = (file: string, part: string) => execFileSync("unzip", ["-p", file, part], { encoding: "utf8", maxBuffer: 1 << 26 }).replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, "");
+  const saveDownload = async (p: Page, click: () => Promise<void>) => {
+    const [dl] = await Promise.all([p.waitForEvent("download"), click()]);
+    const f = join(mkdtempSync(join(tmpdir(), "word-")), dl.suggestedFilename());
+    await dl.saveAs(f); return { file: f, name: dl.suggestedFilename() };
+  };
+
+  it("brouillon Word : fichier téléchargé, nom sans accent, mentions manquantes en « À compléter », copyright en pied de page", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await p.waitForSelector("#h-prog");
+    const { file, name } = await saveDownload(p, () => p.getByRole("button", { name: "Exporter un brouillon (Word)" }).click());
+    expect(name).toMatch(/^[A-Za-z0-9 _-]+\.docx$/);
+    expect(name).toContain("programme brouillon");
+    const t = unzipText(file, "word/document.xml");
+    expect(t).toContain("BROUILLON"); expect(t).toContain("À compléter : tarif");
+    expect(t).toContain("Distinguer faits et interprétations");
+    expect(unzipText(file, "word/footer1.xml")).toContain("© 2026 FormaSwift, www.formaswift.com. Tous droits réservés.");
+    expect(t).toContain("PROGRAMME DE FORMATION"); expect(t).toContain("BROUILLON"); // page de garde
+    expect((execFileSync("unzip", ["-l", file], { encoding: "utf8" }).match(/word\/media\//g) ?? []).length).toBeGreaterThanOrEqual(2); // fond de couverture et logo
+    expect(await p.locator("[role=status]", { hasText: "Fichier Word produit" }).count()).toBeGreaterThan(0);
+  });
+
+  it("« pour diffusion » : désactivé tant qu'il manque une mention ; une fois tout renseigné, le Word n'a plus aucun « À compléter » et reprend la fiche de l'organisme", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    expect(await p.getByRole("button", { name: "Exporter pour diffusion (Word)" }).isDisabled()).toBe(true);
+    await fillAll(p);
+    expect(await p.getByRole("button", { name: "Exporter pour diffusion (Word)" }).isEnabled()).toBe(true);
+    const { file } = await saveDownload(p, () => p.getByRole("button", { name: "Exporter pour diffusion (Word)" }).click());
+    const t = unzipText(file, "word/document.xml");
+    expect(t).not.toContain("À compléter"); expect(t).not.toContain("BROUILLON");
+    expect(t).toContain("1 200 € HT (fictif)"); expect(t).toContain("Camille Martin, 04 00 00 00 00 (fictif)");
+  });
+
+  it("syllabus Word : plan développé avec format, marche de Bloom, tableau d'alignement", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await p.getByRole("tab", { name: /Syllabus/ }).click();
+    const { file, name } = await saveDownload(p, () => p.getByRole("button", { name: "Exporter un brouillon (Word)" }).click());
+    expect(name).toContain("syllabus brouillon");
+    const t = unzipText(file, "word/document.xml");
+    expect(t).toContain("Marche 4 · Analyser"); expect(t).toContain("Plan développé"); expect(t).toContain("Alignement objectifs, activités, évaluations");
+    expect((execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8" }).match(/<w:tbl>/g) ?? []).length).toBe(2);
+  });
+});
+
+describe("G2-18 poids : la bibliothèque Word est chargée à la demande", () => {
+  it("absente au chargement de l'accueil et de l'espace Export, chargée seulement au clic sur « Exporter … (Word) »", async () => {
+    const p = await fresh(app);
+    const scripts: Promise<string>[] = [];
+    p.on("response", (r) => { if (r.url().endsWith(".js")) scripts.push(r.text().catch(() => "")); });
+    const hasDocx = async () => (await Promise.all(scripts)).some((t) => t.includes("word/document.xml"));
+    await openExample(p, "export");
+    await p.waitForSelector("#h-prog");
+    await p.waitForTimeout(500);
+    expect(await hasDocx()).toBe(false);
+    await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "Exporter un brouillon (Word)" }).click()]);
+    await p.waitForTimeout(300);
+    expect(await hasDocx()).toBe(true);
   });
 });
