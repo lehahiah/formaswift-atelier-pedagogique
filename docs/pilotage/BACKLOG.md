@@ -40,13 +40,13 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-16 | P1 | Suppression d'une variante, comparaison de variantes (hors G2-01) | G2-03 | T09 complet |
 
 | G2-17 | P1 | Carte de plus de 500 nœuds : virtualisation de l'arbre et de la liste « Déplacer sous » (non testé au-delà de 150) | G2-04 | mesures à 500 et 1000 nœuds |
-| G2-18 | P1 | Carte et exports Word, PDF dans l'application (aujourd'hui seulement en essais) | G2-05 | lot C |
+| G2-18 | P1 | Exports Word et PDF dans l'application. **Étape 1 faite (01/12)** : Word du programme et du syllabus, modèle de document commun à l'aperçu, au PDF et au Word, voir `reports/G2-18_RAPPORT.md`. Reste : dossier de conception (concepteur et apprenant) et carte dans les documents, page de garde, PDF balisé (G2-14) | G2-05 | lot C |
 | G2-19 | P1 | Persistance de l'historique d'annulation ; avertissement d'édition simultanée entre onglets | G2-04 | tests à deux onglets |
 
 | G2-20 | P1 | Essai des « + » et de la carte sur un téléphone réel (portrait et paysage) ; vérifier le seuil du conseil de rotation | G2-04b | constat sur appareil |
 | G2-21 | P1 | Carte : panneau du nœud sélectionné, barre d'outils allégée, sélection conservée entre espaces. **Accepté techniquement (30/11)**, voir `reports/G2-21_RAPPORT.md`. Reste : bandeau fixe de couverture, annulation globale en en-tête | G2-15 | maquette `SwzpcNSWeokxMgPx7SNqfc` |
 
-| G2-22 | P1 | **Syllabus et programme de formation**, avec les mentions obligatoires. **Étape 2 faite (01/12)** : fiche de l'offre et de l'organisme, 19 mentions et 8 éléments de syllabus avec sources, document en aperçu, impression ou PDF ; voir `reports/G2-22_RAPPORT.md`. Reste : **export Word** (base G2-18), modèle de données complet (intervenants nommés structurés, indicateurs calculés), règles CPF et OPCO, article R6353-1 à vérifier | G2-18, G2-01 | Word produit, mentions relues par la direction |
+| G2-22 | P1 | **Syllabus et programme de formation**, avec les mentions obligatoires. **Étape 2 faite (01/12)** : fiche de l'offre et de l'organisme, 19 mentions et 8 éléments de syllabus avec sources, document en aperçu, impression ou PDF ; voir `reports/G2-22_RAPPORT.md`. **Word fait (G2-18)**. Reste : modèle de données complet (intervenants nommés structurés, indicateurs calculés), règles CPF et OPCO, article R6353-1 à vérifier | G2-18, G2-01 | Word produit, mentions relues par la direction |
 | G2-23 | P1 | Présentation en plateforme, exemples cliquables, conseils contextuels. **Accepté techniquement (01/12)**, voir `reports/G2-23_RAPPORT.md` | G2-21 | maquette `PHtbCcs4xcrjoCEiEVk1KC` |
 | G2-24 | P1 | Taxonomie de Bloom interactive pour choisir le verbe d'action. **Accepté techniquement (01/12)**, contenu provisoire à relire, voir `reports/G2-24_RAPPORT.md` | G2-05 | maquette `JkmJPshbaDspeCrUyjjNtn` |
 | G2-25 | P1 | Enregistrer dans le projet les critères d'un objectif (critère de réussite, conditions, SMART, niveau de Bloom choisi) : champs absents du schéma `atelier-0.2` ; migration à prévoir | G2-24 | critères conservés, exportés, relus |

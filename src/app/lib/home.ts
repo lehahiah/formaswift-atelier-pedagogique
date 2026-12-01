@@ -1,5 +1,17 @@
 import { exportReminder } from "../../storage/store";
 
+/** Télécharge des octets comme fichier (navigateur). */
+export function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** Télécharge un texte comme fichier (navigateur). */
 export function downloadText(text: string, filename: string, type = "application/json"): void {
   const url = URL.createObjectURL(new Blob([text], { type }));

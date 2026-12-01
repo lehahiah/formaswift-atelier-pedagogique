@@ -8,6 +8,10 @@
 - Historique annuler et rétablir (100 étapes, en mémoire) qui ne défait jamais la fiche ; enregistrement différé (une rafale d'opérations donne une sauvegarde) ; ajout puis saisie de l'intitulé = une seule annulation.
 - Construction unique de l'application avant tous les tests de bout en bout (`vitest.config.ts`, `tests/global-build.ts`). 200 tests.
 
+## G2-18 étape 1 : 01/12/2026 (branche `g2/export-word`)
+- Export Word du programme et du syllabus (brouillon ou diffusion), généré dans le navigateur, bibliothèque chargée au clic ; modèle de document commun à l'aperçu, au PDF et au Word ; charte V1.4 dans le fichier ; polices Manrope copiées dans `public/fonts/`.
+- 333 tests. Rapport `reports/G2-18_RAPPORT.md`, décision DEC-G2-017. Exemples dans `reports/exemples/`.
+
 ## G2-28 : 01/12/2026 (branche `g2/activites`)
 - Espace Activités : séquences, activités (durée, format, lieu, objectifs), évaluations et critères, résumé en direct (durée, modalités, formats, couverture, mentions du programme). Champ `format` facultatif sur l'activité. Méthodes du programme tirées des formats.
 - 317 tests (10 de plus que 307, hors adaptations). Rapport `reports/G2-28_RAPPORT.md`, décision DEC-G2-016.

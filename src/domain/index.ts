@@ -14,3 +14,5 @@ export { BLOOM_LEVELS, SMART_HINTS, bloomLevelOf, composeObjective, findVerb, is
 export { programmeMentions, syllabusMentions, scenarioFacts, countOk, allMentionsPresent, CERT_FIELDS, type Mention, type MentionState, type Organization, type FieldRef } from "./mentions";
 
 export { ACTIVITY_FORMAT_LABELS, ACTIVITY_FORMAT_PLURALS, orderedScenario, addSequence, renameSequence, deleteSequence, addActivity, updateActivity, setActivityObjective, moveActivity, deleteActivity, addAssessment, setAssessmentActivity, setAssessmentObjective, addCriterion, renameCriterion, removeCriterion, deleteAssessment, type ActivityPatch } from "./scenario";
+
+export { programmeBlocks, blocksGaps, inlineText, COPYRIGHT, type Block, type Inline, type DocKind } from "./programme";

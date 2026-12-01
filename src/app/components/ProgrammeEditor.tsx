@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { allMentionsPresent, countOk, programmeMentions, syllabusMentions, CERT_FIELDS, type Mention, type Offer, type Organization, type ProjectData } from "../../domain";
 import { ProgrammeDocument, type DocKind } from "./ProgrammeDocument";
+import { exportProgrammeWord } from "../lib/word";
 
 type Field = { ref: string; label: string; kind: "text" | "area" | "date" | "check"; group: string; hint?: string };
 const GROUPS = ["Public et accès", "Reconnaissance", "Conditions", "Déroulé (si le projet ne le décrit pas encore)", "Organisation", "Résultats et mise à jour", "Syllabus", "Mon organisme (commun à tous vos projets)"] as const;
@@ -44,6 +45,7 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate }: {
   const [mounted, setMounted] = useState(false);
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(new Set([GROUPS[0]]));
   const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
   useEffect(() => setMounted(true), []);
   const o = data.project.offer ?? {};
   const mentions = useMemo<Mention[]>(() => (kind === "programme" ? programmeMentions(data, org) : syllabusMentions(data, org)), [data, org, kind]);
@@ -59,6 +61,13 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate }: {
     setOpenGroups((s) => new Set([...s, group]));
     // le groupe doit être déplié avant que le champ puisse recevoir le focus
     setTimeout(() => { const el = document.getElementById(idOf(ref)); if (el) { el.scrollIntoView({ block: "center" }); (el as HTMLElement).focus({ preventScroll: true }); } }, 30);
+  }
+
+  async function word(draft: boolean) {
+    setBusy(true);
+    try { const name = await exportProgrammeWord(data, org, kind, draft); setNote(`Fichier Word produit : ${name}.${draft ? " Les mentions manquantes y figurent en « À compléter »." : ""}`); }
+    catch (e) { setNote(`Le fichier Word n'a pas pu être produit : ${(e as Error).message}`); }
+    finally { setBusy(false); }
   }
 
   function print(draft: boolean) {
@@ -103,10 +112,14 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate }: {
             <div className="pc-track" aria-hidden="true"><i style={{ width: `${(100 * ok) / mentions.length}%` }} /></div>
             <p className="meta" role="status" aria-live="polite">{ready ? "Toutes les mentions de la liste sont renseignées. La conformité reste appréciée par l'auditeur." : `${mentions.length - ok} mention(s) à renseigner avant de diffuser. Un brouillon reste imprimable, avec des encadrés « À compléter ».`}</p>
             <div className="row">
-              <button type="button" className="secondary" onClick={() => print(true)}>Imprimer un brouillon (PDF)</button>
-              <button type="button" disabled={!ready} onClick={() => print(false)}>Imprimer pour diffusion (PDF)</button>
+              <button type="button" className="secondary" disabled={busy} onClick={() => void word(true)}>Exporter un brouillon (Word)</button>
+              <button type="button" disabled={!ready || busy} onClick={() => void word(false)}>Exporter pour diffusion (Word)</button>
             </div>
-            <p className="meta">{note || "Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF ». Le fichier Word viendra avec l'export dans l'application."}</p>
+            <div className="row">
+              <button type="button" className="secondary" onClick={() => print(true)}>Imprimer un brouillon (PDF)</button>
+              <button type="button" className="secondary" disabled={!ready} onClick={() => print(false)}>Imprimer pour diffusion (PDF)</button>
+            </div>
+            <p className="meta" role="status" aria-live="polite">{note || "Word : fichier à ouvrir et retoucher. PDF : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF »."}</p>
           </section>
           <section className="card" aria-labelledby="h-liste">
             <h3 id="h-liste">Liste des mentions et leur source</h3>
