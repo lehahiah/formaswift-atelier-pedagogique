@@ -40,9 +40,15 @@ export async function createProject(p: Page, title: string, space: keyof typeof 
   await p.getByRole("button", { name: "Créer le projet" }).click();
   await p.waitForURL(/\/projet\/\?id=/);
   await p.waitForSelector("h1");
+  await collapseParcours(p);
   await goSpace(p, space);
 }
 /** Va dans un espace du projet (navigation par fragment d'URL, comme le menu). */
+/** Réduit le parcours (ouvert à l'arrivée sur un nouveau projet) pour qu'il ne recouvre pas les éléments testés. */
+export async function collapseParcours(p: Page) {
+  const w = p.locator(".parcours[data-open=true] .pc-pill");
+  if (await w.count()) await w.click();
+}
 export async function goSpace(p: Page, space: keyof typeof HEADING) {
   await p.evaluate((h) => { window.location.hash = h; }, space);
   await p.waitForSelector(`#${HEADING[space]}`);

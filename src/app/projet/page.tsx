@@ -6,6 +6,7 @@ import { addObjective, computeCoverage, duplicateProject, exportJson, summarizeP
 import { loadProject, saveProject } from "../../storage/store";
 import { MindMapEditor } from "../components/MindMapEditor";
 import { ObjectivesEditor } from "../components/ObjectivesEditor";
+import { ParcoursWidget } from "../components/ParcoursWidget";
 import { downloadText, formatDate, noteExport, noteSaveSafe, reminderFor, safeFilename } from "../lib/home";
 
 const HISTORY_LIMIT = 100;
@@ -39,7 +40,10 @@ function Project() {
   const [histVersion, setHistVersion] = useState(0);
   const [focusObjective, setFocusObjective] = useState<string | null>(null);
   const [space, setSpace] = useState<Space>("vue");
-  const [guided, setGuided] = useState(false);
+  const [guided, setGuided] = useState(true);
+  const [welcome, setWelcome] = useState(false);
+  const [pcOpen, setPcOpen] = useState(false);
+  const [exported, setExported] = useState(false);
   const mapSel = useRef<string | undefined>(undefined); // sélection de la carte : mémorisée sans redessiner la page
   const rememberSel = useCallback((id: string) => { mapSel.current = id; }, []);
   const spaceReady = useRef(false);
@@ -84,7 +88,7 @@ function Project() {
   useEffect(() => {
     const sync = () => setSpace(spaceFromHash());
     sync();
-    try { setGuided(window.localStorage.getItem("atelier-guide") === "1"); } catch { /* stockage indisponible : mode libre */ }
+    try { const g = window.localStorage.getItem("atelier-guide"); setGuided(g === null ? true : g === "1"); } catch { setGuided(true); } // le parcours est proposé par défaut, on peut le masquer
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
@@ -109,6 +113,7 @@ function Project() {
       setTitle(r.data.project.title); setNeed(r.data.project.need ?? ""); setAudience(r.data.project.audience ?? "");
       setState({ savedAt: r.savedAt, recovered: r.recoveredFromPrevious });
       setReminder(reminderFor(id));
+      try { if (window.sessionStorage.getItem("fs-welcome") === id) { setWelcome(true); setPcOpen(true); window.sessionStorage.removeItem("fs-welcome"); } } catch { /* sans effet */ }
       document.title = `${r.data.project.title} | Atelier FormaSwift`;
     })();
     const onHide = () => flush();
@@ -163,7 +168,7 @@ function Project() {
     const d = dataRef.current; if (!d) return;
     flush();
     downloadText(await exportJson(d), safeFilename(d.project.title, "json"));
-    noteExport(d.project.id); setReminder(null);
+    noteExport(d.project.id); setReminder(null); setExported(true);
     setStatus("Fichier JSON exporté. Conservez-le : c'est votre sauvegarde hors du navigateur.");
   }
 
@@ -193,17 +198,17 @@ function Project() {
   const nObj = live.entities.objectives.length;
   const linked = live.entities.objectives.filter((o) => o.nodeIds.length > 0).length;
   const target = (code: string): Space => (/OBJECTIF|GRAIN/.test(code) ? "objectifs" : "controles");
-  const steps: { key: Space; label: string; done: boolean }[] = [
-    { key: "fiche", label: "Besoin", done: Boolean(live.project.need) },
-    { key: "carte", label: "Compétences", done: live.entities.nodes.length > 1 },
-    { key: "objectifs", label: "Objectifs", done: nObj > 0 },
-    { key: "controles", label: "Contrôles", done: nObj > 0 && warnings.length === 0 },
-    { key: "export", label: "Export", done: false },
+  const steps: { key: "fiche" | "carte" | "objectifs" | "controles" | "export"; label: string; hint: string; done: boolean }[] = [
+    { key: "fiche", label: "Décrire le besoin", hint: "Le besoin et le public, en quelques lignes.", done: Boolean(live.project.need) },
+    { key: "carte", label: "Cartographier les compétences", hint: "Décomposer la situation visée en branches.", done: live.entities.nodes.length > 1 },
+    { key: "objectifs", label: "Rédiger les objectifs", hint: "Un verbe d'action observable pour chacun.", done: nObj > 0 },
+    { key: "controles", label: "Relire les contrôles", hint: "Des conseils, rien ne bloque.", done: nObj > 0 && warnings.length === 0 },
+    { key: "export", label: "Sauvegarder (export JSON)", hint: "Le fichier est votre vraie sauvegarde.", done: exported },
   ];
-  const current = steps.findIndex((x) => !x.done);
+  const stepDone = (k: Space) => steps.some((x) => x.key === k && x.done);
   const counts: Partial<Record<Space, number>> = { carte: live.entities.nodes.length, objectifs: nObj, controles: warnings.length };
   const Meter = ({ label, n, d }: { label: string; n: number; d: number }) => (
-    <div className="card meter"><span className="lbl">{label}</span><span className="big">{n} sur {d}</span><div className="track" aria-hidden="true"><i style={{ width: `${pc(n, d)}%` }} /></div></div>
+    <div className="card meter"><span className="lbl">{label}</span><span className="big">{d === 0 ? "Pas encore" : `${n} sur ${d}`}</span><div className="track" aria-hidden="true"><i style={{ width: `${pc(n, d)}%` }} /></div></div>
   );
   const undoProps = { onUndo: undo, onRedo: redo, canUndo: history.current.length > 0 && histVersion >= 0, canRedo: future.current.length > 0 && histVersion >= 0 };
 
@@ -213,6 +218,7 @@ function Project() {
           <a key={k} href={`#${k}`} aria-current={space === k ? "page" : undefined} onClick={(e) => { e.preventDefault(); go(k); }}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[k]} /></svg>
             <span className="lbl">{l}</span>
+            {stepDone(k) && <span className="tick" role="img" aria-label="étape faite">✓</span>}
             {counts[k] !== undefined && <span className={`count${k === "controles" && counts[k] ? " alert" : ""}`}>{counts[k]}</span>}
           </a>
         ))}
@@ -240,21 +246,6 @@ function Project() {
 
         {space === "vue" && (
           <>
-            {guided && (
-              <section className="card" aria-labelledby="h-guide">
-                <h2 id="h-guide" tabIndex={-1}>Parcours guidé</h2>
-                <p className="meta">Cinq étapes, dans l'ordre conseillé. Vous pouvez en sortir à tout moment avec « Mode guidé ».</p>
-                <ol className="steps">
-                  {steps.map((x, i) => (
-                    <li key={x.key} data-state={x.done ? "done" : i === current ? "now" : "todo"}>
-                      <button type="button" className="step" onClick={() => go(x.key)} aria-current={i === current ? "step" : undefined}>
-                        <small>Étape {i + 1}{x.done ? ", faite" : i === current ? ", en cours" : ""}</small><b>{x.label}</b>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )}
             <section className="card" aria-labelledby="h-synth">
               <h2 id="h-synth" tabIndex={-1}>Vue d'ensemble</h2>
               <div className="meters">
@@ -343,6 +334,7 @@ function Project() {
           </section>
         )}
       </div>
+      {guided && <ParcoursWidget steps={steps} open={pcOpen} onToggle={() => setPcOpen((o) => !o)} onGo={(k) => go(k)} onHide={toggleGuided} />}
     </div>
   );
 }

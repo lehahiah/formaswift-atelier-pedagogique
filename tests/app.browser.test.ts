@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { Browser, BrowserContext, Page } from "playwright";
 import type { Server } from "node:http";
 import { playwright, serve, ROOT } from "../scripts/browser.ts";
-import { goSpace } from "./app-helpers.ts";
+import { collapseParcours, goSpace } from "./app-helpers.ts";
 import { canonicalize, importJson, exportJson, createProject } from "../src/domain/index.ts";
 
 let browser: Browser, server: Server, base: string;
@@ -33,6 +33,7 @@ const create = async (p: Page, title: string) => {
   await p.getByRole("button", { name: "Créer le projet" }).click();
   await p.waitForURL(/\/projet\/\?id=/);
   await p.waitForSelector("h1");
+  await collapseParcours(p);
   await goSpace(p, "fiche");
 };
 const projectId = (p: Page) => new URL(p.url()).searchParams.get("id")!;
@@ -87,6 +88,8 @@ describe("G2-03 créer, ouvrir, enregistrer (F01)", () => {
     await page.keyboard.press("Tab"); await page.keyboard.type("Managers");
     await page.keyboard.press("Tab"); await page.keyboard.press("Enter");
     await page.waitForURL(/\/projet\/\?id=/);
+    await page.waitForSelector(".parcours");
+    await collapseParcours(page);
     expect(await page.textContent("h1")).toBe("Animer une réunion efficace");
     expect(await page.textContent("main")).toContain("Aucune activité");
     await page.reload(); await page.waitForSelector("h1"); await goSpace(page, "fiche");

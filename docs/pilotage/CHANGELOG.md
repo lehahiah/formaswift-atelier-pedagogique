@@ -8,6 +8,10 @@
 - Historique annuler et rétablir (100 étapes, en mémoire) qui ne défait jamais la fiche ; enregistrement différé (une rafale d'opérations donne une sauvegarde) ; ajout puis saisie de l'intitulé = une seule annulation.
 - Construction unique de l'application avant tous les tests de bout en bout (`vitest.config.ts`, `tests/global-build.ts`). 200 tests.
 
+## G2-26 : 01/12/2026 (branche `g2/parcours`)
+- Parcours en bas à droite dans tous les espaces : pastille réduite, panneau d'étapes cochées et barrées, étape suivante en évidence, « Continuer », exemple de chaque étape, « Masquer le parcours ». S'ouvre une fois après « Créer le projet ». Coches dans le menu. « Pas encore » à la place de « 0 sur 0 » sur un projet vide.
+- Branche issue de `g2/syllabus` (qui contient la liste des mentions du programme, G2-22 étape 1). 280 tests. Rapport `reports/G2-26_RAPPORT.md`.
+
 ## G2-24 : 01/12/2026 (branche `g2/bloom`)
 - Taxonomie de Bloom interactive : six marches, 42 verbes avec bulles et fiche, aide au choix, verbe personnalisé, phrase de l'objectif ; bouton dans le formulaire et le détail des objectifs ; marche affichée sur chaque objectif.
 - 276 tests (16 de plus). Rapport `reports/G2-24_RAPPORT.md`, décision DEC-G2-014. Contenu provisoire à relire.

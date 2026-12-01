@@ -80,19 +80,78 @@ describe("G2-15 navigation par espaces (menu à gauche, une page à la fois)", (
     expect(await p.locator(".graincard").count()).toBe(3);
   });
 
-  it("mode guidé : parcours en étapes, facultatif, mémorisé", async () => {
+  it("parcours en bas à droite : réduit par défaut, étapes dans l'ordre, la suivante en évidence, les faites barrées", async () => {
     const p = await fresh(app);
-    await createProject(p, "Guidé", "vue");
-    expect(await p.locator("ol.steps").count()).toBe(0);
-    await p.getByRole("button", { name: "Mode guidé" }).click();
-    expect(await p.locator("ol.steps li").count()).toBe(5);
-    expect(await p.locator("ol.steps li[data-state=now] b").textContent()).toBe("Besoin");
-    await p.locator("ol.steps button", { hasText: "Compétences" }).click();
+    await createProject(p, "Parcours", "vue");
+    const w = p.locator("aside.parcours");
+    expect(await w.locator(".pc-pill").textContent()).toContain("Parcours : 0 sur 5");
+    await w.locator(".pc-pill").click();
+    expect(await w.locator("ol.pc-steps li").count()).toBe(5);
+    expect(await w.locator("li[data-state=now] .pc-label").textContent()).toBe("Décrire le besoin");
+    expect(await w.locator("li[data-state=now] .pc-go").getAttribute("aria-current")).toBe("step");
+    // il suit l'utilisateur dans tous les espaces
+    await w.getByRole("button", { name: /Cartographier les compétences/ }).click();
     await p.waitForSelector("#h-carte");
-    await p.reload(); await goSpace(p, "vue");
-    expect(await p.locator("ol.steps").count()).toBe(1); // mémorisé
+    expect(await w.locator(".pc-steps").count()).toBe(1);
+    // remplir la fiche coche la première étape (barrée), la suivante passe en avant
+    await goSpace(p, "fiche");
+    await p.getByLabel(/Besoin professionnel/).fill("Des réunions trop longues");
+    await expect.poll(() => w.locator("li").first().getAttribute("data-state"), { timeout: 5000 }).toBe("done");
+    expect(await w.locator("li[data-state=done] .pc-label").evaluate((e) => getComputedStyle(e).textDecorationLine)).toBe("line-through");
+    expect(await w.locator("li[data-state=now] .pc-label").textContent()).toBe("Cartographier les compétences");
+    expect(await w.locator(".pc-pill").textContent()).toContain("Parcours : 1 sur 5");
+    expect(await p.locator("nav.pnav-side a", { hasText: "Fiche" }).locator(".tick").count()).toBe(1); // coche dans le menu
+  });
+
+  it("parcours : après « Créer le projet », il s'ouvre tout seul ; « Continuer » mène à l'étape à faire", async () => {
+    const p = await fresh(app);
+    await p.getByLabel("Titre du projet").fill("Accueil");
+    await p.getByRole("button", { name: "Créer le projet" }).click();
+    await p.waitForURL(/\/projet\/\?id=/);
+    const w = p.locator("aside.parcours");
+    await expect.poll(() => w.getAttribute("data-open"), { timeout: 5000 }).toBe("true");
+    await w.getByRole("button", { name: /^Continuer :/ }).click();
+    await p.waitForSelector("#h-fiche");
+    await p.reload(); await p.waitForSelector("#h-fiche");
+    expect(await w.getAttribute("data-open")).toBe("false"); // l'ouverture automatique n'a lieu qu'une fois
+  });
+
+  it("parcours : un exemple de chaque étape, à tout moment, sans rien ajouter au projet", async () => {
+    const p = await fresh(app);
+    await createProject(p, "Exemples", "vue");
+    const w = p.locator("aside.parcours");
+    await w.locator(".pc-pill").click();
+    const before = await savedData(p, projectId(p));
+    const expected: [number, string][] = [[0, "Conduire un échange constructif"], [1, "Gérer un désaccord professionnel"], [2, "Distinguer faits et interprétations"], [3, "rien ne bloque"], [4, "gerer-un-desaccord-professionnel.json"]];
+    for (const [i, text] of expected) {
+      await w.locator("ol.pc-steps li").nth(i).getByRole("button", { name: "Voir un exemple" }).click();
+      await p.locator("dialog[open]").waitFor();
+      expect(await p.locator("dialog[open]").textContent()).toContain(text);
+      await p.keyboard.press("Escape");
+      await expect.poll(() => p.locator("dialog[open]").count()).toBe(0);
+    }
+    expect(await p.locator("dialog").first().textContent()).not.toContain("undefined");
+    expect(await savedData(p, projectId(p))).toEqual(before);
+  });
+
+  it("parcours : « Masquer » le retire et se mémorise ; « Mode guidé » le ramène", async () => {
+    const p = await fresh(app);
+    await createProject(p, "Masquer", "vue");
+    await p.locator(".parcours .pc-pill").click();
+    await p.getByRole("button", { name: "Masquer le parcours" }).click();
+    expect(await p.locator("aside.parcours").count()).toBe(0);
+    await p.reload(); await p.waitForSelector("#h-synth");
+    expect(await p.locator("aside.parcours").count()).toBe(0);
     await p.getByRole("button", { name: "Mode guidé" }).click();
-    expect(await p.locator("ol.steps").count()).toBe(0);
+    expect(await p.locator("aside.parcours").count()).toBe(1);
+  });
+
+  it("vue d'ensemble d'un projet vide : « Pas encore » à la place de « 0 sur 0 »", async () => {
+    const p = await fresh(app);
+    await createProject(p, "Vide", "vue");
+    const t = await p.locator("#h-synth").locator("xpath=ancestor::section").textContent();
+    expect(t).not.toContain("0 sur 0");
+    expect(t).toContain("Pas encore");
   });
 
   it("téléphone : le menu devient une barre d'onglets en bas, sans défilement horizontal, sur chaque espace", async () => {

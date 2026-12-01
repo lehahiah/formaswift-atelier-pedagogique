@@ -50,6 +50,8 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-23 | P1 | Présentation en plateforme, exemples cliquables, conseils contextuels. **Accepté techniquement (01/12)**, voir `reports/G2-23_RAPPORT.md` | G2-21 | maquette `PHtbCcs4xcrjoCEiEVk1KC` |
 | G2-24 | P1 | Taxonomie de Bloom interactive pour choisir le verbe d'action. **Accepté techniquement (01/12)**, contenu provisoire à relire, voir `reports/G2-24_RAPPORT.md` | G2-05 | maquette `JkmJPshbaDspeCrUyjjNtn` |
 | G2-25 | P1 | Enregistrer dans le projet les critères d'un objectif (critère de réussite, conditions, SMART, niveau de Bloom choisi) : champs absents du schéma `atelier-0.2` ; migration à prévoir | G2-24 | critères conservés, exportés, relus |
+| G2-26 | P1 | Parcours en bas à droite (liste d'étapes qui se cochent, exemple de chaque étape à tout moment), encart d'ouverture après « Créer le projet », coches dans le menu. **Accepté techniquement (01/12)**, voir `reports/G2-26_RAPPORT.md` | G2-23 | demande de la direction du 01/12 |
+| G2-27 | P2 | **Import d'un référentiel** (fiche RNCP, REAC, référentiel de certification ou de compétences) qui récupère les verbes d'action, les compétences et les critères, pour préremplir la carte et les objectifs (idée de la direction, lot ultérieur). À cadrer : formats acceptés (PDF, Word, texte), extraction et vérification humaine avant intégration, droits d'usage du texte, rattachement à l'indicateur 7 (adéquation à la certification) et aux mentions de reconnaissance | G2-24, G2-22 | extraction relue par l'utilisateur, rien d'intégré sans validation |
 
 ## Reste du backlog G0 (inchangé)
 

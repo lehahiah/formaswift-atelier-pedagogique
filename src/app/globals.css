@@ -236,8 +236,8 @@ button.qcard b { display: block; font-size: .95rem; }
 button.qcard .sub { display: block; color: var(--muted); font-size: .85rem; }
 button.qcard .ic { width: 34px; height: 34px; border-radius: 9px; background: var(--sel); color: var(--accent); display: grid; place-items: center; flex: none; }
 button.qcard .ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-button:not(.secondary):not(.qcard):not(.step):not(.objhead):not(.gx) { box-shadow: 0 3px 0 rgb(0 0 0 / .16); transition: transform .12s, box-shadow .12s; }
-button:not(.secondary):not(.qcard):not(.step):not(.objhead):not(.gx):active { transform: translateY(3px); box-shadow: none; }
+button:not(.secondary):not(.qcard):not(.step):not(.objhead):not(.gx):not(.pc-go):not(.pc-ex) { box-shadow: 0 3px 0 rgb(0 0 0 / .16); transition: transform .12s, box-shadow .12s; }
+button:not(.secondary):not(.qcard):not(.step):not(.objhead):not(.gx):not(.pc-go):not(.pc-ex):active { transform: translateY(3px); box-shadow: none; }
 .proj { border-radius: 12px; transition: border-color .2s; }
 .proj:hover { border-color: var(--accent); }
 
@@ -312,3 +312,39 @@ dialog.bloom[open] { display: flex; }
   .bloom button.bl-step { margin-left: calc(var(--i) * 8px); width: calc(100% - var(--i) * 8px); }
 }
 @media (prefers-reduced-motion: reduce) { .bloom * { transition: none !important; } }
+
+/* Parcours : encart d'accueil après la création d'un projet, progression, coches dans le menu */
+.pc-track { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.pc-track i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width .3s; }
+.guide.is-welcome { border-color: var(--accent); box-shadow: 0 0 0 3px var(--sel), 0 8px 24px rgb(47 62 70 / .08); }
+.guide .welcome { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--rose-soft); border: 1px solid var(--rose); border-radius: 10px; padding: 10px 14px; }
+.guide .welcome p { margin: 0; }
+.pnav .tick, .pnav-side .tick { font-size: .75rem; font-weight: 700; color: var(--accent); margin-left: auto; }
+.pnav .tick + .count, .pnav-side .tick + .count { margin-left: 6px; }
+.pnav a .tick:last-child { margin-left: auto; }
+
+/* Parcours en bas à droite (comme une liste de démarrage) */
+.parcours { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; max-width: calc(100vw - 32px); }
+.parcours .pc-pill { display: inline-flex; gap: 10px; align-items: center; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 99px; padding: 6px 16px 6px 8px; box-shadow: 0 8px 24px rgb(47 62 70 / .15); font-weight: 700; font-size: .88rem; }
+.parcours .pc-ring { --p: 0%; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; color: var(--accent); background: conic-gradient(var(--accent) var(--p), var(--line) 0); position: relative; }
+.parcours .pc-ring::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--surface); z-index: 0; }
+.parcours .pc-ring { isolation: isolate; }
+.parcours .pc-panel { width: 340px; max-width: calc(100vw - 32px); max-height: min(560px, calc(100vh - 110px)); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 40px rgb(47 62 70 / .22); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.parcours .pc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.parcours h2 { margin: 0; font-size: 1.1rem; }
+.parcours .pc-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.parcours .pc-track i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.parcours ol.pc-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.parcours .pc-steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 8px; border-radius: 10px; }
+.parcours .pc-steps li[data-state="now"] { background: var(--sel); }
+.parcours .pc-mark { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: var(--muted); }
+.parcours li[data-state="now"] .pc-mark { border-color: var(--accent); color: var(--accent); }
+.parcours li[data-state="done"] .pc-mark { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.parcours button.pc-go { background: none; color: var(--fg); border: 0; padding: 0; min-height: 0; font-weight: 700; text-align: left; box-shadow: none; display: block; }
+.parcours li[data-state="done"] .pc-label { text-decoration: line-through; color: var(--muted); }
+.parcours li[data-state="now"] .pc-label { color: var(--accent); }
+.parcours .pc-hint { display: block; font-size: .8rem; color: var(--muted); }
+.parcours button.pc-ex { background: none; border: 0; padding: 0; min-height: 0; color: var(--accent); font-size: .8rem; font-weight: 700; text-decoration: underline; box-shadow: none; }
+.parcours .pc-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+@media (max-width: 900px) { .parcours { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); right: 12px; } }
+@media (prefers-reduced-motion: reduce) { .parcours .pc-track i { transition: none; } }

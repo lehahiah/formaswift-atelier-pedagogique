@@ -54,7 +54,9 @@ export default function Home() {
   async function onCreate(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) { setMsg({ kind: "notice", text: "Donnez un titre à votre projet." }); return; }
-    await persistAndOpen(createProject({ title, need, audience }));
+    const d = createProject({ title, need, audience });
+    try { sessionStorage.setItem("fs-welcome", d.project.id); } catch { /* sans effet */ } // l'encart d'accueil du parcours s'affiche une fois
+    await persistAndOpen(d);
   }
 
   async function onExample() {
