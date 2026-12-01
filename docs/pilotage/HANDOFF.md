@@ -38,3 +38,6 @@ Faire trancher les points 1 à 3 (notamment l'écart au modèle V0.1, désormais
 - La fixture du dépôt est une reconstruction (2 663 octets) du fichier Drive (3 581 octets).
 - Les empreintes SHA-256 de l'INDEX G0 n'ont pas été recalculées.
 - Les adresses de commit : première révision avec une adresse générique, les suivantes avec `julie@formaswift.com`.
+
+## Aperçu en ligne (01/12/2026)
+Projet Vercel `formaswift-atelier-pedagogique` relié au dépôt privé. Chaque branche poussée donne un déploiement d'aperçu protégé par la connexion Vercel. La branche de production reste `main` (pas de mise en ligne publique). Les projets créés restent dans le navigateur de la personne qui les ouvre.
