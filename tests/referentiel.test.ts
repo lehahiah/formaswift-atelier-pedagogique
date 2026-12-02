@@ -54,6 +54,50 @@ describe("G2-27 extraction d'un référentiel collé", () => {
   });
 });
 
+describe("G2-27 fiche de certification (rubriques sans puces ni codes)", () => {
+  const FICHE = `Objectifs et contexte de la certification :
+La certification répond à un besoin du secteur. Concevoir un parcours demande du temps et de la méthode.
+
+Compétences attestées :
+Préparer un atelier à partir des attentes du commanditaire, en identifiant le public afin de adapter les contenus et de fixer les objectifs.
+
+Animer une séquence en respectant le temps prévu afin de garder l'attention du groupe.
+
+S’adapter à toute situation en adoptant une posture professionnelle afin de garantir un climat de confiance.
+
+Modalités d'évaluation :
+Une mise en situation de 2 h devant un jury. Rédiger un compte rendu n'est pas demandé.`;
+  const e = extractReferentiel(FICHE);
+
+  it("chaque paragraphe de « Compétences attestées » devient un objectif, sans la finalité (« afin de … »)", () => {
+    expect(e.objectives.map((o) => o.text)).toEqual(["Préparer un atelier à partir des attentes du commanditaire, en identifiant le public", "Animer une séquence en respectant le temps prévu", "S’adapter à toute situation en adoptant une posture professionnelle"]);
+    expect(e.objectives[0]!.source).toContain("afin de adapter");
+  });
+
+  it("un verbe absent de la liste de Bloom est signalé comme tel, jamais rejeté", () => {
+    expect(e.objectives[2]!.level).toBe("Verbe absent de la liste de Bloom");
+    expect(e.objectives[0]!.level).toBeTruthy();
+  });
+
+  it("la rubrique s'arrête à l'intitulé suivant : le contexte et les modalités d'évaluation ne donnent aucun objectif", () => {
+    expect(e.objectives.some((o) => /Concevoir|Rédiger un compte rendu/.test(o.text))).toBe(false);
+  });
+
+  it("tableau lu colonne par colonne : en-tête « Compétences » puis ses lignes, en-tête « Critères d'évaluation » puis ses lignes", () => {
+    const x = extractReferentiel("Compétences\n\nPréparer la réunion en amont\n\nAnimer les échanges\n\nCritères d'évaluation\n\nL'ordre du jour est transmis 48 h avant\n\nChaque décision est notée");
+    expect(x.objectives.map((o) => o.text)).toEqual(["Préparer la réunion en amont", "Animer les échanges"]);
+    expect(x.criteria.map((c) => c.text)).toEqual(["L'ordre du jour est transmis 48 h avant", "Chaque décision est notée"]);
+  });
+
+  it("sans compétence repérée, les objectifs sont rangés sous le nœud « Référentiel : nom » de la carte", () => {
+    const r = importReferentiel(createProject({ title: "P" }), "Fiche fictive", keepAll(e), "d");
+    if (!r.ok) throw new Error(r.reason);
+    const root = r.data.entities.nodes.find((n) => n.label === "Référentiel : Fiche fictive")!;
+    expect(root).toBeTruthy();
+    expect(r.data.entities.objectives.every((o) => o.nodeIds.includes(root.id))).toBe(true);
+  });
+});
+
 describe("G2-27 ajout au projet", () => {
   const sel = () => keepAll(extractReferentiel(SAMPLE));
 

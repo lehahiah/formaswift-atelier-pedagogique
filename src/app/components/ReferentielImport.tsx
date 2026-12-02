@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { readPdfText } from "../lib/pdf";
 import { extractReferentiel, importReferentiel, keepAll, MAX_REFERENTIEL_CHARS, type ProjectData, type Selection } from "../../domain";
 
 type Group = "competencies" | "objectives" | "criteria";
@@ -22,9 +23,23 @@ export function ReferentielImport({ data, onApply }: { data: ProjectData; onAppl
   const [sel, setSel] = useState<Selection | null>(null);
   const [msg, setMsg] = useState("");
   const [done, setDone] = useState("");
+  const [reading, setReading] = useState(false);
+  const [fileInfo, setFileInfo] = useState("");
   const head = useRef<HTMLHeadingElement>(null);
   const go = (n: number) => { setStep(n); setTimeout(() => head.current?.focus(), 0); };
   const reset = () => { setStep(0); setSel(null); setMsg(""); setDone(""); };
+
+  async function pickPdf(file: File | undefined) {
+    if (!file) return;
+    setMsg(""); setFileInfo(""); setReading(true);
+    try {
+      const r = await readPdfText(file);
+      setText(r.text);
+      if (!name.trim()) setName(file.name.replace(/\.pdf$/i, ""));
+      setFileInfo(`${file.name} : ${r.pages} page(s) lue(s)${r.truncated ? " (les pages au-delà de 80 sont ignorées)" : ""}. Le texte extrait est ci-dessous : relisez-le, corrigez-le au besoin, puis analysez-le. Dans un tableau, les colonnes sont lues l'une après l'autre.`);
+    } catch (e) { setMsg((e as Error).message || "Ce fichier n'a pas pu être lu."); }
+    finally { setReading(false); }
+  }
 
   function analyze() {
     if (!name.trim()) { setMsg("Indiquez le nom du référentiel : il sera rappelé dans la carte et la note interne."); return; }
@@ -60,9 +75,12 @@ export function ReferentielImport({ data, onApply }: { data: ProjectData; onAppl
           <h3 ref={head} tabIndex={-1}>Que voulez-vous importer ?</h3>
           <label className="f">Nom du référentiel (rappelé dans la carte)
             <input id="ref-name" type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" placeholder="Par exemple : titre professionnel, bloc 2" /></label>
-          <label className="f">Texte du référentiel (fiche RNCP, référentiel de compétences, REAC)
+          <label className="f">Fichier PDF (fiche France Compétences, REAC, référentiel)
+            <input id="ref-pdf" type="file" accept="application/pdf,.pdf" disabled={reading} onChange={(e) => { void pickPdf(e.target.files?.[0]); e.target.value = ""; }} /></label>
+          <p className="meta" role="status" aria-live="polite">{reading ? "Lecture du PDF en cours…" : fileInfo}</p>
+          <label className="f">Texte du référentiel (lu dans le PDF, ou à coller : fiche RNCP, référentiel de compétences, REAC)
             <textarea id="ref-text" rows={9} maxLength={MAX_REFERENTIEL_CHARS} value={text} onChange={(e) => setText(e.target.value)} placeholder={"Bloc de compétences 1 : …\nC1.1 …\n- Identifier …\nCritères d'évaluation : … ; … ; …"} /></label>
-          <p className="meta">Le texte reste dans votre navigateur et n'est pas conservé : seuls les éléments que vous retenez sont ajoutés au projet. Vérifiez que vous avez le droit de reprendre ces formulations.</p>
+          <p className="meta">Le fichier et le texte restent dans votre navigateur et ne sont pas conservés : seuls les éléments que vous retenez sont ajoutés au projet. Vérifiez que vous avez le droit de reprendre ces formulations.</p>
           {msg && <p className="refmsg" role="alert">{msg}</p>}
           <div className="row"><button type="button" onClick={analyze}>Analyser le texte</button><button type="button" className="secondary" onClick={() => { setOpen(false); reset(); }}>Fermer</button></div>
         </div>

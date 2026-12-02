@@ -21,17 +21,23 @@ export interface Selection { competencies: Kept<RefComp>[]; objectives: Kept<Ref
 
 const BULLET = /^(?:[-•*–·▪]|\d+[.)]|[a-z][.)])\s+/i;
 const CRIT_HEAD = /^crit[èe]res?\b[^:]*:\s*(.*)$/i;
+/** En-tête de colonne ou de rubrique « Critères d'évaluation » sans deux-points (texte d'un tableau). */
+const CRIT_COLUMN = /^crit[èe]res?\b.{0,40}$/i;
+/** Rubrique qui liste des compétences : « Compétences attestées : », « Capacités visées », ou l'en-tête de colonne « Compétences ». */
+const SEC_COMP = /^(?:comp[ée]tences?|capacit[ée]s?|activit[ée]s?)\s+(?:attest[ée]e?s?|vis[ée]e?s?|[ée]valu[ée]e?s?|professionnelle?s?)\b\s*:?\s*(.*)$/i;
+const SEC_COMP_COLUMN = /^(?:comp[ée]tences?|capacit[ée]s?)\s*:?$/i;
+const PURPOSE = /\s*,?\s+afin\s+(?:de\s|d['’])/i;
 const BLOC = /^bloc(?:\s+de\s+comp[ée]tences?)?\s*\d*\s*[:\-–.]?\s*(.*)$/i;
 const CODE = /^(?:comp[ée]tence|c)\s*(\d+(?:\.\d+)*)\s*[:\-–.]?\s+(.+)$/i;
 const INFINITIVE = /^[a-zàâçéèêëîïôûùüÿœ'’-]+(?:er|ir|re|oir)$/;
 const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
-const clip = (s: string) => (s.length > 90 ? `${s.slice(0, 89)}…` : s);
+const clip = (s: string) => (s.length > 160 ? `${s.slice(0, 159)}…` : s);
 const clean = (s: string) => s.replace(/\s+/g, " ").replace(/[;,.\s]+$/g, "").trim();
 
 export function extractReferentiel(text: string): Extraction {
   const out: Extraction = { competencies: [], objectives: [], criteria: [] };
   const stack: RefComp[] = [];
-  let inCrit = false, blocSeen = false, lastComp: number | null = null;
+  let inCrit = false, inSec = false, blocSeen = false, lastComp: number | null = null;
   const seen = { o: new Set<string>(), c: new Set<string>(), k: new Set<string>() };
   const addCrit = (raw: string, source: string) => {
     const t = cap(clean(raw)); if (t.length < 4 || seen.c.has(t.toLowerCase())) return;
@@ -42,30 +48,44 @@ export function extractReferentiel(text: string): Extraction {
     seen.k.add(`${depth}|${t.toLowerCase()}`);
     while (stack.length && stack[stack.length - 1]!.depth >= depth) stack.pop();
     const c: RefComp = { key: out.competencies.length, parent: stack.length ? stack[stack.length - 1]!.key : null, depth, text: t, source: clip(source) };
-    out.competencies.push(c); stack.push(c); lastComp = c.key; inCrit = false;
+    out.competencies.push(c); stack.push(c); lastComp = c.key; inCrit = false; inSec = false;
+  };
+  const addObj = (label0: string, source: string, first: string, verbWords: string[]) => {
+    let label = label0, warn: string | undefined, verb = first;
+    if (first === "savoir" && verbWords[1] && INFINITIVE.test(verbWords[1].toLowerCase())) { label = verbWords.slice(1).join(" "); verb = verbWords[1].toLowerCase(); warn = "Le verbe « savoir » a été retiré : vérifiez que le verbe qui suit se constate."; }
+    else if (NON_OBSERVABLE_VERBS.includes(first)) warn = `Le verbe « ${first} » est peu observable : choisissez un verbe qu'on peut constater.`;
+    label = cap(clean(label.split(PURPOSE)[0]!)); if (label.length < 5 || seen.o.has(label.toLowerCase())) return;
+    seen.o.add(label.toLowerCase());
+    const v = findVerb(verb);
+    out.objectives.push({ text: label, source: clip(source), under: lastComp, level: v ? `Marche ${v.level} · ${BLOOM_LEVELS[v.level - 1]!.name}` : warn ? "Verbe peu observable" : "Verbe absent de la liste de Bloom", ...(warn ? { warn } : {}) });
+  };
+  /** Élément d'une rubrique « compétences attestées » : un verbe d'action en tête, la finalité (« afin de … ») est écartée de l'objectif. */
+  const addSec = (raw: string, source: string) => {
+    const t = clean(raw.replace(BULLET, "")); const w = t.split(/\s+/); const f = w[0]!.toLowerCase();
+    if (INFINITIVE.test(f) || findVerb(f)) addObj(t, source, f, w);
   };
   for (const rawLine of text.slice(0, MAX_REFERENTIEL_CHARS).split(/\r?\n/)) {
     const line = rawLine.trim(); if (!line) continue;
     const bullet = BULLET.test(line);
     const body = bullet ? line.replace(BULLET, "").trim() : line;
-    const ch = !bullet ? line.match(CRIT_HEAD) : null;
-    if (ch) { inCrit = true; for (const part of (ch[1] ?? "").split(";")) addCrit(part, line); continue; }
+    const ch = !bullet ? (line.match(CRIT_HEAD) ?? (CRIT_COLUMN.test(line) ? ([line, ""] as RegExpMatchArray) : null)) : null;
+    if (ch) { inCrit = true; inSec = false; for (const part of (ch[1] ?? "").split(";")) addCrit(part, line); continue; }
+    if (!bullet) {
+      const sc = line.match(SEC_COMP) ?? (SEC_COMP_COLUMN.test(line) ? ([line, ""] as RegExpMatchArray) : null);
+      if (sc) { inSec = true; inCrit = false; if ((sc[1] ?? "").trim()) addSec(sc[1]!, line); continue; }
+      if (/:$/.test(line) && line.length < 90 && !BLOC.test(line) && !CODE.test(line)) { inSec = false; inCrit = false; continue; } // autre rubrique : la liste s'arrête
+    }
     if (!bullet) {
       const b = line.match(BLOC);
       if (b && b[1]) { blocSeen = true; addComp(1, b[1], line); continue; }
       const c = line.match(CODE);
       if (c) { addComp(Math.max((c[1]!.match(/\./g) ?? []).length + 1, blocSeen ? 2 : 1), c[2]!, line); continue; }
     }
-    if (inCrit && bullet) { addCrit(body, body); continue; }
+    if (inCrit) { addCrit(body, body); continue; }
+    if (inSec) { addSec(body, body); continue; }
     const words = body.split(/\s+/); const first = words[0]!.toLowerCase();
     if (!(bullet ? INFINITIVE.test(first) : !!findVerb(first))) continue;
-    let label = body, warn: string | undefined, verb = first;
-    if (first === "savoir" && words[1] && INFINITIVE.test(words[1].toLowerCase())) { label = words.slice(1).join(" "); verb = words[1].toLowerCase(); warn = "Le verbe « savoir » a été retiré : vérifiez que le verbe qui suit se constate."; }
-    else if (NON_OBSERVABLE_VERBS.includes(first)) warn = `Le verbe « ${first} » est peu observable : choisissez un verbe qu'on peut constater.`;
-    label = cap(clean(label)); if (label.length < 5 || seen.o.has(label.toLowerCase())) continue;
-    seen.o.add(label.toLowerCase());
-    const v = findVerb(verb);
-    out.objectives.push({ text: label, source: clip(body), under: lastComp, level: v ? `Marche ${v.level} · ${BLOOM_LEVELS[v.level - 1]!.name}` : warn ? "Verbe peu observable" : "Verbe absent de la liste de Bloom", ...(warn ? { warn } : {}) });
+    addObj(body, body, first, words);
   }
   return out;
 }
@@ -91,7 +111,7 @@ export function importReferentiel(d: ProjectData, name: string, sel: Selection, 
   let cur = d;
   const nodeOf = new Map<number, string>();
   let rootId: string | null = null;
-  if (comps.length > 0) {
+  if (comps.length > 0 || objs.length > 0) {
     const r = addNode(cur, null, `Référentiel : ${title}`); if (!r.ok) return r;
     cur = r.data; rootId = r.id!;
     const all = new Map(sel.competencies.map((c) => [c.key, c]));
