@@ -30,7 +30,7 @@ describe("G2-04 carte des compétences : création et clavier (F02)", () => {
   it("carte vide : message d'aide, première compétence, vues synchronisées, persistance", async () => {
     const p = await fresh(app);
     await createProject(p, "Animer une réunion", "carte");
-    expect(await p.textContent("#h-carte + p + .map")).toContain("La carte est vide");
+    expect(await p.textContent("#h-carte ~ .map")).toContain("La carte est vide");
     expect(await p.textContent("details.outline pre")).toContain("(carte vide)");
     await p.getByRole("button", { name: "Ajouter une compétence principale" }).click();
     expect(await p.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe("Intitulé du nœud");

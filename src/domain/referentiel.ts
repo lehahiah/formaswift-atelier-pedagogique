@@ -1,0 +1,112 @@
+/**
+ * Import d'un référentiel (G2-27, étape 1) : repère, dans un texte collé, les compétences, les verbes d'action (objectifs) et les critères de réussite,
+ * puis ajoute à un projet ce que la personne a retenu. Règles locales et prévisibles, sans IA ni envoi du texte ; le résultat est toujours à relire.
+ * Rien n'est supprimé ni remplacé ; le texte collé n'est pas conservé (seules les lignes retenues le sont, avec le nom du référentiel).
+ * Domaine pur : aucune dépendance à Next ni à React.
+ */
+import type { ProjectData } from "./schema.ts";
+import { addNode, type OpResult } from "./mindmap/model.ts";
+import { addObjective } from "./objectives.ts";
+import { addAssessment, addCriterion } from "./scenario.ts";
+import { BLOOM_LEVELS, findVerb } from "./bloom.ts";
+import { NON_OBSERVABLE_VERBS } from "./objectives.ts";
+
+export const MAX_REFERENTIEL_CHARS = 60000;
+export interface RefComp { key: number; parent: number | null; depth: number; text: string; source: string }
+export interface RefObjective { text: string; source: string; under: number | null; level: string | null; warn?: string }
+export interface RefCriterion { text: string; source: string }
+export interface Extraction { competencies: RefComp[]; objectives: RefObjective[]; criteria: RefCriterion[] }
+export type Kept<T> = T & { keep: boolean };
+export interface Selection { competencies: Kept<RefComp>[]; objectives: Kept<RefObjective>[]; criteria: Kept<RefCriterion>[] }
+
+const BULLET = /^(?:[-•*–·▪]|\d+[.)]|[a-z][.)])\s+/i;
+const CRIT_HEAD = /^crit[èe]res?\b[^:]*:\s*(.*)$/i;
+const BLOC = /^bloc(?:\s+de\s+comp[ée]tences?)?\s*\d*\s*[:\-–.]?\s*(.*)$/i;
+const CODE = /^(?:comp[ée]tence|c)\s*(\d+(?:\.\d+)*)\s*[:\-–.]?\s+(.+)$/i;
+const INFINITIVE = /^[a-zàâçéèêëîïôûùüÿœ'’-]+(?:er|ir|re|oir)$/;
+const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
+const clip = (s: string) => (s.length > 90 ? `${s.slice(0, 89)}…` : s);
+const clean = (s: string) => s.replace(/\s+/g, " ").replace(/[;,.\s]+$/g, "").trim();
+
+export function extractReferentiel(text: string): Extraction {
+  const out: Extraction = { competencies: [], objectives: [], criteria: [] };
+  const stack: RefComp[] = [];
+  let inCrit = false, blocSeen = false, lastComp: number | null = null;
+  const seen = { o: new Set<string>(), c: new Set<string>(), k: new Set<string>() };
+  const addCrit = (raw: string, source: string) => {
+    const t = cap(clean(raw)); if (t.length < 4 || seen.c.has(t.toLowerCase())) return;
+    seen.c.add(t.toLowerCase()); out.criteria.push({ text: t, source: clip(source) });
+  };
+  const addComp = (depth: number, raw: string, source: string) => {
+    const t = cap(clean(raw)); if (t.length < 3 || seen.k.has(`${depth}|${t.toLowerCase()}`)) return;
+    seen.k.add(`${depth}|${t.toLowerCase()}`);
+    while (stack.length && stack[stack.length - 1]!.depth >= depth) stack.pop();
+    const c: RefComp = { key: out.competencies.length, parent: stack.length ? stack[stack.length - 1]!.key : null, depth, text: t, source: clip(source) };
+    out.competencies.push(c); stack.push(c); lastComp = c.key; inCrit = false;
+  };
+  for (const rawLine of text.slice(0, MAX_REFERENTIEL_CHARS).split(/\r?\n/)) {
+    const line = rawLine.trim(); if (!line) continue;
+    const bullet = BULLET.test(line);
+    const body = bullet ? line.replace(BULLET, "").trim() : line;
+    const ch = !bullet ? line.match(CRIT_HEAD) : null;
+    if (ch) { inCrit = true; for (const part of (ch[1] ?? "").split(";")) addCrit(part, line); continue; }
+    if (!bullet) {
+      const b = line.match(BLOC);
+      if (b && b[1]) { blocSeen = true; addComp(1, b[1], line); continue; }
+      const c = line.match(CODE);
+      if (c) { addComp(Math.max((c[1]!.match(/\./g) ?? []).length + 1, blocSeen ? 2 : 1), c[2]!, line); continue; }
+    }
+    if (inCrit && bullet) { addCrit(body, body); continue; }
+    const words = body.split(/\s+/); const first = words[0]!.toLowerCase();
+    if (!(bullet ? INFINITIVE.test(first) : !!findVerb(first))) continue;
+    let label = body, warn: string | undefined, verb = first;
+    if (first === "savoir" && words[1] && INFINITIVE.test(words[1].toLowerCase())) { label = words.slice(1).join(" "); verb = words[1].toLowerCase(); warn = "Le verbe « savoir » a été retiré : vérifiez que le verbe qui suit se constate."; }
+    else if (NON_OBSERVABLE_VERBS.includes(first)) warn = `Le verbe « ${first} » est peu observable : choisissez un verbe qu'on peut constater.`;
+    label = cap(clean(label)); if (label.length < 5 || seen.o.has(label.toLowerCase())) continue;
+    seen.o.add(label.toLowerCase());
+    const v = findVerb(verb);
+    out.objectives.push({ text: label, source: clip(body), under: lastComp, level: v ? `Marche ${v.level} · ${BLOOM_LEVELS[v.level - 1]!.name}` : warn ? "Verbe peu observable" : "Verbe absent de la liste de Bloom", ...(warn ? { warn } : {}) });
+  }
+  return out;
+}
+
+export const keepAll = (e: Extraction): Selection => ({
+  competencies: e.competencies.map((x) => ({ ...x, keep: true })),
+  objectives: e.objectives.map((x) => ({ ...x, keep: true })),
+  criteria: e.criteria.map((x) => ({ ...x, keep: true })),
+});
+
+export interface ImportCounts { competencies: number; objectives: number; criteria: number }
+/**
+ * Ajoute au projet les éléments retenus : un nœud « Référentiel : nom » portant les compétences (hiérarchie conservée), les objectifs (reliés à leur compétence),
+ * et une évaluation sans activité portant les critères. Rien n'est modifié ni supprimé ; la source tient en une ligne de la note interne.
+ */
+export function importReferentiel(d: ProjectData, name: string, sel: Selection, date: string): OpResult & { counts?: ImportCounts } {
+  const title = name.trim();
+  if (!title) return { ok: false, reason: "Indiquez le nom du référentiel." };
+  const comps = sel.competencies.filter((c) => c.keep && c.text.trim());
+  const objs = sel.objectives.filter((o) => o.keep && o.text.trim());
+  const crits = sel.criteria.filter((c) => c.keep && c.text.trim());
+  if (comps.length + objs.length + crits.length === 0) return { ok: false, reason: "Rien n'est retenu." };
+  let cur = d;
+  const nodeOf = new Map<number, string>();
+  let rootId: string | null = null;
+  if (comps.length > 0) {
+    const r = addNode(cur, null, `Référentiel : ${title}`); if (!r.ok) return r;
+    cur = r.data; rootId = r.id!;
+    const all = new Map(sel.competencies.map((c) => [c.key, c]));
+    const nearest = (k: number | null): string => { let p = k; while (p !== null) { const id = nodeOf.get(p); if (id) return id; p = all.get(p)?.parent ?? null; } return rootId!; };
+    for (const c of comps) { const a = addNode(cur, nearest(c.parent), c.text); if (!a.ok) return a; cur = a.data; nodeOf.set(c.key, a.id!); }
+  }
+  const all = new Map(sel.competencies.map((c) => [c.key, c]));
+  const nodeFor = (k: number | null): string[] => { let p = k; while (p !== null) { const id = nodeOf.get(p); if (id) return [id]; p = all.get(p)?.parent ?? null; } return rootId ? [rootId] : []; };
+  for (const o of objs) { const r = addObjective(cur, o.text, nodeFor(o.under)); if (!r.ok) return r; cur = r.data; }
+  if (crits.length > 0) {
+    const e = addAssessment(cur, null); if (!e.ok) return e; cur = e.data;
+    for (const c of crits) { const r = addCriterion(cur, e.id!, c.text); if (!r.ok) return r; cur = r.data; }
+  }
+  const note = `Importé du référentiel « ${title} » le ${date} : ${comps.length} compétence(s), ${objs.length} objectif(s), ${crits.length} critère(s).`;
+  cur = structuredClone(cur);
+  cur.project.internalNote = cur.project.internalNote ? `${cur.project.internalNote}\n${note}` : note;
+  return { ok: true, data: cur, counts: { competencies: comps.length, objectives: objs.length, criteria: crits.length } };
+}

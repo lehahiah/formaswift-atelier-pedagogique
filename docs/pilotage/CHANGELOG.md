@@ -1,5 +1,11 @@
 # Journal
 
+## G2-27 import d'un référentiel, étape 1 : 02/12/2026 (branche `g2/import-referentiel`)
+- Bouton « Importer un référentiel » (espace Carte) : texte collé, repérage local des compétences, verbes d'action et critères, relecture (on décoche, on corrige), aperçu, ajout sans rien remplacer, un seul « Annuler ».
+- Modèle `src/domain/referentiel.ts` ; composant `ReferentielImport` ; texte collé non conservé, source en une ligne de la note interne. Décision DEC-G2-020, rapport `reports/G2-27_RAPPORT.md`, maquette `5ni6CyYhLcE75junsnhgX4`.
+- Tests : 15 sur le modèle et 5 de bout en bout, avec contrôle par mutation.
+- Fusionné dans `main` avant cette étape : G2-29 « Établi par » (demande de fusion n° 4).
+
 ## G2-29 « Établi par » : 01/12/2026 (branche `g2/etabli-par`)
 - Demande de la direction : que chaque PDF (et Word) porte le nom de la structure et de la personne qui l'ont réalisé, pour ne pas le confondre avec un programme FormaSwift.
 - Fiche de l'organisme : deux champs ajoutés, `name` et `author` (carte « Établi par » de l'espace Export, saisie une fois pour tous les projets, hors JSON du projet).
