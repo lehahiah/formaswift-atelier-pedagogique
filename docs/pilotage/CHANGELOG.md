@@ -1,5 +1,9 @@
 # Journal
 
+## G2-25 précisions d'un objectif : 02/12/2026 (branche `g2/criteres-objectif`)
+- Chaque objectif enregistre ses conditions, son critère de réussite, son niveau de Bloom (proposé ou choisi) et une vérification SMART cochée par le concepteur, avec les constats de l'atelier ; phrase complète en aperçu ; critère d'évaluation créé sur demande.
+- Syllabus, dossier concepteur et dossier apprenant reprennent ces précisions ; programme public inchangé. Quatre champs facultatifs dans le schéma (projets anciens relus tels quels). Décision DEC-G2-024, rapport `reports/G2-25_RAPPORT.md`.
+
 ## G2-27 étape 5 : REAC du ministère du Travail : 02/12/2026 (branche `g2/reac`)
 - REAC reconnus : liste des activités types (carte) et des compétences (objectifs rattachés), compétences transversales, fiches compétence et leurs critères de performance ; sommaire, savoir-faire, glossaire ignorés.
 - Critères rattachés à leur compétence : une évaluation par compétence, reliée à son objectif, créée à l'import ; la compétence est affichée à la relecture.

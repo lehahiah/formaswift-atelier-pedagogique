@@ -5,6 +5,7 @@ import { BloomPicker } from "./BloomPicker";
 import {
   addGrain, addObjective, adviseObjective, bloomLevelOf, computeCoverage, deleteGrain, deleteObjective, previewDeleteGrain, previewDeleteObjective,
   renameGrain, renameObjective, setGrainIndicativeDuration, setGrainObjective, setObjectiveNode, type OpResult, type ProjectData,
+  objectiveLevel, smartObservations, successToCriterion, updateObjectiveDetails, SMART_KEYS,
 } from "../../domain";
 import { buildView, flatten } from "../../domain/mindmap/model";
 
@@ -28,6 +29,7 @@ const pct = (n: number, d: number) => (d === 0 ? "sans objet" : `${n} sur ${d}`)
  */
 export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo, focusObjectiveId, onFocused }: ObjectivesProps) {
   const [newLabel, setNewLabel] = useState("");
+  const [newLevel, setNewLevel] = useState<{ label: string; level: number } | null>(null); // niveau choisi dans la taxonomie pour l'objectif à créer
   const [newNode, setNewNode] = useState("");
   const [newGrain, setNewGrain] = useState("");
   const [newGrainObjective, setNewGrainObjective] = useState("");
@@ -62,9 +64,11 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
   function create(e: React.FormEvent) {
     e.preventDefault();
     if (!newLabel.trim()) { setNotice("Saisissez l'intitulé de l'objectif."); return; }
-    const r = addObjective(data, newLabel, newNode ? [newNode] : []);
+    const r0 = addObjective(data, newLabel, newNode ? [newNode] : []);
+    // le niveau choisi dans la taxonomie n'est gardé que si l'intitulé n'a pas été changé depuis
+    const r = r0.ok && newLevel && newLevel.label === newLabel.trim() ? { ...updateObjectiveDetails(r0.data, r0.id!, { bloomLevel: newLevel.level }), id: r0.id } : r0;
     apply(r, `Objectif ajouté : ${newLabel.trim()}`);
-    if (r.ok) { setNewLabel(""); setNewNode(""); setOpen(r.id ?? null); }
+    if (r.ok) { setNewLabel(""); setNewNode(""); setNewLevel(null); setOpen(r0.ok ? r0.id ?? null : null); }
   }
   function createGrain(e: React.FormEvent) {
     e.preventDefault();
@@ -135,7 +139,7 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
               <li key={o.id} className="objrow objcard" data-objective={o.id} data-label={o.label} data-open={isOpen}>
                 <button type="button" className="objhead" aria-expanded={isOpen} aria-controls={`obj-detail-${o.id}`} onClick={() => setOpen(isOpen ? null : o.id)}>
                   <span><span className="t">{o.label}</span><span className="sub">{o.nodeIds.length ? o.nodeIds.map(nodeLabel).join(", ") : "Aucune compétence liée"}</span></span>
-                  <span className="badges">{(() => { const b = bloomLevelOf(o.label); return b ? <span className="badge" title={b.definition}>Marche {b.level} · {b.name}</span> : null; })()}<span className="badge">{c?.activityIds.length ?? 0} activité(s)</span><span className="badge">{c?.assessmentIds.length ?? 0} évaluation(s)</span></span>
+                  <span className="badges">{(() => { const b = objectiveLevel(o); return b ? <span className="badge">Marche {b.level} · {b.name}</span> : null; })()}<span className="badge">{c?.activityIds.length ?? 0} activité(s)</span><span className="badge">{c?.assessmentIds.length ?? 0} évaluation(s)</span></span>
                   <span className={covered ? "pillok" : "pillwatch"}>{covered ? "Couvert" : "À regarder"}</span>
                   <svg className="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
                 </button>
@@ -146,6 +150,8 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
                     onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
                   <span><button type="button" className="secondary sm" onClick={() => setPicker({ mode: "edit", id: o.id })}>Choisir un verbe (taxonomie de Bloom)</button></span>
                 </label>
+
+                <ObjectiveDetails data={data} o={o} apply={apply} />
 
                 <div>
                   <strong>Compétences liées</strong>
@@ -256,11 +262,15 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
 
       <BloomPicker open={picker !== null} onClose={() => setPicker(null)}
         initialLabel={picker?.mode === "edit" ? (data.entities.objectives.find((x) => x.id === picker.id)?.label ?? "") : newLabel}
-        onUse={(label) => {
+        onUse={(label, level) => {
           const p = picker; setPicker(null);
           if (!p) return;
-          if (p.mode === "new") { setNewLabel(label); setNotice("Intitulé complété : vérifiez-le puis ajoutez l'objectif."); }
-          else apply(renameObjective(data, p.id, label), `Objectif reformulé : ${label}`);
+          if (p.mode === "new") { setNewLabel(label); setNewLevel({ label: label.trim(), level }); setNotice("Intitulé complété : vérifiez-le puis ajoutez l'objectif."); }
+          else {
+            // le niveau choisi dans la taxonomie est enregistré avec l'intitulé (une seule étape d'annulation)
+            const r = renameObjective(data, p.id, label);
+            apply(r.ok ? updateObjectiveDetails(r.data, p.id, { bloomLevel: level }) : r, `Objectif reformulé : ${label}`);
+          }
         }} />
 
       <ConfirmDialog open={delObj !== null} title="Supprimer cet objectif ?" onCancel={() => setDelObj(null)}
@@ -280,6 +290,51 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
         ]}>
         {grainPreview && <p>Ce grain est utilisé par {grainPreview.sequenceIds.length} séquence(s). Elles sont conservées, sans ce grain. Vous pourrez annuler.</p>}
       </ConfirmDialog>
+    </div>
+  );
+}
+
+/**
+ * Précisions d'un objectif (G2-25) : niveau de Bloom, conditions, critère de réussite, vérification SMART cochée par le concepteur
+ * (l'atelier affiche ce qu'il constate, sans cocher à sa place), phrase complète en aperçu, critère d'évaluation créé sur demande.
+ */
+function ObjectiveDetails({ data, o, apply }: { data: ProjectData; o: ProjectData["entities"]["objectives"][number]; apply: (r: OpResult, message: string, coalesce?: boolean) => void }) {
+  const lv = objectiveLevel(o);
+  const obs = smartObservations(data, o);
+  const LV = ["Se souvenir", "Comprendre", "Appliquer", "Analyser", "Évaluer", "Créer"];
+  const lower = o.label.charAt(0).toLowerCase() + o.label.slice(1);
+  return (
+    <div className="objdetails">
+      <div>
+        <strong id={`lv-${o.id}`}>Niveau de la taxonomie de Bloom</strong>
+        <span className="meta"> {lv ? (lv.chosen ? "choisi par vous" : "proposé d'après le verbe") : "verbe absent de la liste : choisissez le niveau visé"}</span>
+        <div className="lvpick" role="group" aria-labelledby={`lv-${o.id}`}>
+          {LV.map((n, i) => (
+            <button key={n} type="button" className="secondary" aria-pressed={lv?.level === i + 1} onClick={() => apply(updateObjectiveDetails(data, o.id, { bloomLevel: lv?.chosen && lv.level === i + 1 ? null : i + 1 }), `Niveau de Bloom : ${i + 1} · ${n}`)}>{i + 1} · {n}</button>
+          ))}
+        </div>
+      </div>
+      <label className="f">Dans quelles conditions ?<span className="hint">Ce dont la personne dispose ou le cadre : « à partir de… », « avec… », « sans… ».</span>
+        <textarea id={`obj-cond-${o.id}`} key={`c${o.conditions ?? ""}`} rows={2} defaultValue={o.conditions ?? ""}
+          onBlur={(e) => { if (e.currentTarget.value.trim() !== (o.conditions ?? "")) apply(updateObjectiveDetails(data, o.id, { conditions: e.currentTarget.value }), "Conditions enregistrées."); }} />
+      </label>
+      <label className="f">Critère de réussite<span className="hint">Comment saura-t-on que l'objectif est atteint ? Un seuil ou une qualité observable.</span>
+        <textarea id={`obj-crit-${o.id}`} key={`s${o.successCriterion ?? ""}`} rows={2} defaultValue={o.successCriterion ?? ""}
+          onBlur={(e) => { if (e.currentTarget.value.trim() !== (o.successCriterion ?? "")) apply(updateObjectiveDetails(data, o.id, { successCriterion: e.currentTarget.value }), "Critère de réussite enregistré."); }} />
+      </label>
+      <fieldset className="smartck">
+        <legend>Vérification SMART <span className="meta">(cochée par vous ; l'atelier indique ce qu'il constate)</span></legend>
+        {SMART_KEYS.map((k) => (
+          <label key={k.key} className="smartitem">
+            <input type="checkbox" checked={o.smart?.[k.key] === true} onChange={(e) => apply(updateObjectiveDetails(data, o.id, { smart: { [k.key]: e.target.checked } }), `${k.name} : ${e.target.checked ? "coché" : "décoché"}`)} />
+            <span><b>{k.name}</b> {k.hint}{obs[k.key] && <span className="meta"><br />Constat : {obs[k.key]}</span>}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p className="objsentence" aria-live="polite">{o.conditions ? `${o.conditions}, l'apprenant sera capable de ` : "L'apprenant sera capable de "}<b>{lower}</b>{o.successCriterion ? `. Critère de réussite : ${o.successCriterion}.` : "."}</p>
+      <div className="row">
+        <button type="button" className="secondary sm" disabled={!o.successCriterion} onClick={() => { const r = successToCriterion(data, o.id); apply(r, r.ok ? (r.created ? "Critère d'évaluation créé dans une nouvelle évaluation reliée à cet objectif (espace Activités)." : "Critère d'évaluation ajouté à l'évaluation de cet objectif (espace Activités).") : r.reason); }}>Créer le critère d'évaluation correspondant</button>
+      </div>
     </div>
   );
 }

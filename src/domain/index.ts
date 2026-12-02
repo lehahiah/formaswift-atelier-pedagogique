@@ -20,3 +20,4 @@ export { dossierBlocks, documentBlocks, isDossier, DOSSIER_LABEL, type AnyDocKin
 export { extractReferentiel, importReferentiel, keepAll, MAX_REFERENTIEL_CHARS, type Extraction, type Selection, type Kept, type RefComp, type RefObjective, type RefCriterion, type ImportCounts } from "./referentiel";
 export { layoutPdfText, type PdfItem, type PdfPage, type LayoutStats } from "./pdftext";
 export { clipRects, type CellRect, type OpIds, type PdfOps } from "./pdfcells";
+export { updateObjectiveDetails, objectiveLevel, smartObservations, smartSummary, successToCriterion, SMART_KEYS, type SmartKey, type ObjectiveDetailsPatch } from "./objectiveDetails";

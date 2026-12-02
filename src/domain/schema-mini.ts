@@ -35,7 +35,9 @@ export const OfferSchemaMini = z.object({
 export const ProjectSchemaMini = z.object({ id: Id, title: Str1, need: opt(z.string()), audience: opt(z.string()), durationTargetMin: opt(Minutes), internalNote: opt(z.string()), offer: opt(OfferSchemaMini) });
 const NodeSchema = z.object({ id: Id, label: Str1, type: opt(z.enum(["competence", "composante", "savoir", "savoir-faire", "comportement", "objectif", "prerequis"])) });
 const NodeRelationSchema = z.object({ sourceId: Id, targetId: Id, type: z.enum(["decompose", "requires", "contributes"]), justification: opt(z.string()) });
-const ObjectiveSchema = z.object({ id: Id, label: Str1, nodeIds: Ids });
+/** Précisions d'un objectif (G2-25), toutes facultatives : conditions de réalisation, critère de réussite, niveau de Bloom choisi, vérification SMART cochée par le concepteur. */
+const SmartSchema = z.object({ specific: opt(z.boolean()), measurable: opt(z.boolean()), achievable: opt(z.boolean()), relevant: opt(z.boolean()), timebound: opt(z.boolean()) });
+const ObjectiveSchema = z.object({ id: Id, label: Str1, nodeIds: Ids, conditions: opt(z.string()), successCriterion: opt(z.string()), bloomLevel: opt(z.int().check(z.minimum(1), z.maximum(6))), smart: opt(SmartSchema) });
 const GrainSchema = z.object({ id: Id, title: opt(z.string()), indicativeDurationMin: opt(Minutes), objectiveIds: Ids });
 const ResourceSchema = z.object({ id: Id, title: Str1 });
 const VariantSchema = z.object({ id: Id, name: Str1, hypotheses: opt(z.string()), status: opt(z.enum(["brouillon", "retenue", "abandonnee"])) });

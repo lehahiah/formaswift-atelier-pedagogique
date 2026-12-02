@@ -8,7 +8,7 @@ import type { ProjectData } from "./schema.ts";
 import type { Organization } from "./mentions.ts";
 import { scenarioFacts } from "./mentions.ts";
 import { computeDuration, computeModality } from "./compute.ts";
-import { bloomLevelOf } from "./bloom.ts";
+import { objectiveLevel } from "./objectiveDetails.ts";
 import { ACTIVITY_FORMAT_LABELS, ACTIVITY_FORMAT_PLURALS } from "./scenario.ts";
 import { buildView, flatten } from "./mindmap/model.ts";
 
@@ -89,7 +89,13 @@ export function programmeBlocks(data: ProjectData, org: Organization, kind: DocK
   if (objectives.length === 0) B.push({ t: "p", inline: [gap("objectives", "objectifs (espace Objectifs)")] });
   else {
     B.push({ t: "p", muted: true, inline: [T("À l'issue de la formation, l'apprenant sera capable de :")] });
-    B.push({ t: "ul", items: objectives.map((ob) => { const b = bloomLevelOf(ob.label); return { depth: 0, inline: [T(ob.label), ...(syl && b ? [{ t: "tag", text: `Marche ${b.level} · ${b.name}` } as Inline] : [])] }; }) });
+    if (syl) {
+      // syllabus : chaque objectif avec ses conditions, son critère de réussite et son niveau (G2-25) ; « à préciser » tant que ce n'est pas écrit
+      B.push({ t: "table", headers: ["Objectif", "Conditions", "Critère de réussite", "Niveau"], rows: objectives.map((ob) => {
+        const lv = objectiveLevel(ob);
+        return [[T(ob.label)], [T(ob.conditions ?? "à préciser")], [T(ob.successCriterion ?? "à préciser")], [T(lv ? `Marche ${lv.level} · ${lv.name}` : "à préciser")]];
+      }) });
+    } else B.push({ t: "ul", items: objectives.map((ob) => ({ depth: 0, inline: [T(ob.label)] })) });
   }
 
   B.push({ t: "h", text: syl ? "Plan développé" : "Contenu" });

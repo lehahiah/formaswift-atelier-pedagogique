@@ -53,6 +53,8 @@ function widthsFor(headers: string[]): number[] {
   const presets: Record<string, number[]> = {
     "Séquence|Activité|Format|Durée": [1800, 3700, 2400, 1738],
     "Objectif|Activités|Évaluation et critères": [3200, 3200, 3238],
+    "Objectif|Conditions|Critère de réussite|Niveau": [2900, 2600, 2600, 1538],
+    "Objectif|Conditions et critère de réussite|Niveau|SMART|Activités liées": [2500, 2900, 1100, 1400, 1738],
   };
   const w = presets[headers.join("|")];
   if (w) return w;

@@ -8,7 +8,7 @@ import { burst } from "../lib/fx";
  * verbes avec bulles d'explication, construction de la phrase de l'objectif. Fenêtre modale native (Échap ferme, le focus est piégé).
  * Le résultat est un intitulé d'objectif : rien n'est écrit dans le projet tant que la personne n'a pas validé.
  */
-export function BloomPicker({ open, initialLabel, onUse, onClose }: { open: boolean; initialLabel: string; onUse: (label: string) => void; onClose: () => void }) {
+export function BloomPicker({ open, initialLabel, onUse, onClose }: { open: boolean; initialLabel: string; onUse: (label: string, level: number) => void; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [level, setLevel] = useState(2);
   const [suggested, setSuggested] = useState<number | null>(null);
@@ -138,13 +138,13 @@ export function BloomPicker({ open, initialLabel, onUse, onClose }: { open: bool
         </ul>
         <details className="bl-smart">
           <summary>Pour aller plus loin : les cinq critères SMART (aide-mémoire)</summary>
-          <p className="meta">Ces critères ne sont pas encore enregistrés dans le projet : notez-les dans l'intitulé du grain, de l'activité ou de l'évaluation correspondants.</p>
+          <p className="meta">Après avoir choisi le verbe, complétez la fiche de l'objectif : conditions, critère de réussite et vérification SMART y sont enregistrés.</p>
           <dl className="bl-kv">
             {SMART_HINTS.map((s) => (<div key={s.key} style={{ display: "contents" }}><dt>{s.name}</dt><dd>{s.description}. <span className="meta">{s.example}</span></dd></div>))}
           </dl>
         </details>
         <div className="row">
-          <button type="button" disabled={!canUse} onClick={(e) => { burst(e.clientX, e.clientY); onUse(label); }}>Utiliser cet objectif</button>
+          <button type="button" disabled={!canUse} onClick={(e) => { burst(e.clientX, e.clientY); onUse(label, level); }}>Utiliser cet objectif</button>
           <button type="button" className="secondary" onClick={onClose}>Annuler</button>
         </div>
       </section>

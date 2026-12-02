@@ -462,3 +462,13 @@ ul.ml .src { font-size: .72rem; color: var(--muted); }
 .refsrc .chip.w { background: var(--rose-soft); color: var(--warn-fg); }
 ul.plain { margin: 0; padding-left: 18px; } ul.plain li { margin: 4px 0; }
 .refimp .chip { display: inline-block; font-size: .7rem; font-weight: 700; padding: 1px 9px; border-radius: 99px; background: var(--sel); color: var(--accent); margin-right: 6px; }
+
+/* Précisions d'un objectif (G2-25) */
+.objdetails { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.lvpick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.lvpick button { font: inherit; font-size: .8rem; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 99px; padding: 3px 10px; cursor: pointer; box-shadow: none; }
+.lvpick button.secondary[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 700; }
+.smartck { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; }
+.smartck legend { font-weight: 700; padding: 0 4px; }
+.smartitem { display: flex; gap: 8px; align-items: flex-start; font-size: .85rem; }
+.objsentence { margin: 0; border-left: 5px solid #F497AB; padding: 6px 10px; background: var(--bg); border-radius: 0 8px 8px 0; font-size: .9rem; }

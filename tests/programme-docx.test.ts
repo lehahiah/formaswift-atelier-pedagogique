@@ -50,8 +50,8 @@ describe("G2-18 export Word du programme et du syllabus", () => {
   it("titres natifs (Titre et Titre 2), tableaux natifs à en-tête répété, aucune italique", () => {
     const x = unzip(syl, "word/document.xml");
     expect(x).toContain('w:val="Title"'); expect((x.match(/w:val="Heading2"/g) ?? []).length).toBeGreaterThan(5);
-    expect((x.match(/<w:tbl>/g) ?? []).length).toBe(2);
-    expect((x.match(/<w:tblHeader/g) ?? []).length).toBe(2);
+    expect((x.match(/<w:tbl>/g) ?? []).length).toBe(3); // objectifs (G2-25), plan développé, alignement
+    expect((x.match(/<w:tblHeader/g) ?? []).length).toBe(3);
     expect(x).not.toMatch(/<w:i\/>|<w:i /);
     expect(x).toContain("Marche 4 · Analyser");
   });
