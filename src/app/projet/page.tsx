@@ -9,6 +9,7 @@ import { ObjectivesEditor } from "../components/ObjectivesEditor";
 import { ParcoursWidget } from "../components/ParcoursWidget";
 import { ProgrammeEditor } from "../components/ProgrammeEditor";
 import { DossierEditor } from "../components/DossierEditor";
+import { openHelp } from "../components/HelpPanel";
 import { ReferentielImport } from "../components/ReferentielImport";
 import { ScenarioEditor } from "../components/ScenarioEditor";
 import { loadOrganization, saveOrganization } from "../../storage/organization";
@@ -108,6 +109,9 @@ function Project() {
     const h = document.getElementById(`h-${space === "vue" ? "synth" : space === "controles" ? "ctrl" : space === "export" ? "save" : space}`);
     if (h && !(document.activeElement instanceof HTMLInputElement)) h.focus({ preventScroll: true });
   }, [space]);
+  // le panneau du parcours, ouvert en grand après la création, se réduit dès qu'on change d'espace : il ne masque plus le contenu
+  const lastSpace = useRef<string | null>(null);
+  useEffect(() => { if (lastSpace.current !== null && lastSpace.current !== space) setPcOpen(false); lastSpace.current = space; }, [space]);
   const go = useCallback((s: Space) => { if (window.location.hash === `#${s}`) setSpace(s); else window.location.hash = s; }, []);
   const toggleGuided = useCallback(() => setGuided((g) => { const n = !g; try { window.localStorage.setItem("atelier-guide", n ? "1" : "0"); } catch { /* sans effet */ } return n; }), []);
 
@@ -193,7 +197,7 @@ function Project() {
     flush();
     downloadText(await exportJson(d), safeFilename(d.project.title, "json"));
     noteExport(d.project.id); setReminder(null); setExported(true);
-    setStatus("Fichier JSON exporté. Conservez-le : c'est votre sauvegarde hors du navigateur.");
+    setStatus("Sauvegarde téléchargée. Conservez ce fichier : il protège votre travail hors du navigateur.");
   }
 
   async function onDuplicate() {
@@ -228,7 +232,7 @@ function Project() {
     { key: "objectifs", label: "Rédiger les objectifs", hint: "Un verbe d'action observable pour chacun.", done: nObj > 0 },
     { key: "activites", label: "Construire le déroulé", hint: "Séquences, activités, évaluations et critères.", done: live.entities.activities.length > 0 },
     { key: "controles", label: "Relire les contrôles", hint: "Des conseils, rien ne bloque.", done: nObj > 0 && warnings.length === 0 },
-    { key: "export", label: "Sauvegarder (export JSON)", hint: "Le fichier est votre vraie sauvegarde.", done: exported },
+    { key: "export", label: "Sauvegarder (télécharger le fichier)", hint: "Le fichier est votre vraie sauvegarde.", done: exported },
   ];
   const stepDone = (k: Space) => steps.some((x) => x.key === k && x.done);
   const counts: Partial<Record<Space, number>> = { carte: live.entities.nodes.length, objectifs: nObj, activites: live.entities.activities.length, controles: warnings.length };
@@ -258,7 +262,10 @@ function Project() {
           <p><a href="/">← Tous mes projets</a></p>
           <div className="row between">
             <h1>{live.project.title}</h1>
-            <button type="button" className="secondary sm" aria-pressed={guided} onClick={toggleGuided}>Mode guidé</button>
+            <span className="row headbtns">
+              <button type="button" className="secondary sm" onClick={openHelp}>Aide</button>
+              <button type="button" className="secondary sm" aria-pressed={guided} onClick={toggleGuided}>Mode guidé</button>
+            </span>
           </div>
           <div className="bar" aria-hidden="true" />
           <p className="meta">Dernier enregistrement : {formatDate(state.savedAt)}</p>
@@ -283,10 +290,10 @@ function Project() {
                 <div><dt>Objectifs</dt><dd>{sum.objectives}</dd></div>
                 <div><dt>Activités</dt><dd>{sum.activities}</dd></div>
                 <div><dt>Ressources</dt><dd>{sum.resources}</dd></div>
-                <div><dt>Variantes</dt><dd>{sum.variants}</dd></div>
+                {sum.variants > 1 && <div><dt>Variantes</dt><dd>{sum.variants}</dd></div>}
                 <div><dt>Durée prévue</dt><dd>{sum.durationLabel}{!sum.durationComplete ? " (partielle)" : ""}</dd></div>
               </dl>
-              {sum.activities === 0 && <p className="meta">Aucune activité pour l'instant : les objectifs et le scénario s'ajouteront dans les prochains lots de l'atelier.</p>}
+              {sum.activities === 0 && <p className="meta">Aucune activité pour l'instant : le déroulé se construit dans l'espace Activités.</p>}
             </section>
             <section className="card" aria-labelledby="h-watch">
               <h2 id="h-watch">À regarder</h2>
@@ -358,10 +365,10 @@ function Project() {
 
         {space === "export" && (
           <section className="card" aria-labelledby="h-save">
-            <h2 id="h-save" tabIndex={-1}>Sauvegarde et copie</h2>
-            <p className="meta">Ce projet est enregistré dans ce navigateur, qui peut l'effacer (données de site supprimées, mode privé). Le fichier JSON exporté est la vraie sauvegarde.</p>
+            <h2 id="h-save" tabIndex={-1}>Sauvegarde et copie du projet</h2>
+            <p className="meta">Ce projet est enregistré dans ce navigateur, qui peut l'effacer (données de site supprimées, mode privé). Téléchargez une sauvegarde et gardez le fichier sur votre ordinateur : c'est elle qui protège votre travail.</p>
             <div className="row">
-              <button type="button" onClick={() => void onExport()}>Exporter en JSON</button>
+              <button type="button" onClick={() => void onExport()}>Télécharger une sauvegarde</button>
               <button type="button" className="secondary" onClick={() => void onDuplicate()}>Dupliquer ce projet</button>
             </div>
           </section>

@@ -117,7 +117,7 @@ export function ReferentielImport({ data, onApply }: { data: ProjectData; onAppl
         <div className="refbody">
           <h3 ref={head} tabIndex={-1}>Voici ce qui sera ajouté à votre projet</h3>
           <ul className="plain">
-            <li><b>{on("competencies")}</b> compétence(s) ajoutée(s) à la carte, sous un nœud « Référentiel : {name.trim()} ».</li>
+            <li><b>{on("competencies")}</b> compétence(s) ajoutée(s) à la carte, sous une branche « Référentiel : {name.trim()} ».</li>
             <li><b>{on("objectives")}</b> objectif(s) ajouté(s), reliés à leur compétence.</li>
             <li><b>{on("criteria")}</b> critère(s) ajouté(s){linked > 0 ? <> : <b>{linked}</b> rattaché(s) à leur compétence (une évaluation par compétence, reliée à son objectif){on("criteria") - linked > 0 ? <>, les autres dans une évaluation commune</> : null}</> : <> dans une nouvelle évaluation sans activité</>} ; vous rattachez ensuite ces évaluations à des activités dans l'espace Activités.</li>
             <li>Rien de ce qui existe n'est modifié ni supprimé. Le bouton « Annuler » défait tout l'ajout d'un seul geste.</li>

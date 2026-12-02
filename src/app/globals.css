@@ -244,7 +244,7 @@ button:not(.secondary):not(.qcard):not(.step):not(.objhead):not(.gx):not(.pc-go)
 @media (max-width: 900px) {
   .platform { grid-template-columns: minmax(0, 1fr); }
   .platform > .side { display: none; }
-  .mobilebar { display: block; }
+  .mobilebar { display: flex; align-items: center; gap: 12px; }
   .stage main { padding: 20px 16px 96px; }
   .stage .site-footer .in { padding-inline: 16px; }
 }
@@ -416,7 +416,7 @@ ul.ml .src { font-size: .72rem; color: var(--muted); }
 .sc-row1 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sc-row1 > input[type="text"] { flex: 1 1 220px; width: auto; min-width: 0; }
 .sc-row1 > input[type="number"] { flex: 0 0 84px; width: 84px; }
-.sc-row1 > select { flex: 0 1 150px; width: auto; min-width: 0; }
+.sc-row1 > select { flex: 0 1 auto; width: auto; min-width: 10.5rem; } /* « Lieu à préciser » et « Format à préciser » lisibles en entier */
 .sc-row1 > select[aria-label="Format de l'activité"] { flex-basis: 190px; }
 .sc-row1 > .sc-ctr { margin-left: auto; }
 .sc .lbl { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -472,3 +472,18 @@ ul.plain { margin: 0; padding-left: 18px; } ul.plain li { margin: 4px 0; }
 .smartck legend { font-weight: 700; padding: 0 4px; }
 .smartitem { display: flex; gap: 8px; align-items: flex-start; font-size: .85rem; }
 .objsentence { margin: 0; border-left: 5px solid #F497AB; padding: 6px 10px; background: var(--bg); border-radius: 0 8px 8px 0; font-size: .9rem; }
+
+/* Aide (audit du 02/12) : bouton toujours visible, panneau par espace */
+.headbtns { gap: 8px; flex-wrap: nowrap; }
+.helpbtn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: .9rem; color: var(--accent); background: var(--sel); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; box-shadow: none; align-self: flex-start; margin: 4px 8px; }
+.helpbtn span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); font-size: .8rem; }
+.helpbtn.sm { margin: 0 0 0 auto; padding: 4px 10px; font-size: .82rem; }
+.helpdlg { border: 1px solid var(--line); border-radius: 14px; padding: 0; max-width: min(640px, calc(100vw - 32px)); width: 100%; background: var(--surface); color: var(--fg); }
+.helpdlg::backdrop { background: rgb(20 30 34 / .45); }
+.helpin { padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 80px); overflow: auto; }
+.helpin header .lbl { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.helpin h2 { margin: 2px 0 0; font-size: 1.25rem; }
+.helpin h3 { margin: 6px 0 0; font-size: .95rem; }
+.helpin ol, .helpin ul { margin: 0; padding-left: 20px; } .helpin li { margin: 4px 0; }
+.helpin p { margin: 0; }
+.helpcontact { border-left: 5px solid #F497AB; background: var(--bg); border-radius: 0 10px 10px 0; padding: 10px 14px; }

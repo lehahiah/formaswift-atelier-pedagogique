@@ -1,5 +1,9 @@
 # Journal
 
+## G2-30 corrections rapides de l'audit utilisateur : 02/12/2026 (branche `g2/ergonomie-rapide`)
+- Bouton « Aide et contact » partout (colonne de gauche, barre du téléphone, en-tête de projet) : aide de l'espace courant, exemple, contact FormaSwift.
+- Panneau du parcours réduit dès qu'on change d'espace ; vocabulaire courant (sauvegarde, image, compétence) ; texte « prochains lots » retiré ; listes non tronquées. Rapport `reports/G2-30_RAPPORT.md`.
+
 ## G2-25 précisions d'un objectif : 02/12/2026 (branche `g2/criteres-objectif`)
 - Chaque objectif enregistre ses conditions, son critère de réussite, son niveau de Bloom (proposé ou choisi) et une vérification SMART cochée par le concepteur, avec les constats de l'atelier ; phrase complète en aperçu ; critère d'évaluation créé sur demande.
 - Syllabus, dossier concepteur et dossier apprenant reprennent ces précisions ; programme public inchangé. Quatre champs facultatifs dans le schéma (projets anciens relus tels quels). Décision DEC-G2-024, rapport `reports/G2-25_RAPPORT.md`.

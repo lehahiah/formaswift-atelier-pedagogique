@@ -24,7 +24,7 @@ export const TIPS: Record<string, string> = {
   carte: "Une branche n'est pas forcément un module : décomposez d'abord la situation professionnelle.",
   objectifs: "Commencez par un verbe d'action observable : identifier, reformuler, rédiger.",
   controles: "Ces conseils sont facultatifs : vous gardez toujours la main.",
-  export: "Le fichier JSON est votre vraie sauvegarde : gardez-le en dehors du navigateur.",
+  export: "La sauvegarde téléchargée protège votre travail : gardez le fichier en dehors du navigateur.",
 };
 
 /** Exemples de projets : un clic remplit titre, besoin et public (à modifier avant de créer). */

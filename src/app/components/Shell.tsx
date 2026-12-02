@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { listRecentTitles } from "../../storage/store";
 import { burst, TIPS } from "../lib/fx";
+import { HelpPanel } from "./HelpPanel";
 
 type Recent = { id: string; title: string; savedAt: string };
 
@@ -11,6 +12,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [recents, setRecents] = useState<Recent[]>([]);
   const [hash, setHash] = useState("");
+  const [help, setHelp] = useState(false);
+  // l'aide peut aussi être ouverte depuis l'en-tête d'un projet (événement « fs-help »)
+  useEffect(() => { const on = () => setHelp(true); window.addEventListener("fs-help", on); return () => window.removeEventListener("fs-help", on); }, []);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
 
   const load = useCallback(async () => {
@@ -61,7 +65,7 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
         {tip && !gone.has(key) && (
           <aside className="tipcard" aria-label="Conseil">
-            <span className="gav" aria-hidden="true">?</span>
+            <span className="gav" aria-hidden="true">i</span>
             <div className="gb">
               <button type="button" className="gx" aria-label="Fermer le conseil" onClick={hide}>×</button>
               <b>Conseil</b>
@@ -73,7 +77,8 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           </aside>
         )}
-        <p className="storage">Vos projets restent dans ce navigateur. Exportez-les régulièrement en JSON.</p>
+        <button type="button" className="helpbtn" onClick={() => setHelp(true)}><span aria-hidden="true">?</span> Aide et contact</button>
+        <p className="storage">Vos projets restent dans ce navigateur. Téléchargez régulièrement une sauvegarde (espace Export).</p>
       </aside>
       <div className="stage">
         <header className="mobilebar">
@@ -81,8 +86,10 @@ export function Shell({ children }: { children: ReactNode }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-formaswift.png" alt="FormaSwift" width={204} height={34} />
           </a>
+          <button type="button" className="helpbtn sm" onClick={() => setHelp(true)} aria-label="Aide et contact"><span aria-hidden="true">?</span> Aide</button>
         </header>
         <main id="contenu" tabIndex={-1}>{children}</main>
+        <HelpPanel open={help} onClose={() => setHelp(false)} />
         <footer className="site-footer"><div className="in">© 2026 FormaSwift, www.formaswift.com. Tous droits réservés.</div></footer>
       </div>
     </div>

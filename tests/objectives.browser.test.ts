@@ -42,7 +42,7 @@ describe("G2-05 objectifs et grains (F03)", () => {
     const d = await savedData(p, projectId(p));
     for (const o of d.entities.objectives) expect(o.nodeIds).toHaveLength(1);
     await goSpace(p, "export");
-    const exported = JSON.parse(await download(p, () => p.getByRole("button", { name: "Exporter en JSON" }).click()));
+    const exported = JSON.parse(await download(p, () => p.getByRole("button", { name: "Télécharger une sauvegarde" }).click()));
     expect(exported.entities.grains.every((g: any) => g.objectiveIds.length === 1)).toBe(true);
   });
 
@@ -216,7 +216,7 @@ describe("G2-05 objectifs et grains (F03)", () => {
     // bouton de la barre
     await goSpace(p, "carte");
     await p.locator("li[role=treeitem]").filter({ hasText: "Reformuler" }).first().click();
-    await p.getByRole("button", { name: "Ajouter un objectif à ce nœud" }).click();
+    await p.getByRole("button", { name: "Ajouter un objectif à cette compétence" }).click();
     await poll(p, (d2) => d2.entities.objectives.length === 6)();
   });
 

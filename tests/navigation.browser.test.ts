@@ -89,13 +89,16 @@ describe("G2-15 navigation par espaces (menu à gauche, une page à la fois)", (
     expect(await w.locator("ol.pc-steps li").count()).toBe(6);
     expect(await w.locator("li[data-state=now] .pc-label").textContent()).toBe("Décrire le besoin");
     expect(await w.locator("li[data-state=now] .pc-go").getAttribute("aria-current")).toBe("step");
-    // il suit l'utilisateur dans tous les espaces
+    // il suit l'utilisateur dans tous les espaces ; en changeant d'espace il se réduit en pastille pour ne pas masquer la page (audit du 02/12)
     await w.getByRole("button", { name: /Cartographier les compétences/ }).click();
     await p.waitForSelector("#h-carte");
-    expect(await w.locator(".pc-steps").count()).toBe(1);
+    expect(await w.locator(".pc-steps").count()).toBe(0);
+    expect(await w.locator(".pc-pill").textContent()).toContain("Parcours : 0 sur 6");
     // remplir la fiche coche la première étape (barrée), la suivante passe en avant
     await goSpace(p, "fiche");
     await p.getByLabel(/Besoin professionnel/).fill("Des réunions trop longues");
+    await expect.poll(async () => (await w.locator(".pc-pill").textContent()) ?? "", { timeout: 5000 }).toContain("Parcours : 1 sur 6");
+    await w.locator(".pc-pill").click();
     await expect.poll(() => w.locator("li").first().getAttribute("data-state"), { timeout: 5000 }).toBe("done");
     expect(await w.locator("li[data-state=done] .pc-label").evaluate((e) => getComputedStyle(e).textDecorationLine)).toBe("line-through");
     expect(await w.locator("li[data-state=now] .pc-label").textContent()).toBe("Cartographier les compétences");

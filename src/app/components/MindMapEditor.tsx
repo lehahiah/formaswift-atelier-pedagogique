@@ -199,7 +199,7 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
         aria-selected={n.id === selected} aria-expanded={n.children.length ? !collapsed.has(n.id) : undefined}
         tabIndex={n.id === selected ? 0 : -1} onClick={(e) => { e.stopPropagation(); setSelected(n.id); }}>
         {renaming === n.id && surface === "tree" ? (
-          <input ref={inputRef} type="text" defaultValue={n.label} aria-label="Intitulé du nœud" className="rename"
+          <input ref={inputRef} type="text" defaultValue={n.label} aria-label="Intitulé de la compétence" className="rename"
             onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") commitRename(n.id, e.currentTarget.value); if (e.key === "Escape") { cancelled.current = true; setRenaming(null); refocus(); } }}
             onBlur={(e) => { if (cancelled.current) { cancelled.current = false; return; } if (renaming === n.id) commitRename(n.id, e.currentTarget.value); }} />
         ) : (
@@ -234,7 +234,7 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
         <button type="button" onClick={() => addChild(null)}>Ajouter une compétence principale</button>
         <button type="button" className="secondary sm" disabled={!canUndo} onClick={() => { refocus(); onUndo(); }} aria-keyshortcuts="Control+Z">Annuler</button>
         <button type="button" className="secondary sm" disabled={!canRedo} onClick={() => { refocus(); onRedo(); }} aria-keyshortcuts="Control+Y">Rétablir</button>
-        <span className="meta">Sélectionnez un nœud : les actions qui le concernent sont dans le panneau.</span>
+        <span className="meta">Sélectionnez une compétence : les actions qui la concernent sont dans le panneau.</span>
       </div>
 
       <div className="mapgrid">
@@ -245,13 +245,13 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
               <p className="nodename">{node.label}</p>
               {(() => { const ids = cov.get(node.id)?.objectiveIds ?? []; return ids.length > 0
                 ? <ul className="chips" aria-label="Objectifs liés">{ids.map((id) => <li key={id}>{data.entities.objectives.find((o) => o.id === id)?.label ?? id}</li>)}</ul>
-                : <p className="meta">Aucun objectif lié à ce nœud.</p>; })()}
+                : <p className="meta">Aucun objectif lié à cette compétence.</p>; })()}
               <div className="grp" role="group" aria-label="Ajouter">
                 <h4>Ajouter</h4>
                 <button type="button" className="secondary sm" onClick={() => addChild(node.id)} aria-keyshortcuts="A Insert">Ajouter une branche</button>
                 <button type="button" className="secondary sm" onClick={() => addParent(node.id)} aria-keyshortcuts="P">Ajouter un parent</button>
                 <button type="button" className="secondary sm" onClick={() => addSibling(node.id)} aria-keyshortcuts="Shift+A">Ajouter au même niveau</button>
-                {onAddObjective && <button type="button" className="secondary sm" onClick={() => { onAddObjective(node.id); say(`Objectif ajouté à « ${node.label} » : saisissez son intitulé dans la section Objectifs et grains`); }} aria-keyshortcuts="O">Ajouter un objectif à ce nœud</button>}
+                {onAddObjective && <button type="button" className="secondary sm" onClick={() => { onAddObjective(node.id); say(`Objectif ajouté à « ${node.label} » : saisissez son intitulé dans la section Objectifs et grains`); }} aria-keyshortcuts="O">Ajouter un objectif à cette compétence</button>}
               </div>
               <div className="grp" role="group" aria-label="Organiser">
                 <h4>Organiser</h4>
@@ -287,7 +287,7 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
               <li>Flèches haut et bas : se déplacer ; Origine et Fin : premier et dernier élément</li>
               <li>Flèche droite : déplier ou aller au premier enfant ; flèche gauche : replier ou aller au parent</li>
               <li>F2 ou Entrée : renommer (Entrée valide, Échap annule)</li>
-              <li>A ou Insertion : ajouter une branche (enfant) ; Maj+A : ajouter un frère juste après ; P : ajouter un parent au-dessus ; O : ajouter un objectif lié au nœud</li>
+              <li>A ou Insertion : ajouter une branche (enfant) ; Maj+A : ajouter un frère juste après ; P : ajouter un parent au-dessus ; O : ajouter un objectif lié à la compétence</li>
               <li>Suppr : supprimer (confirmation si des éléments en dépendent)</li>
               <li>Alt+flèche haut ou bas : monter ou descendre ; Alt+flèche gauche : remonter d'un niveau ; Alt+flèche droite : devenir enfant du frère précédent</li>
               <li>Ctrl+Z : annuler ; Ctrl+Y ou Ctrl+Maj+Z : rétablir</li>
@@ -307,7 +307,7 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
                 <>
                   <div className="ring" aria-hidden="true" style={{ left: active.x - 4, top: active.y - 4, width: active.w + 8, height: active.h + 8 }} />
                   {onAddObjective && <button type="button" className="plus obj" style={{ left: active.x + active.w / 2, top: active.y - 4 }}
-                    aria-label={`Ajouter un objectif lié à « ${labelOf(activeId!)} »`} title="Ajouter un objectif à ce nœud" onClick={() => { onAddObjective(activeId!); say(`Objectif ajouté à « ${labelOf(activeId!)} » : saisissez son intitulé dans la section Objectifs et grains`); }}>+ Objectif</button>}
+                    aria-label={`Ajouter un objectif lié à « ${labelOf(activeId!)} »`} title="Ajouter un objectif à cette compétence" onClick={() => { onAddObjective(activeId!); say(`Objectif ajouté à « ${labelOf(activeId!)} » : saisissez son intitulé dans la section Objectifs et grains`); }}>+ Objectif</button>}
                   <button type="button" className="plus" style={{ left: active.x - 6, top: active.y + active.h / 2 }}
                     aria-label={`Ajouter un parent au-dessus de « ${labelOf(activeId!)} »`} title="Ajouter un parent au-dessus" onClick={() => addParent(activeId!, "map")}>+</button>
                   <button type="button" className="plus" style={{ left: active.x + active.w + 6, top: active.y + active.h / 2 }}
@@ -319,7 +319,7 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
               {renaming && surface === "map" && geo.placed.get(renaming) && (() => {
                 const r = geo.placed.get(renaming)!;
                 return (
-                  <input ref={inputRef} type="text" className="maprename" aria-label="Intitulé du nœud" defaultValue={labelOf(renaming)}
+                  <input ref={inputRef} type="text" className="maprename" aria-label="Intitulé de la compétence" defaultValue={labelOf(renaming)}
                     style={{ left: r.x, top: r.y, width: Math.max(r.w, 200), height: Math.max(r.h, 36) }}
                     onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") commitRename(renaming, e.currentTarget.value); if (e.key === "Escape") { cancelled.current = true; setRenaming(null); refocus(); } }}
                     onBlur={(e) => { if (cancelled.current) { cancelled.current = false; return; } commitRename(renaming, e.currentTarget.value); }} />
@@ -327,30 +327,30 @@ export function MindMapEditor({ data, onChange, onUndo, onRedo, canUndo, canRedo
               })()}
             </div>
           </div>
-          <p className="meta">Cliquez un nœud pour le sélectionner : trois « + » apparaissent. Gauche : ajouter un parent au-dessus. Droite : ajouter une branche enfant. Dessous : ajouter une branche au même niveau. Dessus : ajouter un objectif lié au nœud. Double-clic : renommer.</p>
+          <p className="meta">Cliquez une compétence pour la sélectionner : trois « + » apparaissent. Gauche : ajouter un parent au-dessus. Droite : ajouter une branche enfant. Dessous : ajouter une branche au même niveau. Dessus : ajouter un objectif lié à la compétence. Double-clic : renommer.</p>
           <div className="row" style={{ marginTop: 10 }}>
-            <button type="button" className="secondary sm" disabled={empty} onClick={() => downloadText(renderSvg(data, { collapsed }), safeFilename(`${data.project.title} carte`, "svg"), "image/svg+xml")}>Exporter la carte en SVG</button>
-            <button type="button" className="secondary sm" disabled={!subtree} onClick={() => subtree && downloadText(renderSvg(data, { roots: [subtree], collapsed, title: `Branche : ${subtree.label}` }), safeFilename(`${data.project.title} branche ${subtree.label}`, "svg"), "image/svg+xml")}>Exporter la branche sélectionnée en SVG</button>
+            <button type="button" className="secondary sm" disabled={empty} onClick={() => downloadText(renderSvg(data, { collapsed }), safeFilename(`${data.project.title} carte`, "svg"), "image/svg+xml")}>Télécharger l'image de la carte</button>
+            <button type="button" className="secondary sm" disabled={!subtree} onClick={() => subtree && downloadText(renderSvg(data, { roots: [subtree], collapsed, title: `Branche : ${subtree.label}` }), safeFilename(`${data.project.title} branche ${subtree.label}`, "svg"), "image/svg+xml")}>Télécharger l'image de la branche choisie</button>
           </div>
-          {all.length > 40 && <p className="meta">Cette carte compte {all.length} nœuds : elle sera illisible imprimée en une page. Repliez des branches ou exportez-les une par une.</p>}
+          {all.length > 40 && <p className="meta">Cette carte compte {all.length} éléments : elle sera illisible imprimée en une page. Repliez des branches ou exportez-les une par une.</p>}
         </div>
       </div>
 
       <details className="outline" open>
         <summary>Version textuelle équivalente de la carte</summary>
-        <pre tabIndex={0} aria-label="Liste indentée des nœuds de la carte">{empty ? "(carte vide)" : outline}</pre>
+        <pre tabIndex={0} aria-label="Liste indentée des compétences de la carte">{empty ? "(carte vide)" : outline}</pre>
       </details>
 
       <ConfirmDialog
-        open={toDelete !== null} title="Supprimer ce nœud ?" onCancel={() => { setToDelete(null); refocus(); }}
+        open={toDelete !== null} title="Supprimer cette compétence ?" onCancel={() => { setToDelete(null); refocus(); }}
         actions={[
           { label: "Supprimer la branche", onClick: () => confirmDelete("subtree") },
-          ...(delPreview && delPreview.descendantIds.length > 0 ? [{ label: "Supprimer le nœud, garder ses sous-éléments", secondary: true, onClick: () => confirmDelete("promote-children") }] : []),
+          ...(delPreview && delPreview.descendantIds.length > 0 ? [{ label: "Supprimer la compétence, garder ses sous-éléments", secondary: true, onClick: () => confirmDelete("promote-children") }] : []),
           { label: "Annuler", secondary: true, onClick: () => { setToDelete(null); refocus(); } },
         ]}
       >
         {delPreview && (
-          <p>« {labelOf(delPreview.nodeId)} » a {delPreview.descendantIds.length} sous-élément(s) et {delPreview.linkedObjectiveIds.length} objectif(s) lié(s). Les objectifs sont détachés du nœud, jamais supprimés. Vous pourrez annuler avec « Annuler » ou Ctrl+Z.</p>
+          <p>« {labelOf(delPreview.nodeId)} » a {delPreview.descendantIds.length} sous-élément(s) et {delPreview.linkedObjectiveIds.length} objectif(s) lié(s). Les objectifs sont détachés de la compétence, jamais supprimés. Vous pourrez annuler avec « Annuler » ou Ctrl+Z.</p>
         )}
       </ConfirmDialog>
     </div>

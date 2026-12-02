@@ -33,7 +33,7 @@ describe("G2-04 carte des compétences : création et clavier (F02)", () => {
     expect(await p.textContent("#h-carte ~ .map")).toContain("La carte est vide");
     expect(await p.textContent("details.outline pre")).toContain("(carte vide)");
     await p.getByRole("button", { name: "Ajouter une compétence principale" }).click();
-    expect(await p.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe("Intitulé du nœud");
+    expect(await p.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe("Intitulé de la compétence");
     await typeLabel(p, "Conduire une réunion efficace");
     expect(await labels(p)).toEqual(["Conduire une réunion efficace"]);
     expect(await p.textContent(".svgbox")).toContain("Conduire une réunion efficace");
@@ -212,7 +212,7 @@ describe("G2-04 suppression liée, annulation et restauration (T14), renommage p
     expect(after.entities.nodes.map((n: any) => n.id)).toEqual(before.entities.nodes.map((n: any) => n.id));
     expect(after.entities.objectives.map((o: any) => [o.id, o.nodeIds])).toEqual(before.entities.objectives.map((o: any) => [o.id, o.nodeIds]));
     await goSpace(p, "export");
-    const exported = await download(p, () => p.getByRole("button", { name: "Exporter en JSON" }).click());
+    const exported = await download(p, () => p.getByRole("button", { name: "Télécharger une sauvegarde" }).click());
     expect(JSON.parse(exported).entities.nodes.find((n: any) => n.id === c2).label).toBe("Distinguer les faits des opinions");
     await goSpace(p, "carte");
     await p.reload(); await p.waitForSelector("ul[role=tree]");
@@ -247,7 +247,7 @@ describe("G2-04 grande carte (T06) et exports graphiques", () => {
     await p.waitForSelector("ul[role=tree]");
     expect(await p.$$eval("li[role=treeitem]", (l) => l.length)).toBe(150);
     expect(await p.$$eval(".svgbox [data-node]", (n) => n.length)).toBe(150);
-    expect(await p.textContent(".map")).toContain("150 nœuds");
+    expect(await p.textContent(".map")).toContain("150 éléments");
     await focusTree(p);
     const t0 = Date.now();
     for (let i = 0; i < 40; i++) await p.keyboard.press("ArrowDown");
@@ -262,12 +262,12 @@ describe("G2-04 grande carte (T06) et exports graphiques", () => {
     expect(await labels(p)).toHaveLength(1);
     await p.keyboard.press("ArrowRight");
     expect(await p.$$eval("li[role=treeitem]", (l) => l.length)).toBe(150);
-    const whole = await download(p, () => p.getByRole("button", { name: "Exporter la carte en SVG" }).click());
+    const whole = await download(p, () => p.getByRole("button", { name: "Télécharger l'image de la carte" }).click());
     expect(whole.startsWith("<svg")).toBe(true);
     expect((whole.match(/data-node=/g) ?? []).length).toBe(150);
     await focusTree(p); // le focus était sur le bouton d'export
     await p.keyboard.press("ArrowDown"); // Composante 1 : ses descendants + elle-même
-    const branch = await download(p, () => p.getByRole("button", { name: "Exporter la branche sélectionnée en SVG" }).click());
+    const branch = await download(p, () => p.getByRole("button", { name: "Télécharger l'image de la branche choisie" }).click());
     const n = (branch.match(/data-node=/g) ?? []).length;
     expect(n).toBeGreaterThan(1);
     expect(n).toBeLessThan(150);
@@ -282,7 +282,7 @@ describe("G2-04 grande carte (T06) et exports graphiques", () => {
     await openExample(p);
     await focusTree(p); await p.keyboard.press("ArrowDown"); await p.keyboard.press("F2");
     await typeLabel(p, `A & B <i>"x"</i>`);
-    const svg = await download(p, () => p.getByRole("button", { name: "Exporter la carte en SVG" }).click());
+    const svg = await download(p, () => p.getByRole("button", { name: "Télécharger l'image de la carte" }).click());
     expect(svg).toContain("A &amp; B &lt;i&gt;&quot;x&quot;&lt;/i&gt;");
     expect(svg).not.toContain("<i>");
     expect(svg).toContain("Légende");

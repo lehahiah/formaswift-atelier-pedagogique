@@ -21,7 +21,7 @@ export interface ObjectivesProps {
   onFocused: () => void;
 }
 
-const pct = (n: number, d: number) => (d === 0 ? "sans objet" : `${n} sur ${d}`);
+const pct = (n: number, d: number) => (d === 0 ? "aucun objectif pour l'instant" : `${n} sur ${d}`);
 
 /**
  * Objectifs et grains (F03). Liens explicites : objectif et compétences, grain et objectifs. Suggestions facultatives, expliquées, ignorables.
@@ -125,7 +125,7 @@ export function ObjectivesEditor({ data, onChange, onUndo, onRedo, canUndo, canR
       </form>
 
       {n === 0 ? (
-        <p className="meta">Aucun objectif pour l'instant. Vous pouvez aussi en créer un depuis la carte : sélectionnez un nœud puis « Ajouter un objectif ».</p>
+        <p className="meta">Aucun objectif pour l'instant. Vous pouvez aussi en créer un depuis la carte : sélectionnez une compétence puis « Ajouter un objectif ».</p>
       ) : (
         <ul className="plain objrows">
           {data.entities.objectives.map((o) => {
