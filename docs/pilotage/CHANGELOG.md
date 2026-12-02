@@ -1,5 +1,10 @@
 # Journal
 
+## G2-27 étape 5 : REAC du ministère du Travail : 02/12/2026 (branche `g2/reac`)
+- REAC reconnus : liste des activités types (carte) et des compétences (objectifs rattachés), compétences transversales, fiches compétence et leurs critères de performance ; sommaire, savoir-faire, glossaire ignorés.
+- Critères rattachés à leur compétence : une évaluation par compétence, reliée à son objectif, créée à l'import ; la compétence est affichée à la relecture.
+- Mesure : REAC ECM et CCGO exacts (7/7 et 12/12 objectifs ; critères de chaque fiche identiques au document). Référentiels Word inchangés. Décision DEC-G2-023.
+
 ## G2-27 étape 4 : lecture des PDF d'après leurs cellules : 02/12/2026 (branche `g2/pdf-grille`)
 - Les tableaux des PDF exportés de Word ou d'Acrobat sont lus d'après leurs cellules (rectangles de découpe relevés par pdf.js) ; repli sur les gouttières sinon ; l'écran indique la méthode.
 - Nettoyage : pieds et en-têtes répétés, cellules coupées par la page recollées, en-têtes de colonnes reportés par position, codes et changements de compétence qui ouvrent un paragraphe.

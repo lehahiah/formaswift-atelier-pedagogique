@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Page } from "playwright";
-import { fresh, openExample, startApp, type App } from "./app-helpers.ts";
+import { fresh, openExample, projectId, savedData, settled, startApp, type App } from "./app-helpers.ts";
 import { tightReferentiel } from "./pdf-fixture.ts";
 
 let app: App;
@@ -130,5 +130,37 @@ describe("G2-27 import d'un référentiel depuis un PDF", () => {
     await pick(p, "tableau.pdf", await makePdf(TABLE));
     await p.waitForFunction(() => (document.querySelector("#ref-text") as HTMLTextAreaElement).value.includes("Chaque décision"));
     expect(await p.locator(".refimp").textContent()).toContain("colonnes déduites de la mise en page");
+  });
+
+  it("REAC du ministère en PDF : activités types dans la carte, compétences en objectifs, critères de performance rattachés à leur compétence jusque dans le projet", async () => {
+    const pb = '<div style="page-break-after:always"></div>';
+    const reac = `<h1>REAC fictif</h1><p>Liste des activités types et des compétences professionnelles</p>
+<p>1. Animer des ateliers de formation</p><p>Concevoir le déroulé d'un atelier</p><p>Accueillir, orienter et accompagner les participants</p>
+<p>Compétences transversales de l'emploi</p><p>Communiquer oralement</p><p>Niveau et/ou domaine d'activité</p>${pb}
+<p>FICHE COMPÉTENCE PROFESSIONNELLE</p><p>N° 1</p><p>Concevoir le déroulé d'un atelier</p><p>Description de la compétence – processus de mise en œuvre</p><p>Construire le déroulé à partir de la commande.</p>
+<p>Critères de performance</p><p>Les objectifs sont formulés avec un verbe observable</p><p>Le déroulé respecte la durée prévue</p>
+<p>Savoirs, savoir-faire techniques, savoir-faire relationnels</p><p>Identifier les besoins des participants</p>${pb}
+<p>FICHE COMPÉTENCE PROFESSIONNELLE</p><p>N° 2</p><p>Accueillir, orienter et accompagner les participants</p><p>Description de la compétence – processus de mise en œuvre</p><p>Accueillir le groupe.</p>
+<p>Critères de performance</p><p>L'accueil est personnalisé</p><p>Savoir-faire techniques, savoirs</p><p>Orienter un participant</p>`;
+    const p = await fresh(app);
+    await open(p);
+    await pick(p, "reac-fictif.pdf", await makePdf(reac));
+    await p.waitForFunction(() => (document.querySelector("#ref-text") as HTMLTextAreaElement).value.includes("accueil est personnalisé"));
+    await p.getByRole("button", { name: "Analyser le texte" }).click();
+    await p.waitForSelector(".refit");
+    const val = (k: string) => p.locator(`textarea[aria-label^='Texte retenu, ${k}']`).evaluateAll((els) => els.map((e) => (e as HTMLTextAreaElement).value));
+    expect(await val("Compétences")).toEqual(["Animer des ateliers de formation", "Compétences transversales"]);
+    expect(await val("Objectifs")).toEqual(["Concevoir le déroulé d'un atelier", "Accueillir, orienter et accompagner les participants", "Communiquer oralement"]);
+    expect(await val("Critères")).toEqual(["Les objectifs sont formulés avec un verbe observable", "Le déroulé respecte la durée prévue", "L'accueil est personnalisé"]);
+    expect(await p.locator(".refit", { hasText: "L'accueil est personnalisé" }).locator(".chip").textContent()).toContain("Compétence : Accueillir, orienter");
+    await p.getByRole("button", { name: "Voir ce qui sera ajouté" }).click();
+    expect(await p.locator(".refbody").textContent()).toContain("3 rattaché(s) à leur compétence");
+    await p.getByRole("button", { name: "Ajouter au projet" }).click();
+    await p.waitForSelector("text=Import terminé");
+    await settled(p);
+    const d = await savedData(p, projectId(p));
+    const obj = d.entities.objectives.find((o: { label: string }) => o.label === "Concevoir le déroulé d'un atelier");
+    const link = d.relations.assessmentLinks.find((l: { objectiveId: string }) => l.objectiveId === obj.id);
+    expect(d.entities.criteria.filter((c: { assessmentId: string }) => c.assessmentId === link.assessmentId).map((c: { label: string }) => c.label)).toEqual(["Les objectifs sont formulés avec un verbe observable", "Le déroulé respecte la durée prévue"]);
   });
 });
