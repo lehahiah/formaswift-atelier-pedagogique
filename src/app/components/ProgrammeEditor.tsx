@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { allMentionsPresent, countOk, programmeMentions, syllabusMentions, CERT_FIELDS, type Mention, type Offer, type Organization, type ProjectData } from "../../domain";
+import { allMentionsPresent, countOk, programmeMentions, syllabusMentions, CERT_FIELDS, type AdaptationInfo, type Mention, type Offer, type Organization, type ProjectData } from "../../domain";
 import { ProgrammeDocument, type DocKind } from "./ProgrammeDocument";
 import { exportProgrammeWord } from "../lib/word";
 import { printEstablishedBy } from "../lib/print";
@@ -38,8 +38,8 @@ const STATE_TEXT = { ok: "Présent", partial: "Partiel", missing: "Manquant" } a
  * Programme de formation et syllabus (G2-22) : liste des mentions avec leur source, champs à renseigner, aperçu du document, impression ou PDF.
  * L'atelier signale ce qui manque ; il ne dit jamais « conforme » : la conformité est appréciée par l'auditeur.
  */
-export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate }: {
-  data: ProjectData; org: Organization;
+export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate, adaptation }: {
+  data: ProjectData; org: Organization; adaptation?: AdaptationInfo | undefined;
   onOffer: (patch: Partial<Offer>) => void; onOrg: (patch: Partial<Organization>) => void; onNavigate: (space: "carte" | "objectifs") => void;
 }) {
   const [kind, setKind] = useState<DocKind>("programme");
@@ -67,7 +67,7 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate }: {
 
   async function word(draft: boolean) {
     setBusy(true);
-    try { const name = await exportProgrammeWord(data, org, kind, draft); setNote(`Fichier Word produit : ${name}.${draft ? " Les mentions manquantes y figurent en « À compléter »." : ""}`); }
+    try { const name = await exportProgrammeWord(data, org, kind, draft, adaptation); setNote(`Fichier Word produit : ${name}.${draft ? " Les mentions manquantes y figurent en « À compléter »." : ""}`); }
     catch (e) { setNote(`Le fichier Word n'a pas pu être produit : ${(e as Error).message}`); }
     finally { setBusy(false); }
   }
@@ -165,9 +165,9 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate }: {
             </details>
           ))}
         </div>
-        <div className="prog-view"><div className="paper"><ProgrammeDocument data={data} org={org} kind={kind} onGap={focusField} /></div></div>
+        <div className="prog-view"><div className="paper"><ProgrammeDocument data={data} org={org} kind={kind} adaptation={adaptation} onGap={focusField} /></div></div>
       </div>
-      {mounted && createPortal(<div id="print-root">{!ready && <p className="print-draft">BROUILLON : des mentions restent à renseigner.</p>}<ProgrammeDocument data={data} org={org} kind={kind} /></div>, document.body)}
+      {mounted && createPortal(<div id="print-root">{!ready && <p className="print-draft">BROUILLON : des mentions restent à renseigner.</p>}<ProgrammeDocument data={data} org={org} kind={kind} adaptation={adaptation} /></div>, document.body)}
     </div>
   );
 }

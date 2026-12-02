@@ -17,8 +17,8 @@ export function duplicateVariant(d: ProjectData, sourceId: string, newName: stri
   const e = d.entities;
   for (const col of [e.variants, e.modules, e.sequences, e.activities, e.assessments, e.criteria, e.sessions, e.interventions, e.supportActions, d.relations.pathEdges] as { id: string }[][])
     for (const x of col) taken.add(x.id);
+  if (newId !== undefined && taken.has(newId)) return { ok: false, reason: `Identifiant « ${newId} » déjà utilisé.` };
   const vid = newId ?? fresh(taken, "v");
-  if (taken.has(vid)) return { ok: false, reason: `Identifiant « ${vid} » déjà utilisé.` };
   taken.add(vid);
   const map: Record<string, string> = { [sourceId]: vid };
   const remap = (id: string) => map[id] ?? id;

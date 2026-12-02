@@ -12,6 +12,7 @@ import { ACTIVITY_FORMAT_LABELS } from "./scenario.ts";
 import { objectiveLevel, smartSummary } from "./objectiveDetails.ts";
 import { COPYRIGHT, establishedBy, programmeBlocks, type Block, type DocKind, type Inline } from "./programme.ts";
 import type { Organization } from "./mentions.ts";
+import type { AdaptationInfo } from "./versions.ts";
 
 const MISSING = "Non renseigné";
 const MAX_READABLE_NODES = 40;
@@ -119,5 +120,30 @@ export function dossierBlocks(data: ProjectData, audience: Audience, generatedAt
 /** Les quatre documents produits : programme, syllabus, dossier de conception concepteur ou apprenant. */
 export type AnyDocKind = DocKind | Audience;
 export const isDossier = (k: AnyDocKind): k is Audience => k === "concepteur" || k === "apprenant";
-export const documentBlocks = (data: ProjectData, org: Organization, kind: AnyDocKind, generatedAt?: string): Block[] =>
-  isDossier(kind) ? dossierBlocks(data, kind, generatedAt, org) : programmeBlocks(data, org, kind);
+export function documentBlocks(data: ProjectData, org: Organization, kind: AnyDocKind, generatedAt?: string, adaptation?: AdaptationInfo): Block[] {
+  const B = isDossier(kind) ? dossierBlocks(data, kind, generatedAt, org) : programmeBlocks(data, org, kind);
+  return adaptation ? withAdaptation(B, kind, adaptation) : B;
+}
+
+/**
+ * Version adaptée à un groupe (G2-31) : chaque document l'indique sous « Établi par ». Le syllabus et le dossier concepteur
+ * ajoutent la section « Adaptations au groupe » (analyse des besoins, écarts avec la référence et leur justification) ;
+ * le programme et le dossier apprenant, remis au public, ne portent que la mention de version.
+ */
+function withAdaptation(blocks: Block[], kind: AnyDocKind, a: AdaptationInfo): Block[] {
+  const B = [...blocks];
+  const at = B.findIndex((b) => b.t === "p" && b.inline.some((x) => x.t === "text" && x.text === "Établi par : "));
+  B.splice(at < 0 ? 2 : at + 1, 0, { t: "p", inline: [T("Version adaptée : ", true), T(a.version)] });
+  if (kind !== "syllabus" && kind !== "concepteur") return B;
+  const section: Block[] = [{ t: "h", text: "Adaptations au groupe" }];
+  section.push({ t: "p", inline: [T("Analyse des besoins : ", true), T(a.needs ?? MISSING)] });
+  if (a.items.length === 0) section.push({ t: "p", muted: true, inline: [T("Aucun écart avec la version de référence.")] });
+  else {
+    section.push({ t: "p", muted: true, inline: [T("Écarts avec la version de référence :")] });
+    const fr = (t: string) => t.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»");
+    section.push({ t: "ul", items: a.items.map((x) => ({ depth: 0, inline: [T(fr(x.text)), ...(x.why ? [T(". Pourquoi : ", true), T(x.why)] : [])] })) });
+  }
+  const foot = B.findIndex((b) => b.t === "foot");
+  B.splice(foot < 0 ? B.length : foot, 0, ...section);
+  return B;
+}

@@ -29,6 +29,8 @@ Microsoft Word, lecteur d'écran, Firefox, Safari, PDF/UA, test novice (T11), ch
 4. **Fixture Drive** : l'original est incohérent avec le modèle (voir relecture) ; faut-il la corriger côté Drive ?
 
 ## Prochaine action concrète
+**Mise à jour 02/12 (soir)** : G2-30 (corrections de l'audit) sur `g2/ergonomie-rapide` et G2-31 (versions adaptées, DEC-G2-025) sur `g2/versions-groupe`, qui contient G2-30 ; ni l'une ni l'autre n'est fusionnée. Suite proposée : G2-32, import d'un programme ou d'un syllabus existant pour créer la référence (maquette à faire valider d'abord).
+
 G2-05, G2-15, G2-21, G2-23 et G2-24 sont faits (acceptés techniquement ; liste de verbes Bloom à relire). G2-26 (parcours), G2-28 (éditeur du déroulé) et G2-18 étape 1 (Word du programme et du syllabus) sont faits ; G2-28 et G2-18 étape 1 sont dans `main` (demandes de fusion n° 1 et n° 2). G2-18 étape 2 (dossier de conception) et G2-29 (« Établi par ») sont dans `main` (demandes n° 3 et n° 4). G2-27 étape 1 (import d'un référentiel collé) est faite sur la branche `g2/import-referentiel`, pas encore fusionnée. Demandes en attente : G2-22 (programme et syllabus : fait avec PDF par impression ; reste le Word), G2-25 (critères d'objectif enregistrés), G2-27 (import d'un référentiel). Suite au choix de la direction : G2-18 (carte et exports dans l'application) ou G2-13. En parallèle, côté humain : ouvrir un Word produit dans Microsoft Word et essayer l'application avec un lecteur d'écran (G2-06, G2-07).
 
 *Ancienne rédaction, conservée pour mémoire :*

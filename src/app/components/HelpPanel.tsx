@@ -38,6 +38,7 @@ const HELP: Record<HelpKey, Help> = {
     title: "Déroulé et évaluations",
     purpose: "Organiser la formation : des séquences, des activités avec leur durée, leur format et leur lieu, puis les évaluations et leurs critères.",
     steps: ["Ajoutez une séquence, puis ses activités.", "Pour chaque activité : la durée en minutes, le format, le lieu, et les objectifs travaillés (cliquez sur leur nom).", "Ajoutez les évaluations : quand elles ont lieu, quels objectifs elles jugent, avec quels critères.", "La colonne de droite résume la durée, les modalités et ce que le déroulé apporte au programme."],
+    tip: "Un groupe a des besoins particuliers ? « + Adapter pour un groupe » crée une version à partir de la référence : vous changez l'ordre, les durées, les activités ou le niveau visé, la référence reste intacte et chaque écart est relevé pour que vous puissiez le justifier.",
   },
   controles: {
     title: "Contrôles",

@@ -40,7 +40,13 @@ const SmartSchema = z.object({ specific: opt(z.boolean()), measurable: opt(z.boo
 const ObjectiveSchema = z.object({ id: Id, label: Str1, nodeIds: Ids, conditions: opt(z.string()), successCriterion: opt(z.string()), bloomLevel: opt(z.int().check(z.minimum(1), z.maximum(6))), smart: opt(SmartSchema) });
 const GrainSchema = z.object({ id: Id, title: opt(z.string()), indicativeDurationMin: opt(Minutes), objectiveIds: Ids });
 const ResourceSchema = z.object({ id: Id, title: Str1 });
-const VariantSchema = z.object({ id: Id, name: Str1, hypotheses: opt(z.string()), status: opt(z.enum(["brouillon", "retenue", "abandonnee"])) });
+/**
+ * Variante du déroulé. La première est la référence ; les suivantes sont des versions adaptées à un groupe (G2-31) :
+ * `needs` résume l'analyse des besoins, `origin` relie chaque copie (séquence, activité, évaluation, critère) à son original de la référence,
+ * `justifications` explique chaque écart (clé d'écart → texte), `objectiveLevels` fixe le niveau de Bloom visé pour ce groupe (objectif → 1 à 6).
+ */
+const VariantSchema = z.object({ id: Id, name: Str1, hypotheses: opt(z.string()), status: opt(z.enum(["brouillon", "retenue", "abandonnee"])),
+  needs: opt(z.string()), origin: opt(z.record(z.string(), z.string())), justifications: opt(z.record(z.string(), z.string())), objectiveLevels: opt(z.record(z.string(), z.int().check(z.minimum(1), z.maximum(6)))) });
 const ModuleSchema = z.object({ id: Id, variantId: Id, title: Str1 });
 const SequenceSchema = z.object({ id: Id, variantId: Id, moduleId: opt(z.nullable(Id)), title: Str1, grainIds: Ids });
 const ActivitySchema = z.object({

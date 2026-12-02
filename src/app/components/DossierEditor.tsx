@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { DOSSIER_LABEL, type Audience, type Organization, type ProjectData } from "../../domain";
+import { DOSSIER_LABEL, type AdaptationInfo, type Audience, type Organization, type ProjectData } from "../../domain";
 import { ProgrammeDocument } from "./ProgrammeDocument";
 import { exportProgrammeWord } from "../lib/word";
 import { printEstablishedBy } from "../lib/print";
@@ -15,7 +15,7 @@ const WHAT: Record<Audience, string> = {
  * Dossier de conception pédagogique (G2-18) : le même instantané du projet, en deux versions, avec la carte des compétences et sa version textuelle.
  * Aperçu à l'écran, Word (carte en image avec texte alternatif) et PDF par impression.
  */
-export function DossierEditor({ data, org }: { data: ProjectData; org: Organization }) {
+export function DossierEditor({ data, org, adaptation }: { data: ProjectData; org: Organization; adaptation?: AdaptationInfo | undefined }) {
   const [audience, setAudience] = useState<Audience>("concepteur");
   const [mounted, setMounted] = useState(false);
   const [note, setNote] = useState("");
@@ -25,7 +25,7 @@ export function DossierEditor({ data, org }: { data: ProjectData; org: Organizat
 
   async function word() {
     setBusy(true);
-    try { const name = await exportProgrammeWord(data, org, audience, false); setNote(`Fichier Word produit : ${name}.`); }
+    try { const name = await exportProgrammeWord(data, org, audience, false, adaptation); setNote(`Fichier Word produit : ${name}.`); }
     catch (e) { setNote(`Le fichier Word n'a pas pu être produit : ${(e as Error).message}`); }
     finally { setBusy(false); }
   }
@@ -52,8 +52,8 @@ export function DossierEditor({ data, org }: { data: ProjectData; org: Organizat
         <button type="button" className="secondary" disabled={empty} onClick={print}>Imprimer le dossier (PDF)</button>
       </div>
       <p className="meta" role="status" aria-live="polite">{note || (empty ? "Le projet est encore vide : ajoutez une carte, des objectifs ou un déroulé." : "")}</p>
-      <div className="prog-view dossier-view"><div className="dpaper"><ProgrammeDocument data={data} org={org} kind={audience} /></div></div>
-      {mounted && createPortal(<div id="print-dossier"><ProgrammeDocument data={data} org={org} kind={audience} /></div>, document.body)}
+      <div className="prog-view dossier-view"><div className="dpaper"><ProgrammeDocument data={data} org={org} kind={audience} adaptation={adaptation} /></div></div>
+      {mounted && createPortal(<div id="print-dossier"><ProgrammeDocument data={data} org={org} kind={audience} adaptation={adaptation} /></div>, document.body)}
     </div>
   );
 }

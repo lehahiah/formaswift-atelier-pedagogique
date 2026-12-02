@@ -2,7 +2,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
-import { addObjective, computeCoverage, duplicateProject, exportJson, summarizeProject, validateProject, type Offer, type Organization, type ProjectData } from "../../domain";
+import { adaptationInfo, addObjective, computeCoverage, duplicateProject, exportJson, mergeVersion, projectVersion, referenceId, summarizeProject, validateProject, type Offer, type Organization, type ProjectData } from "../../domain";
 import { loadProject, saveProject } from "../../storage/store";
 import { MindMapEditor } from "../components/MindMapEditor";
 import { ObjectivesEditor } from "../components/ObjectivesEditor";
@@ -12,6 +12,7 @@ import { DossierEditor } from "../components/DossierEditor";
 import { openHelp } from "../components/HelpPanel";
 import { ReferentielImport } from "../components/ReferentielImport";
 import { ScenarioEditor } from "../components/ScenarioEditor";
+import { AdaptationPanel, VersionBar } from "../components/Versions";
 import { loadOrganization, saveOrganization } from "../../storage/organization";
 import { downloadText, formatDate, noteExport, noteSaveSafe, reminderFor, safeFilename } from "../lib/home";
 
@@ -51,6 +52,7 @@ function Project() {
   const [welcome, setWelcome] = useState(false);
   const [pcOpen, setPcOpen] = useState(false);
   const [org, setOrg] = useState<Organization>({});
+  const [chosenVersion, setChosenVersion] = useState<string | null>(null);
   const offerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [exported, setExported] = useState(false);
   const mapSel = useRef<string | undefined>(undefined); // sélection de la carte : mémorisée sans redessiner la page
@@ -126,6 +128,7 @@ function Project() {
       setTitle(r.data.project.title); setNeed(r.data.project.need ?? ""); setAudience(r.data.project.audience ?? "");
       setState({ savedAt: r.savedAt, recovered: r.recoveredFromPrevious });
       setReminder(reminderFor(id));
+      try { setChosenVersion(window.sessionStorage.getItem(`fs-version-${id}`)); } catch { /* sans effet */ }
       try { if (window.sessionStorage.getItem("fs-welcome") === id) { setWelcome(true); setPcOpen(true); window.sessionStorage.removeItem("fs-welcome"); } } catch { /* sans effet */ }
       document.title = `${r.data.project.title} | Atelier FormaSwift`;
     })();
@@ -209,10 +212,23 @@ function Project() {
     window.location.href = `/projet/?id=${encodeURIComponent(copy.project.id)}`;
   }
 
-  const warnings = useMemo(() => (live ? validateProject(live).warnings : []), [live]);
+  /** Version travaillée (G2-31) : la référence par défaut ; une version supprimée ou annulée ramène à la référence. */
+  const active = live && chosenVersion && live.entities.variants.some((v) => v.id === chosenVersion) ? chosenVersion : live ? referenceId(live) : "";
+  const selectVersion = useCallback((vid: string) => {
+    setChosenVersion(vid);
+    try { if (id) window.sessionStorage.setItem(`fs-version-${id}`, vid); } catch { /* sans effet */ }
+  }, [id]);
+  /** Vue du projet réduite à la version choisie : le déroulé, les contrôles et les documents y travaillent sans voir les autres versions. */
+  const proj = useMemo(() => (live ? (live.entities.variants.length > 1 ? projectVersion(live, active) : live) : null), [live, active]);
+  const adaptation = useMemo(() => (live ? adaptationInfo(live, active) : undefined), [live, active]);
+  const changeVersion = useCallback((next: ProjectData, coalesce = false) => {
+    const cur = dataRef.current; if (!cur) return;
+    changeMap(cur.entities.variants.length > 1 ? mergeVersion(cur, active, next) : next, coalesce);
+  }, [changeMap, active]);
+  const warnings = useMemo(() => (proj ? validateProject(proj).warnings : []), [proj]);
 
   if (state === "loading") return <p className="meta" role="status">Chargement du projet.</p>;
-  if (state === "missing" || !live) return (
+  if (state === "missing" || !live || !proj) return (
     <>
       <h1>Projet introuvable</h1>
       <p className="lead">Ce projet n'existe pas dans ce navigateur, ou son enregistrement est illisible. Vos autres projets ne sont pas touchés.</p>
@@ -220,8 +236,10 @@ function Project() {
     </>
   );
 
-  const sum = summarizeProject(live);
-  const cov = computeCoverage(live);
+  const sum = summarizeProject(proj);
+  const cov = computeCoverage(proj);
+  const multi = live.entities.variants.length > 1;
+  const versionBar = <VersionBar data={live} active={active} onSelect={selectVersion} onChange={(next) => changeMap(next)} />;
   const pc = (n: number, d: number) => (d === 0 ? 0 : Math.round((100 * n) / d));
   const nObj = live.entities.objectives.length;
   const linked = live.entities.objectives.filter((o) => o.nodeIds.length > 0).length;
@@ -230,12 +248,12 @@ function Project() {
     { key: "fiche", label: "Décrire le besoin", hint: "Le besoin et le public, en quelques lignes.", done: Boolean(live.project.need) },
     { key: "carte", label: "Cartographier les compétences", hint: "Décomposer la situation visée en branches.", done: live.entities.nodes.length > 1 },
     { key: "objectifs", label: "Rédiger les objectifs", hint: "Un verbe d'action observable pour chacun.", done: nObj > 0 },
-    { key: "activites", label: "Construire le déroulé", hint: "Séquences, activités, évaluations et critères.", done: live.entities.activities.length > 0 },
+    { key: "activites", label: "Construire le déroulé", hint: "Séquences, activités, évaluations et critères.", done: proj.entities.activities.length > 0 },
     { key: "controles", label: "Relire les contrôles", hint: "Des conseils, rien ne bloque.", done: nObj > 0 && warnings.length === 0 },
     { key: "export", label: "Sauvegarder (télécharger le fichier)", hint: "Le fichier est votre vraie sauvegarde.", done: exported },
   ];
   const stepDone = (k: Space) => steps.some((x) => x.key === k && x.done);
-  const counts: Partial<Record<Space, number>> = { carte: live.entities.nodes.length, objectifs: nObj, activites: live.entities.activities.length, controles: warnings.length };
+  const counts: Partial<Record<Space, number>> = { carte: live.entities.nodes.length, objectifs: nObj, activites: proj.entities.activities.length, controles: warnings.length };
   const Meter = ({ label, n, d }: { label: string; n: number; d: number }) => (
     <div className="card meter"><span className="lbl">{label}</span><span className="big">{d === 0 ? "Pas encore" : `${n} sur ${d}`}</span><div className="track" aria-hidden="true"><i style={{ width: `${pc(n, d)}%` }} /></div></div>
   );
@@ -278,6 +296,7 @@ function Project() {
 
         {space === "vue" && (
           <>
+            {multi && versionBar}
             <section className="card" aria-labelledby="h-synth">
               <h2 id="h-synth" tabIndex={-1}>Vue d'ensemble</h2>
               <div className="meters">
@@ -290,7 +309,7 @@ function Project() {
                 <div><dt>Objectifs</dt><dd>{sum.objectives}</dd></div>
                 <div><dt>Activités</dt><dd>{sum.activities}</dd></div>
                 <div><dt>Ressources</dt><dd>{sum.resources}</dd></div>
-                {sum.variants > 1 && <div><dt>Variantes</dt><dd>{sum.variants}</dd></div>}
+                {multi && <div><dt>Versions adaptées</dt><dd>{live.entities.variants.length - 1}</dd></div>}
                 <div><dt>Durée prévue</dt><dd>{sum.durationLabel}{!sum.durationComplete ? " (partielle)" : ""}</dd></div>
               </dl>
               {sum.activities === 0 && <p className="meta">Aucune activité pour l'instant : le déroulé se construit dans l'espace Activités.</p>}
@@ -341,6 +360,7 @@ function Project() {
         {space === "objectifs" && (
           <section className="card" aria-labelledby="h-objectifs">
             <h2 id="h-objectifs" tabIndex={-1}>Objectifs et grains</h2>
+            {multi && <p className="meta">Les objectifs sont communs à toutes les versions ; la couverture affichée ici est celle de la référence. Le niveau visé pour un groupe se règle dans sa version (espace Activités).</p>}
             <ObjectivesEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} {...undoProps}
               focusObjectiveId={focusObjective} onFocused={() => setFocusObjective(null)} />
           </section>
@@ -349,13 +369,16 @@ function Project() {
         {space === "activites" && (
           <section className="card" aria-labelledby="h-activites">
             <h2 id="h-activites" tabIndex={-1}>Déroulé de la formation</h2>
-            <ScenarioEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} {...undoProps} />
+            {versionBar}
+            {adaptation && <AdaptationPanel data={live} vid={active} onChange={(next, c) => changeMap(next, c)} onDeleted={() => selectVersion(referenceId(live))} />}
+            <ScenarioEditor key={active} data={proj} onChange={(next, _m, coalesce) => changeVersion(next, coalesce)} {...undoProps} />
           </section>
         )}
 
         {space === "controles" && (
           <section className="card" aria-labelledby="h-ctrl">
             <h2 id="h-ctrl" tabIndex={-1}>Contrôles</h2>
+            {multi && versionBar}
             {warnings.length === 0 ? <p className="meta">Aucune alerte de conception.</p> : (
               <ul className="errs">{warnings.map((w, i) => <li key={i}>{w.message} <button type="button" className="secondary sm" onClick={() => go(target(w.code))}>Voir</button></li>)}</ul>
             )}
@@ -388,13 +411,14 @@ function Project() {
         {space === "export" && (
           <section className="card" aria-labelledby="h-prog">
             <h2 id="h-prog">Programme de formation et syllabus</h2>
-            <ProgrammeEditor data={live} org={org} onOffer={changeOffer} onOrg={changeOrg} onNavigate={(k) => go(k)} />
+            {multi && versionBar}
+            <ProgrammeEditor data={proj} adaptation={adaptation} org={org} onOffer={changeOffer} onOrg={changeOrg} onNavigate={(k) => go(k)} />
           </section>
         )}
         {space === "export" && (
           <section className="card" aria-labelledby="h-dossier">
             <h2 id="h-dossier">Dossier de conception pédagogique</h2>
-            <DossierEditor data={live} org={org} />
+            <DossierEditor data={proj} org={org} adaptation={adaptation} />
           </section>
         )}
       </div>

@@ -20,3 +20,4 @@ export { dossierBlocks, documentBlocks, isDossier, DOSSIER_LABEL, type AnyDocKin
 export { updateObjectiveDetails, objectiveLevel, smartObservations, smartSummary, successToCriterion, SMART_KEYS, type SmartKey, type ObjectiveDetailsPatch } from "./objectiveDetails";
 // Import d'un référentiel et lecture des PDF : hors du noyau de données (utilisés seulement par l'écran d'import, chargés avec lui).
 // Les importer directement : « domain/referentiel », « domain/pdftext », « domain/pdfcells ».
+export { createVersion, projectVersion, mergeVersion, versionDiff, versionDurations, setVersionNeeds, renameVersion, setVersionJustification, setVersionObjectiveLevel, deleteVersion, adaptationInfo, referenceId, isReference, type VersionDiff, type AdaptationInfo, type DiffKind } from "./versions";
