@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { DOSSIER_LABEL, type Audience, type Organization, type ProjectData } from "../../domain";
 import { ProgrammeDocument } from "./ProgrammeDocument";
 import { exportProgrammeWord } from "../lib/word";
+import { printEstablishedBy } from "../lib/print";
 
 const WHAT: Record<Audience, string> = {
   concepteur: "Pour vous et votre équipe : fiche, objectifs, carte, progression, déroulé, ressources, évaluations, avec les alertes de conception et la note interne.",
@@ -31,7 +32,8 @@ export function DossierEditor({ data, org }: { data: ProjectData; org: Organizat
   function print() {
     document.body.classList.add("printing-dossier");
     setNote("Impression du dossier : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF ».");
-    const done = () => { document.body.classList.remove("printing-dossier"); window.removeEventListener("afterprint", done); };
+    const clear = printEstablishedBy(org);
+    const done = () => { document.body.classList.remove("printing-dossier"); clear(); window.removeEventListener("afterprint", done); };
     window.addEventListener("afterprint", done);
     window.print();
   }

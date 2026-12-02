@@ -365,6 +365,18 @@ function Project() {
           </section>
         )}
         {space === "export" && (
+          <section className="card" aria-labelledby="h-etabli">
+            <h2 id="h-etabli">Établi par</h2>
+            <p className="meta">Ces deux informations figurent sur chaque document produit (page de garde, en-tête, premier paragraphe) : elles évitent qu'un programme soit pris pour un document FormaSwift. Saisies une seule fois, elles servent à tous vos projets.</p>
+            <div className="row">
+              <label className="f">Nom de la structure
+                <input id="f-org-name" type="text" value={org.name ?? ""} autoComplete="organization" onChange={(e) => changeOrg({ name: e.target.value })} /></label>
+              <label className="f">Personne qui a réalisé le document
+                <input id="f-org-author" type="text" value={org.author ?? ""} autoComplete="name" onChange={(e) => changeOrg({ author: e.target.value })} /></label>
+            </div>
+          </section>
+        )}
+        {space === "export" && (
           <section className="card" aria-labelledby="h-prog">
             <h2 id="h-prog">Programme de formation et syllabus</h2>
             <ProgrammeEditor data={live} org={org} onOffer={changeOffer} onOrg={changeOrg} onNavigate={(k) => go(k)} />

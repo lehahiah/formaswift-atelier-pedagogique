@@ -17,7 +17,7 @@ const fillAll = async (p: Page) => {
     "offer-prerequisites": "Aucun prérequis de diplôme", "offer-accessDelay": "15 jours", "offer-financing": "Plan de développement des compétences", "offer-price": "1 200 € HT (fictif)",
     "offer-sanction": "Attestation de fin de formation", "offer-modalitiesText": "Présentiel, en groupe", "offer-methodsText": "Apports et simulations", "offer-trainers": "Alex Bernard, titre fictif", "offer-schedule": "9 h à 11 h", "offer-groupSize": "6 à 12",
     "offer-results": "Satisfaction 4,6 sur 5 (fictif)", "offer-updatedOn": "2026-12-01", "offer-refPedagogical": "Alex Bernard", "offer-refAdministrative": "Camille Martin",
-    "org-contact": "Camille Martin, 04 00 00 00 00 (fictif)", "org-handicap": "Référent handicap : Sam Durand (fictif)", "org-rules": "Règlement remis avant l'inscription (fictif)",
+    "org-name": "Cabinet Exemple (fictif)", "org-author": "Alex Martin", "org-contact": "Camille Martin, 04 00 00 00 00 (fictif)", "org-handicap": "Référent handicap : Sam Durand (fictif)", "org-rules": "Règlement remis avant l'inscription (fictif)",
   };
   for (const [id, val] of Object.entries(v)) await p.locator(`#f-${id}`).fill(val);
   await p.locator("#f-offer-recognition").selectOption("attestation");
@@ -231,5 +231,57 @@ describe("G2-18 poids : la bibliothèque Word est chargée à la demande", () =>
     await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "Exporter un brouillon (Word)" }).click()]);
     await p.waitForTimeout(300);
     expect(await hasDocx()).toBe(true);
+  });
+});
+
+describe("G2-18 « Établi par » : structure et personne sur chaque document", () => {
+  const saveDl = async (p: Page, click: () => Promise<void>) => { const [dl] = await Promise.all([p.waitForEvent("download"), click()]); const f = join(mkdtempSync(join(tmpdir(), "etabli-")), dl.suggestedFilename()); await dl.saveAs(f); return f; };
+  const x = (f: string, part: string) => execFileSync("unzip", ["-p", f, part], { encoding: "utf8", maxBuffer: 1 << 26 }).replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, "");
+
+  it("sans structure ni personne : encadrés « À compléter » cliquables dans le document, diffusion impossible même si toutes les mentions sont là", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await p.waitForSelector("#h-prog");
+    expect(await p.locator(".progdoc a.gap", { hasText: "nom de la structure" }).count()).toBeGreaterThan(0);
+    await p.locator(".progdoc a.gap", { hasText: "nom de la structure" }).first().click();
+    await p.waitForFunction(() => document.activeElement?.id === "f-org-name");
+    await fillAll(p);
+    await p.locator("#f-org-name").fill(""); await p.locator("#f-org-author").fill("");
+    expect(await p.locator("#h-mentions").textContent()).toContain("19 sur 19");
+    expect(await p.getByRole("button", { name: "Exporter pour diffusion (Word)" }).isDisabled()).toBe(true);
+    expect(await p.locator("#h-mentions").locator("xpath=..").textContent()).toContain("Établi par");
+    await p.locator("#f-org-name").fill("Cabinet Exemple"); await p.locator("#f-org-author").fill("Alex Martin");
+    expect(await p.getByRole("button", { name: "Exporter pour diffusion (Word)" }).isEnabled()).toBe(true);
+  });
+
+  it("Word : structure et personne sur la page de garde, dans l'en-tête de chaque page et sous le titre ; même chose pour le dossier de conception", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await p.waitForSelector("#h-prog");
+    await p.locator("#f-org-name").fill("Cabinet Exemple"); await p.locator("#f-org-author").fill("Alex Martin");
+    const f = await saveDl(p, () => p.getByRole("button", { name: "Exporter un brouillon (Word)" }).click());
+    expect(x(f, "word/header1.xml")).toContain("Établi par Cabinet Exemple, Alex Martin");
+    expect(x(f, "word/document.xml")).toContain("Établi par : Cabinet Exemple, Alex Martin");
+    const g = await saveDl(p, () => p.getByRole("button", { name: "Exporter le dossier (Word)" }).click());
+    expect(x(g, "word/header1.xml")).toContain("Établi par Cabinet Exemple, Alex Martin");
+    expect((x(g, "word/document.xml").match(/Établi par : Cabinet Exemple, Alex Martin/g) ?? []).length).toBeGreaterThanOrEqual(2); // couverture et sous le titre
+  });
+
+  it("PDF imprimé : « Établi par … » en haut de chaque page, et la fiche sert à tous les projets", async () => {
+    const p = await fresh(app);
+    await openExample(p, "export");
+    await p.waitForSelector("#h-prog");
+    await p.locator("#f-org-name").fill("Cabinet Exemple"); await p.locator("#f-org-author").fill("Alex Martin");
+    // window.print est neutralisé : on conserve l'état d'impression réel (classe du corps et en-tête injecté) pour en faire le PDF
+    await p.evaluate(() => { window.print = () => {}; });
+    await p.getByRole("button", { name: "Imprimer un brouillon (PDF)" }).click();
+    const { text, pages } = await pdfText(p);
+    expect(pages).toBeGreaterThan(1); // au moins deux pages : l'en-tête, pas seulement le premier paragraphe, porte la mention
+    for (const pg of text.split("\f").filter((t) => t.trim())) expect(pg).toContain("Établi par Cabinet Exemple, Alex Martin");
+    // l'organisme est saisi une seule fois : un autre projet le reprend
+    await p.goto(app.base + "/");
+    await createProject(p, "Autre projet", "export");
+    expect(await p.locator("#f-org-name").inputValue()).toBe("Cabinet Exemple");
+    expect(await p.locator("#f-org-author").inputValue()).toBe("Alex Martin");
   });
 });

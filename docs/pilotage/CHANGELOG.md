@@ -1,5 +1,12 @@
 # Journal
 
+## G2-29 « Établi par » : 01/12/2026 (branche `g2/etabli-par`)
+- Demande de la direction : que chaque PDF (et Word) porte le nom de la structure et de la personne qui l'ont réalisé, pour ne pas le confondre avec un programme FormaSwift.
+- Fiche de l'organisme : deux champs ajoutés, `name` et `author` (carte « Établi par » de l'espace Export, saisie une fois pour tous les projets, hors JSON du projet).
+- Les quatre documents (programme, syllabus, dossier concepteur, dossier apprenant) : ligne « Établi par : structure, personne » sous le titre ; Word : page de garde et en-tête de chaque page ; PDF : en haut de chaque page imprimée. Fiche vide : encadrés « À compléter » cliquables.
+- Le programme « pour diffusion » exige désormais la structure et la personne, en plus des 19 mentions (la liste des 19 mentions est inchangée).
+- Tests : 3 sur le modèle, 1 sur le Word, 3 de bout en bout (dont PDF réellement imprimé, au moins deux pages, mention sur chacune). Décision DEC-G2-019.
+
 ## G2-18 étape 2 : 01/12/2026 (branche `g2/dossier-conception`)
 - **Dossier de conception pédagogique** dans l'espace Export, en deux versions (concepteur, apprenant), avec la **carte des compétences** et sa version textuelle équivalente. Aperçu, Word (carte en image PNG avec texte alternatif, page de garde, copyright en pied de page) et PDF par impression.
 - Même instantané que les autres exports (`buildSnapshot`) ; nouveau modèle `src/domain/dossier.ts` en blocs, bloc `map` ajouté au modèle de document ; `programmeDocx.ts` gère les quatre documents.

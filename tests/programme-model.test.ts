@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { blocksGaps, createProject, fixtureToAtelier, inlineText, programmeBlocks, programmeMentions, type Block, type ProjectData } from "../src/domain/index.ts";
+import { blocksGaps, createProject, documentBlocks, establishedByText, fixtureToAtelier, inlineText, programmeBlocks, programmeMentions, type Block, type ProjectData } from "../src/domain/index.ts";
 import fixture from "../fixtures/T01_fixture.json" with { type: "json" };
 
 const example = (): ProjectData => fixtureToAtelier(fixture as unknown as Record<string, unknown>);
 const withOffer = (d: ProjectData, offer: NonNullable<ProjectData["project"]["offer"]>): ProjectData => ({ ...d, project: { ...d.project, offer: { ...(d.project.offer ?? {}), ...offer } } });
 const text = (bs: Block[]) => bs.map((b) => b.t === "p" ? inlineText(b.inline) : b.t === "ul" ? b.items.map((i) => inlineText(i.inline)).join("\n") : b.t === "table" ? [b.headers.join(" | "), ...b.rows.map((r) => r.map(inlineText).join(" | "))].join("\n") : "text" in b ? b.text : "").join("\n");
 const FILLED = { prerequisites: "Aucun", recognition: "attestation" as const, financing: "Plan de développement", price: "1 200 € HT", accessDelay: "15 jours", sanction: "Attestation", modalitiesText: "Présentiel", methodsText: "Apports", trainers: "A. Bernard", schedule: "9 h", groupSize: "6 à 12", results: "4,6/5", updatedOn: "2026-12-01", refPedagogical: "A", refAdministrative: "B" };
-const ORG = { contact: "C", handicap: "H", rules: "R" };
+const ORG = { name: "Cabinet Exemple", author: "Alex Martin", contact: "C", handicap: "H", rules: "R" };
 
 describe("G2-18 modèle du document (programme et syllabus)", () => {
   it("un projet vide : toutes les mentions de contenu sont des « À compléter », jamais une valeur inventée", () => {
@@ -61,5 +61,27 @@ describe("G2-18 modèle du document (programme et syllabus)", () => {
   it("le copyright est le dernier bloc", () => {
     const bs = programmeBlocks(example(), {}, "programme");
     expect(bs[bs.length - 1]).toEqual({ t: "foot", text: "© 2026 FormaSwift, www.formaswift.com. Tous droits réservés." });
+  });
+});
+
+describe("G2-18 « Établi par » : la structure et la personne qui réalisent le document", () => {
+  it("figure sous le titre des quatre documents quand la fiche est renseignée, jamais FormaSwift par défaut", () => {
+    for (const k of ["programme", "syllabus", "concepteur", "apprenant"] as const) {
+      const bs = documentBlocks(example(), ORG, k, "2026-12-01T10:00:00Z");
+      expect(text(bs), k).toContain("Établi par : Cabinet Exemple, Alex Martin");
+    }
+  });
+
+  it("fiche vide : deux encadrés « À compléter » cliquables (structure, personne), dans chaque document", () => {
+    for (const k of ["programme", "syllabus", "concepteur", "apprenant"] as const) {
+      const g = blocksGaps(documentBlocks(example(), {}, k, "2026-12-01T10:00:00Z")).map((x) => x.field);
+      expect(g, k).toContain("org.name"); expect(g, k).toContain("org.author");
+    }
+  });
+
+  it("texte court pour en-têtes et page de garde", () => {
+    expect(establishedByText({ name: " Cabinet Exemple ", author: "Alex Martin" })).toBe("Cabinet Exemple, Alex Martin");
+    expect(establishedByText({ name: "Cabinet Exemple" })).toBe("Cabinet Exemple");
+    expect(establishedByText({})).toBe("");
   });
 });
