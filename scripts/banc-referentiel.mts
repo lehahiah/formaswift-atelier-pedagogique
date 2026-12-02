@@ -5,7 +5,9 @@
  */
 import { readFileSync } from "node:fs";
 import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { clipRects, extractReferentiel, layoutPdfText, type LayoutStats, type PdfPage } from "../src/domain/index.ts";
+import { clipRects } from "../src/domain/pdfcells.ts";
+import { layoutPdfText, type LayoutStats, type PdfPage } from "../src/domain/pdftext.ts";
+import { extractReferentiel } from "../src/domain/referentiel.ts";
 
 const file = process.argv[2];
 if (!file) { console.error("Indiquez le chemin d'un PDF."); process.exit(1); }

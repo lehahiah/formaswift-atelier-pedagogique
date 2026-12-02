@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { clipRects, extractReferentiel, layoutPdfText, type PdfPage } from "../src/domain/index.ts";
+import { clipRects } from "../src/domain/pdfcells.ts";
+import { layoutPdfText, type PdfPage } from "../src/domain/pdftext.ts";
+import { extractReferentiel } from "../src/domain/referentiel.ts";
 import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { tightReferentiel } from "./pdf-fixture.ts";
 

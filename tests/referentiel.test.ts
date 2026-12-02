@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createProject, extractReferentiel, fixtureToAtelier, importReferentiel, keepAll, validateProject, type ProjectData } from "../src/domain/index.ts";
+import { createProject, fixtureToAtelier, validateProject, type ProjectData } from "../src/domain/index.ts";
+import { extractReferentiel, importReferentiel, keepAll } from "../src/domain/referentiel.ts";
 import fixture from "../fixtures/T01_fixture.json" with { type: "json" };
 
 const SAMPLE = "Bloc de compétences 2 : Conduire une réunion d'équipe\nC2.1 Préparer la réunion\n- Identifier les participants et l'objectif de la réunion\n- Formuler un ordre du jour réaliste\nC2.2 Animer les échanges\n- Reformuler les positions exprimées\n- Synthétiser les décisions prises\n- Savoir gérer les tensions\nCritères d'évaluation : l'ordre du jour est transmis 48 h avant ; chaque décision est notée avec un responsable et une échéance ; les prises de parole sont réparties.";

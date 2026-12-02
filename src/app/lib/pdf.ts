@@ -1,4 +1,5 @@
-import { clipRects, layoutPdfText, type LayoutStats, type PdfPage } from "../../domain";
+import { clipRects } from "../../domain/pdfcells";
+import { layoutPdfText, type LayoutStats, type PdfPage } from "../../domain/pdftext";
 
 export const MAX_PDF_BYTES = 15 * 1024 * 1024;
 export const MAX_PDF_PAGES = 80;

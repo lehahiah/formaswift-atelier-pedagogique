@@ -16,7 +16,8 @@ Enregistrer dans le projet ce que l'atelier ne gardait pas : conditions, critèr
 
 ## Anomalies trouvées
 - Deux de mes tests étaient mal ciblés (deux boutons « Choisir un verbe » à l'écran ; apostrophe encodée dans le Word) : corrigés, le produit était juste.
-- Le syllabus compte désormais trois tableaux : le test de structure du Word a été mis à jour.
+- Le syllabus compte désormais trois tableaux : trois tests (Word, aperçu, déroulé) attendaient l'ancien nombre ou lisaient le « premier tableau » ; mis à jour. J'avais poussé avant la fin de la suite complète : erreur de méthode, corrigée.
+- **Garde-fou de poids** : le noyau de données dépassait de 166 octets son plafond (40 Ko gzip). Plutôt que de relever le plafond, la lecture des PDF et l'import de référentiel sont sortis du noyau (importés directement par l'écran d'import) : le noyau redescend à 34,6 Ko.
 
 ## Limites
 Pas de contrôle de la qualité du texte saisi ; non relié à l'import d'un référentiel ; Chromium seul ; relecture non indépendante.
