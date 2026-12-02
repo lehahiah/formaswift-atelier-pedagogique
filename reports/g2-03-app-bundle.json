@@ -1,5 +1,7 @@
 {
-  "octetsJsMinifies": 798682,
-  "octetsJsGzip": 244750,
+  "octetsJsMinifies": 1571953,
+  "octetsJsGzipPremierChargement": 269321,
+  "octetsJsGzipWordALaDemande": 71917,
+  "octetsJsGzipPdfALaDemande": 133618,
   "fichiersAvecZodComplet": 0
 }

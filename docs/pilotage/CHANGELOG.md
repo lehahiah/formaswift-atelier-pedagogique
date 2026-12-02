@@ -5,6 +5,7 @@
 - Modèle `src/domain/referentiel.ts` ; composant `ReferentielImport` ; texte collé non conservé, source en une ligne de la note interne. Décision DEC-G2-020, rapport `reports/G2-27_RAPPORT.md`, maquette `5ni6CyYhLcE75junsnhgX4`.
 - Tests : 15 sur le modèle et 5 de bout en bout, avec contrôle par mutation.
 - **Étape 2 (même journée)** : lecture des **PDF** (pdf.js dans le navigateur, texte extrait montré et modifiable avant l'analyse, tableaux lus colonne par colonne) et repérage par rubriques (« Compétences attestées », « Critères d'évaluation ») rendu nécessaire par un vrai extrait de fiche RS : 3 compétences sur 8 reconnues avant, 8 sur 8 après. Dépendance `pdfjs-dist` (Apache-2.0). Décision DEC-G2-021.
+- **Étape 3 : essai sur un vrai référentiel de la direction** (PDF de 9 pages, tableau à quatre colonnes) : colonnes repérées par gouttières, en-têtes reportés d'une page à l'autre, règles de référentiel d'activités. 2 critères trouvés au départ, **33** à l'arrivée ; 12 éléments pour la carte, 23 objectifs (dont 12 tâches d'évaluation à décocher). Test de poids ramené au premier chargement. Voir `reports/G2-27_RAPPORT.md`.
 - Fusionné dans `main` avant cette étape : G2-29 « Établi par » (demande de fusion n° 4).
 
 ## G2-29 « Établi par » : 01/12/2026 (branche `g2/etabli-par`)

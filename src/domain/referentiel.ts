@@ -26,6 +26,11 @@ const CRIT_COLUMN = /^crit[èe]res?\b.{0,40}$/i;
 /** Rubrique qui liste des compétences : « Compétences attestées : », « Capacités visées », ou l'en-tête de colonne « Compétences ». */
 const SEC_COMP = /^(?:comp[ée]tences?|capacit[ée]s?|activit[ée]s?)\s+(?:attest[ée]e?s?|vis[ée]e?s?|[ée]valu[ée]e?s?|professionnelle?s?)\b\s*:?\s*(.*)$/i;
 const SEC_COMP_COLUMN = /^(?:comp[ée]tences?|capacit[ée]s?)\s*:?$/i;
+/** « Activité N° 2 : titre » et « A2.1 titre » (référentiel d'activités) ; « Référentiel de compétences … » et « Modalités d'évaluation » (en-têtes de colonnes). */
+const ACT = /^activit[ée]\s*n[°o]?\s*(\d+)\s*[:\-–.]?\s*(.+)$/i;
+const ACODE = /^A(\d+(?:\.\d+)*)\s+(.+)$/;
+const REF_HEAD = /^r[ée]f[ée]rentiels?\b/i;
+const MOD_HEAD = /^modalit[ée]s?\b.{0,40}$/i;
 const PURPOSE = /\s*,?\s+afin\s+(?:de\s|d['’])/i;
 const BLOC = /^bloc(?:\s+de\s+comp[ée]tences?)?\s*\d*\s*[:\-–.]?\s*(.*)$/i;
 const CODE = /^(?:comp[ée]tence|c)\s*(\d+(?:\.\d+)*)\s*[:\-–.]?\s+(.+)$/i;
@@ -37,27 +42,30 @@ const clean = (s: string) => s.replace(/\s+/g, " ").replace(/[;,.\s]+$/g, "").tr
 export function extractReferentiel(text: string): Extraction {
   const out: Extraction = { competencies: [], objectives: [], criteria: [] };
   const stack: RefComp[] = [];
-  let inCrit = false, inSec = false, blocSeen = false, lastComp: number | null = null;
+  let inCrit = false, inSec = false, inMod = false, blocSeen = false, lastComp: number | null = null;
+  const actNode = new Map<string, number>();
+  // dans un référentiel d'activités, les « C1.1 Verbe … » sont des compétences à atteindre (objectifs) rattachées à leur activité, et non des titres pour la carte
+  const hasActivities = /^(?:activit[ée]\s*n[°o]?\s*\d+|A\d+\.\d+)\s/im.test(text);
   const seen = { o: new Set<string>(), c: new Set<string>(), k: new Set<string>() };
   const addCrit = (raw: string, source: string) => {
     const t = cap(clean(raw)); if (t.length < 4 || seen.c.has(t.toLowerCase())) return;
     seen.c.add(t.toLowerCase()); out.criteria.push({ text: t, source: clip(source) });
   };
-  const addComp = (depth: number, raw: string, source: string) => {
+  const addComp = (depth: number, raw: string, source: string, forcedParent?: number | null) => {
     const t = cap(clean(raw)); if (t.length < 3 || seen.k.has(`${depth}|${t.toLowerCase()}`)) return;
     seen.k.add(`${depth}|${t.toLowerCase()}`);
     while (stack.length && stack[stack.length - 1]!.depth >= depth) stack.pop();
-    const c: RefComp = { key: out.competencies.length, parent: stack.length ? stack[stack.length - 1]!.key : null, depth, text: t, source: clip(source) };
-    out.competencies.push(c); stack.push(c); lastComp = c.key; inCrit = false; inSec = false;
+    const c: RefComp = { key: out.competencies.length, parent: forcedParent !== undefined ? forcedParent : stack.length ? stack[stack.length - 1]!.key : null, depth, text: t, source: clip(source) };
+    out.competencies.push(c); stack.push(c); lastComp = c.key; inCrit = false; inSec = false; inMod = false;
   };
-  const addObj = (label0: string, source: string, first: string, verbWords: string[]) => {
+  const addObj = (label0: string, source: string, first: string, verbWords: string[], under: number | null = lastComp) => {
     let label = label0, warn: string | undefined, verb = first;
     if (first === "savoir" && verbWords[1] && INFINITIVE.test(verbWords[1].toLowerCase())) { label = verbWords.slice(1).join(" "); verb = verbWords[1].toLowerCase(); warn = "Le verbe « savoir » a été retiré : vérifiez que le verbe qui suit se constate."; }
     else if (NON_OBSERVABLE_VERBS.includes(first)) warn = `Le verbe « ${first} » est peu observable : choisissez un verbe qu'on peut constater.`;
     label = cap(clean(label.split(PURPOSE)[0]!)); if (label.length < 5 || seen.o.has(label.toLowerCase())) return;
     seen.o.add(label.toLowerCase());
     const v = findVerb(verb);
-    out.objectives.push({ text: label, source: clip(source), under: lastComp, level: v ? `Marche ${v.level} · ${BLOOM_LEVELS[v.level - 1]!.name}` : warn ? "Verbe peu observable" : "Verbe absent de la liste de Bloom", ...(warn ? { warn } : {}) });
+    out.objectives.push({ text: label, source: clip(source), under, level: v ? `Marche ${v.level} · ${BLOOM_LEVELS[v.level - 1]!.name}` : warn ? "Verbe peu observable" : "Verbe absent de la liste de Bloom", ...(warn ? { warn } : {}) });
   };
   /** Élément d'une rubrique « compétences attestées » : un verbe d'action en tête, la finalité (« afin de … ») est écartée de l'objectif. */
   const addSec = (raw: string, source: string) => {
@@ -69,18 +77,26 @@ export function extractReferentiel(text: string): Extraction {
     const bullet = BULLET.test(line);
     const body = bullet ? line.replace(BULLET, "").trim() : line;
     const ch = !bullet ? (line.match(CRIT_HEAD) ?? (CRIT_COLUMN.test(line) ? ([line, ""] as RegExpMatchArray) : null)) : null;
-    if (ch) { inCrit = true; inSec = false; for (const part of (ch[1] ?? "").split(";")) addCrit(part, line); continue; }
+    if (ch) { inCrit = true; inSec = false; inMod = false; for (const part of (ch[1] ?? "").split(";")) addCrit(part, line); continue; }
     if (!bullet) {
       const sc = line.match(SEC_COMP) ?? (SEC_COMP_COLUMN.test(line) ? ([line, ""] as RegExpMatchArray) : null);
-      if (sc) { inSec = true; inCrit = false; if ((sc[1] ?? "").trim()) addSec(sc[1]!, line); continue; }
-      if (/:$/.test(line) && line.length < 90 && !BLOC.test(line) && !CODE.test(line)) { inSec = false; inCrit = false; continue; } // autre rubrique : la liste s'arrête
+      if (sc) { inSec = true; inCrit = false; inMod = false; if ((sc[1] ?? "").trim()) addSec(sc[1]!, line); continue; }
+      if (REF_HEAD.test(line) && line.length < 160) { inSec = false; inCrit = false; inMod = false; continue; }
+      if (MOD_HEAD.test(line)) { inMod = true; inSec = false; inCrit = false; continue; } // colonne ou rubrique des modalités : tâches d'évaluation, pas des objectifs
+      if (!inMod && /:$/.test(line) && line.length < 90 && !BLOC.test(line) && !CODE.test(line)) { inSec = false; inCrit = false; continue; } // autre rubrique : la liste s'arrête
+      const act = line.match(ACT);
+      if (act) { const k = out.competencies.length; addComp(1, act[2]!, line, null); actNode.set(act[1]!, k); continue; }
+      const ac = line.match(ACODE);
+      if (ac && ac[1]!.includes(".")) { addComp(2, ac[2]!, line, actNode.get(ac[1]!.split(".")[0]!) ?? null); continue; }
     }
     if (!bullet) {
       const b = line.match(BLOC);
       if (b && b[1]) { blocSeen = true; addComp(1, b[1], line); continue; }
       const c = line.match(CODE);
+      if (c && hasActivities) { inMod = false; inCrit = false; inSec = false; const w = c[2]!.split(/\s+/); addObj(c[2]!, line, w[0]!.toLowerCase(), w, actNode.get(c[1]!.split(".")[0]!) ?? lastComp); continue; }
       if (c) { addComp(Math.max((c[1]!.match(/\./g) ?? []).length + 1, blocSeen ? 2 : 1), c[2]!, line); continue; }
     }
+    if (inMod) continue;
     if (inCrit) { addCrit(body, body); continue; }
     if (inSec) { addSec(body, body); continue; }
     const words = body.split(/\s+/); const first = words[0]!.toLowerCase();

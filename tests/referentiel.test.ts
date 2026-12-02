@@ -98,6 +98,48 @@ Une mise en situation de 2 h devant un jury. Rédiger un compte rendu n'est pas 
   });
 });
 
+describe("G2-27 référentiel d'activités (activités, compétences, modalités, critères)", () => {
+  const REAC = `RÉFÉRENTIEL D'ACTIVITÉS
+Activité N° 1 : Animer des ateliers
+A1.1 Préparation des ateliers
+Activité N° 2 : Évaluer les acquis
+A2.1 Construction des évaluations
+RÉFÉRENTIEL DE COMPÉTENCES
+C1.1 Concevoir le déroulé d'un atelier en fonction du public pour atteindre les objectifs fixés
+C1.2 Animer un atelier en groupe afin de favoriser la participation
+C2.1 Construire une grille d'évaluation
+MODALITÉS D'ÉVALUATION
+Mise en situation : atelier fictif
+Le candidat devra, à partir d'un cas :
+1. Proposer un déroulé
+2. Rédiger une fiche d'animation
+CRITÈRES D'ÉVALUATION
+Le déroulé est cohérent avec les objectifs.
+La participation de chacun est favorisée.`;
+  const e = extractReferentiel(REAC);
+
+  it("activités et sous-activités vont dans la carte, rattachées par leur numéro", () => {
+    expect(e.competencies.map((c) => [c.depth, c.text])).toEqual([[1, "Animer des ateliers"], [2, "Préparation des ateliers"], [1, "Évaluer les acquis"], [2, "Construction des évaluations"]]);
+    expect(e.competencies.map((c) => c.parent)).toEqual([null, 0, null, 2]);
+  });
+
+  it("les « C1.1 Verbe … » sont des objectifs rattachés à leur activité, avec la finalité écartée", () => {
+    expect(e.objectives.map((o) => o.text)).toEqual(["Concevoir le déroulé d'un atelier en fonction du public pour atteindre les objectifs fixés", "Animer un atelier en groupe", "Construire une grille d'évaluation"]);
+    expect(e.objectives.map((o) => o.under)).toEqual([0, 0, 2]);
+  });
+
+  it("la colonne des modalités d'évaluation (tâches du candidat) ne donne ni objectif ni critère", () => {
+    expect(e.objectives.some((o) => /Proposer un déroulé|Rédiger une fiche/.test(o.text))).toBe(false);
+    expect(e.criteria.map((c) => c.text)).toEqual(["Le déroulé est cohérent avec les objectifs", "La participation de chacun est favorisée"]);
+  });
+
+  it("sans activité dans le texte, les « C2.1 Titre » restent des compétences de la carte (comportement d'avant)", () => {
+    const x = extractReferentiel("Bloc 2 : Conduire\nC2.1 Préparer la réunion\nC2.2 Animer les échanges");
+    expect(x.competencies.map((c) => c.text)).toEqual(["Conduire", "Préparer la réunion", "Animer les échanges"]);
+    expect(x.objectives).toEqual([]);
+  });
+});
+
 describe("G2-27 ajout au projet", () => {
   const sel = () => keepAll(extractReferentiel(SAMPLE));
 

@@ -58,6 +58,41 @@ describe("G2-27 texte d'un PDF reconstruit à partir des fragments positionnés"
     expect(t.split("\n\n")).toEqual(["Compétences", "Préparer", "Animer les échanges en reformulant les positions exprimées", "Critères", "Ordre du jour", "Chaque décision"]);
   });
 
+  it("tableau à quatre colonnes serrées sur deux pages : colonnes séparées, en-têtes reportés, colonne vide sur la seconde page", () => {
+    const X = [50, 220, 404, 572]; // colonnes de 160 points séparées par 11 points : l'écart est inférieur à 1,5 hauteur de ligne
+    const EDGE = [209, 393, 561, 775];
+    const row = (y: number, ...cells: (string | null)[]) => cells.flatMap((c, i): PdfItem[] => (c ? [{ str: c, x: X[i]!, y, w: EDGE[i]! - X[i]!, h: H }] : []));
+    const p1 = page(
+      row(100, "ACTIVITES decrit", "COMPETENCES identifie", "MODALITES D'EVALUATION", "CRITERES D'EVALUATION"),
+      row(130, "Activite N 1 : Animer", "C1.1 Concevoir un atelier", "Mise en situation", "Le deroule est coherent"),
+      row(142, "des ateliers", "pour un public", "d'un atelier fictif", "avec les objectifs"),
+      row(180, "A1.1 Preparation", "C1.2 Animer un atelier", "Le candidat devra", "La participation est"),
+      row(192, null, "en groupe", "1. Proposer un deroule", "favorisee"),
+      row(230, "A1.2 Animation", "C1.3 Evaluer", "Mise en situation 2", "Les acquis sont mesures"),
+    );
+    // seconde page : la première colonne est vide et aucun en-tête n'est répété ; les cellules vont jusqu'au bord de leur colonne (comme dans un vrai tableau)
+    const span = [[220, 393], [404, 561], [572, 775]] as const;
+    const wide = (y: number, ...t: string[]): PdfItem[] => t.map((str, i) => ({ str, x: span[i]![0], y, w: span[i]![1] - span[i]![0], h: H }));
+    const p2 = page(
+      wide(100, "C2.1 Conseiller la direction", "Mise en situation 3 : un cas reel", "Le conseil est argumente et clair"),
+      wide(130, "C2.2 Rediger un document", "Le candidat devra proposer ici", "Le document est clair et precis"),
+      wide(160, "C2.3 Presenter un bilan", "Presenter un bilan oral", "Le bilan est complet et chiffre"),
+    );
+    const paras = layoutPdfText([p1, p2]).split("\n\n");
+    const at = (txt: string) => paras.findIndex((x) => x.includes(txt));
+    // chaque colonne est lue d'un bloc : activités, puis compétences, puis modalités, puis critères
+    expect(at("A1.2 Animation")).toBeLessThan(at("C1.1 Concevoir un atelier pour un public"));
+    expect(at("C1.3 Evaluer")).toBeLessThan(at("Mise en situation d'un atelier fictif"));
+    expect(at("1. Proposer un deroule")).toBeLessThan(at("Le deroule est coherent avec les objectifs"));
+    expect(paras).toContain("C1.2 Animer un atelier en groupe");
+    expect(paras).toContain("La participation est favorisee");
+    // page 2 : les en-têtes de colonnes de la page 1 sont reportés, et la colonne des compétences garde son rang
+    const crit2 = paras.slice(paras.lastIndexOf("CRITERES D'EVALUATION"));
+    expect(crit2).toContain("Le conseil est argumente et clair");
+    expect(paras.filter((x) => x === "MODALITES D'EVALUATION").length).toBe(2);
+    expect(paras.filter((x) => x === "COMPETENCES").length).toBe(1); // en-tête reporté sur la page 2 : le préfixe en capitales de la phrase d'origine de la page 1
+  });
+
   it("plusieurs pages : séparées par une ligne vide ; page vide ou sans texte : rien", () => {
     expect(layoutPdfText([page(line("Page un.", 50, 100)), page(line("Page deux.", 50, 100))])).toBe("Page un.\n\nPage deux.");
     expect(layoutPdfText([{ items: [] }, { items: [{ str: "  ", x: 1, y: 1, w: 3, h: 10 }] }])).toBe("");
