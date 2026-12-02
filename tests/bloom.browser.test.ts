@@ -122,8 +122,8 @@ describe("G2-24 choix du verbe d'action (taxonomie de Bloom)", () => {
     const c = p.locator('.objcard[data-label="Comprendre la communication non violente"]');
     await c.getByRole("button", { name: "Choisir un verbe d'action" }).click();
     await dlg(p).waitFor();
-    expect(await dlg(p).locator("#bl-compl").inputValue()).toBe("la communication non violente");
-    expect(await dlg(p).locator(".bl-prev").textContent()).toContain("Choisissez un verbe"); // « comprendre » n'est pas repris comme verbe
+    await expect.poll(() => dlg(p).locator("#bl-compl").inputValue()).toBe("la communication non violente"); // la fenêtre se remplit juste après son ouverture
+    await expect.poll(async () => (await dlg(p).locator(".bl-prev").textContent()) ?? "").toContain("Choisissez un verbe"); // « comprendre » n'est pas repris comme verbe
   });
 
   it("téléphone : la fenêtre tient dans l'écran, sans défilement horizontal, et les verbes se choisissent au toucher", async () => {

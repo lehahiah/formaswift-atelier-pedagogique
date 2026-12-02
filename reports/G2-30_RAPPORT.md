@@ -22,5 +22,8 @@ La « colonne de gauche coupée » signalée dans la première version de l'audi
 - Une règle de style affichait la barre du téléphone sur ordinateur : corrigée avant tout envoi.
 - Le panneau d'aide affichait un instant le contenu précédent (espace lu après l'ouverture) : l'espace est maintenant lu au rendu. Trouvé par un test.
 
+- **Test intermittent de la taxonomie de Bloom** (1 échec sur 9 exécutions, puis reproduit) : la fenêtre se remplit une fraction de seconde après son ouverture, et deux tests lisaient ses champs à l'instant de l'ouverture. Ils attendent maintenant la valeur ; 10 exécutions sur 10 vertes ensuite. Le comportement pour l'utilisateur n'est pas en cause (délai imperceptible).
+- **Erreur de méthode** : un commit intermédiaire (`8386706`) a été poussé alors qu'un essai venait d'échouer (la commande enchaînait les tests et le commit sans condition). Corrigé par le commit suivant ; à l'avenir, le commit ne part que si les tests sont verts.
+
 ## Reste (audit, « ensuite »)
 Boutons « Copier le document » et « Copier cette partie » ; espace Export réorganisé et plus encourageant ; suppressions en style discret ; exemple enrichi ; essai avec de vraies personnes.
