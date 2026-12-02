@@ -15,8 +15,6 @@ interface Line { items: PdfItem[]; y: number; h: number; strictCells: number }
 
 const BULLET = /^(?:[-•*–·▪]|\d+[.)]|[a-z][.)])\s+/i;
 /** Début d'élément de référentiel : il ouvre toujours un nouveau paragraphe (« A1.1 … », « C2.3 … », « Activité 2 », « RNCP…BC01 »). */
-/** Début de phrase en verbe à l'infinitif avec majuscule (« Évaluer les… ») : dans un référentiel, c'est presque toujours le début d'une nouvelle compétence. */
-const CAP_INFINITIVE = /^[A-ZÀ-ÝŒ][a-zà-ÿœ'’-]+(?:er|ir|re|oir)\b/;
 const MARKER = /^(?:[AC]\d+(?:\.\d+)+\s|activit[ée]\s+(?:n[°o]\s*)?\d+|bloc\s+\d+|(?:RNCP|RS)\d+BC\d+)/i;
 const HEADER_PREFIX = /^[A-ZÀ-ÝŒ][A-ZÀ-ÝŒ’'\- ]{7,}(?=\s|$)/;
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)]! : 0; };
@@ -172,7 +170,7 @@ export function layoutPdfText(pages: PdfPage[], stats?: LayoutStats): string {
       const right = Math.max(...cells.map((c) => c.x1 ?? 0)), left = Math.min(...cells.map((c) => c.x0 ?? Infinity));
       const short = (c: Cell) => c.x1 !== undefined && right - left > 60 && c.x1 < right - Math.max(15, (right - left) * 0.12);
       for (const c of cells) {
-        const newPara = !prev || c.y - prev.y > c.h * 1.75 || BULLET.test(c.text) || MARKER.test(c.text) || /:$/.test(prev.text) || (short(prev) && (/[.;!?]$/.test(prev.text) || CAP_INFINITIVE.test(c.text))) || rows.some((r) => r > prev!.y && r <= c.y);
+        const newPara = !prev || c.y - prev.y > c.h * 1.75 || BULLET.test(c.text) || MARKER.test(c.text) || /:$/.test(prev.text) || (short(prev) && (/[.;!?]$/.test(prev.text) || /^[A-ZÀ-ÝŒ]/.test(c.text))) || rows.some((r) => r > prev!.y && r <= c.y);
         if (newPara) { if (cur) res.push(cur); cur = c.text; } else cur += ` ${c.text}`;
         prev = c;
       }

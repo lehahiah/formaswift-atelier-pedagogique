@@ -68,6 +68,7 @@ export function ReferentielImport({ data, onApply }: { data: ProjectData; onAppl
 
   if (!open) return <div className="row"><button type="button" className="secondary" onClick={() => setOpen(true)}>Importer un référentiel</button></div>;
   const on = (k: Group) => sel?.[k].filter((x) => x.keep).length ?? 0;
+  const linked = sel ? sel.criteria.filter((c) => c.keep && typeof c.of === "number" && sel.objectives[c.of]?.keep).length : 0;
   return (
     <section className="refimp" aria-label="Importer un référentiel">
       <ol className="refsteps" aria-label="Étapes de l'import">{STEPS.map((s, i) => <li key={s} aria-current={i === step ? "step" : undefined} data-done={i < step ? "1" : undefined}>{s}</li>)}</ol>
@@ -100,6 +101,7 @@ export function ReferentielImport({ data, onApply }: { data: ProjectData; onAppl
                     <textarea rows={Math.max(1, Math.ceil(it.text.length / 30))} value={it.text} onChange={(e) => patch(g.k, i, { text: e.target.value.replace(/\n/g, " ") })} aria-label={`Texte retenu, ${g.title}`} />
                     <div className="refsrc">
                       {"level" in it && it.level && <span className={`chip${"warn" in it && it.warn ? " w" : ""}`}>{it.level}</span>}
+                      {"of" in it && typeof it.of === "number" && sel.objectives[it.of] && <span className="chip">Compétence : {sel.objectives[it.of]!.text.length > 48 ? `${sel.objectives[it.of]!.text.slice(0, 47)}…` : sel.objectives[it.of]!.text}</span>}
                       Dans le texte : « {it.source} »{"warn" in it && it.warn ? <><br />{it.warn}</> : null}
                     </div>
                   </div>
@@ -116,7 +118,7 @@ export function ReferentielImport({ data, onApply }: { data: ProjectData; onAppl
           <ul className="plain">
             <li><b>{on("competencies")}</b> compétence(s) ajoutée(s) à la carte, sous un nœud « Référentiel : {name.trim()} ».</li>
             <li><b>{on("objectives")}</b> objectif(s) ajouté(s), reliés à leur compétence.</li>
-            <li><b>{on("criteria")}</b> critère(s) ajouté(s) dans une nouvelle évaluation sans activité : vous la rattachez ensuite dans l'espace Activités.</li>
+            <li><b>{on("criteria")}</b> critère(s) ajouté(s){linked > 0 ? <> : <b>{linked}</b> rattaché(s) à leur compétence (une évaluation par compétence, reliée à son objectif){on("criteria") - linked > 0 ? <>, les autres dans une évaluation commune</> : null}</> : <> dans une nouvelle évaluation sans activité</>} ; vous rattachez ensuite ces évaluations à des activités dans l'espace Activités.</li>
             <li>Rien de ce qui existe n'est modifié ni supprimé. Le bouton « Annuler » défait tout l'ajout d'un seul geste.</li>
             <li>Le nom du référentiel et la date sont notés dans la note interne du projet (jamais dans la version apprenant).</li>
           </ul>

@@ -122,3 +122,30 @@ pdfplumber (Python) découpe le tableau du VFR en morceaux incohérents ; il n'e
 - Mémoire des en-têtes remise à zéro quand le nombre de colonnes variait d'une page à l'autre : colonnes repérées par leur position.
 - « Blocs de compétences » pris pour un bloc : un numéro est exigé.
 - Trois de mes tests étaient mal conçus (colonnes pas assez serrées, cellule coupée au mauvais endroit, deux mutations qui ne compilaient pas) : corrigés.
+
+---
+
+# Étape 5 : REAC du ministère du Travail (02/12/2026, branche `g2/reac`)
+
+## Documents d'essai (non versionnés)
+4. REAC « ECM » (employé commercial en magasin, 2014) : Aspose.Words, 28 pages, sans tableau de cellules.
+5. REAC et référentiel d'évaluation « CCGO » (chef de chantier gros œuvre, 2024) : Word puis Ghostscript, 66 pages.
+
+## Mesure (attendu : compétences de la liste des activités types ; critères comptés phrase par phrase dans chaque fiche)
+| Document | Carte | Objectifs | Critères par compétence |
+|---|---|---|---|
+| ECM avant | 0 | 7, aucun rattaché | 103 en vrac (glossaire et mentions compris) |
+| **ECM après** | **3** (2 activités types + transversales) | **7 / 7**, tous rattachés | **6, 6, 4, 5, 4** = exact ; 3 et 5 pour les transversales ; aucun critère hors compétence |
+| CCGO avant | 0 | 15, aucun rattaché | 268 en vrac |
+| **CCGO après** | **4** (3 activités types + transversales) | **12 / 12**, tous rattachés | **6, 5, 7, 5, 6, 6, 5, 5, 5** = exact ; 4, 8, 4 pour les transversales |
+| Référentiels Word et fiche RNCP | inchangés | inchangés (RNCP : 22 / 26 rattachées au lieu de 23) | VFR 44, RRH 120, aucun fragment |
+
+## Anomalies trouvées en route
+- « Accueillir, orienter… » : la virgule collée au verbe interrompait la liste ; ponctuation ignorée.
+- Le glossaire (« Critère de performance : … ») ouvrait une liste de critères ; ignoré.
+- Les critères des compétences transversales allaient à la dernière compétence ; leur fiche est maintenant reconnue.
+- Des critères d'une phrase, sans point, étaient recollés ; une ligne courte suivie d'une majuscule termine un paragraphe.
+- Mon comptage de référence comptait les lignes et non les critères (phrases sur deux lignes) : recompté phrase par phrase.
+
+## Tests
+`tests/referentiel.test.ts` : 5 de plus (REAC fictif complet : carte, objectifs rattachés, critères par compétence et une phrase par critère, glossaire, évaluation par compétence dans le projet, critère Word de deux phrases intact) ; `tests/referentiel-pdf.browser.test.ts` : REAC fictif imprimé en PDF, de l'import jusqu'aux évaluations du projet. Mutations : six règles désactivées tour à tour, chacune détectée.

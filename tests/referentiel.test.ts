@@ -178,6 +178,110 @@ Concevoir une maquette du parcours utilisateur de la solution afin de valider le
   });
 });
 
+describe("G2-27 REAC du ministère du Travail (activités types, fiches compétence, critères de performance)", () => {
+  const REAC = `Sommaire
+Fiche compétence professionnelle ........................................ 15
+Glossaire du REAC ....................................................... 23
+Tableau des activités
+Ancien TP Activités :
+- Animer des ateliers de formation
+Liste des activités types et des compétences professionnelles
+1. Animer des ateliers de formation
+Concevoir le déroulé d'un atelier
+Accueillir, orienter et accompagner les participants
+2. Évaluer les acquis
+Construire une grille d'évaluation
+Compétences transversales de l'emploi
+Communiquer oralement
+Niveau et/ou domaine d'activité
+Niveau 5
+FICHE ACTIVITÉ TYPE N° 1
+Animer des ateliers de formation
+Définition, description de l'activité type et conditions d'exercice
+Le formateur anime des ateliers.
+Liste des compétences professionnelles de l'activité type
+Concevoir le déroulé d'un atelier
+FICHE COMPÉTENCE PROFESSIONNELLE
+N° 1
+Concevoir le déroulé d'un atelier
+Description de la compétence – processus de mise en œuvre
+A partir de la commande, construire le déroulé.
+Contexte(s) professionnel(s) de mise en œuvre
+En salle de formation.
+Critères de performance
+Les objectifs sont formulés avec un verbe observable
+Le déroulé respecte la durée prévue. Les méthodes sont variées.
+Savoirs, savoir-faire techniques, savoir-faire relationnels, savoir-faire organisationnels
+Identifier les besoins des participants
+Connaissance des méthodes actives
+FICHE COMPÉTENCE PROFESSIONNELLE
+N° 2
+Accueillir, orienter et accompagner les participants
+Description de la compétence – processus de mise en œuvre
+Accueillir le groupe.
+Critères de performance
+L'accueil est personnalisé
+Savoir-faire techniques, savoirs
+Orienter un participant
+FICHE COMPÉTENCE PROFESSIONNELLE
+N° 3
+Construire une grille d'évaluation
+Description de la compétence – processus de mise en œuvre
+Construire la grille.
+Critères de performance
+La grille couvre chaque objectif
+Les objectifs sont formulés avec un verbe observable
+FICHE DES COMPÉTENCES TRANSVERSALES DE L'EMPLOI TYPE
+Communiquer oralement
+Description de la compétence – processus de mise en œuvre
+Communiquer avec le groupe.
+Critères de performance
+Les consignes sont comprises
+Glossaire du REAC
+Critère de performance
+Un critère de performance sert à porter un jugement.`;
+  const e = extractReferentiel(REAC);
+
+  it("la carte reçoit les activités types et un nœud « Compétences transversales »", () => {
+    expect(e.competencies.map((c) => [c.depth, c.text])).toEqual([[1, "Animer des ateliers de formation"], [1, "Évaluer les acquis"], [1, "Compétences transversales"]]);
+  });
+
+  it("les compétences professionnelles et transversales sont des objectifs rattachés à leur activité type ; ni le tableau « Ancien TP », ni les savoir-faire ne donnent d'objectif", () => {
+    expect(e.objectives.map((o) => [o.text, e.competencies[o.under!]!.text])).toEqual([
+      ["Concevoir le déroulé d'un atelier", "Animer des ateliers de formation"],
+      ["Accueillir, orienter et accompagner les participants", "Animer des ateliers de formation"],
+      ["Construire une grille d'évaluation", "Évaluer les acquis"],
+      ["Communiquer oralement", "Compétences transversales"],
+    ]);
+  });
+
+  it("les critères de performance sont rattachés à leur compétence, une phrase par critère ; le glossaire est ignoré", () => {
+    const of = (i: number) => e.criteria.filter((c) => c.of === i).map((c) => c.text);
+    expect(of(0)).toEqual(["Les objectifs sont formulés avec un verbe observable", "Le déroulé respecte la durée prévue", "Les méthodes sont variées"]);
+    expect(of(1)).toEqual(["L'accueil est personnalisé"]);
+    expect(of(2)).toEqual(["La grille couvre chaque objectif", "Les objectifs sont formulés avec un verbe observable"]); // le même critère peut servir deux compétences
+    expect(of(3)).toEqual(["Les consignes sont comprises"]);
+    expect(e.criteria.some((c) => /jugement|Critère de performance/.test(c.text))).toBe(false);
+  });
+
+  it("à l'ajout au projet, chaque compétence reçoit sa propre évaluation, reliée à son objectif, avec ses critères", () => {
+    const r = importReferentiel(createProject({ title: "P" }), "REAC fictif", keepAll(e), "d");
+    if (!r.ok) throw new Error(r.reason);
+    const obj = r.data.entities.objectives.find((o) => o.label === "Construire une grille d'évaluation")!;
+    const links = r.data.relations.assessmentLinks.filter((l) => l.objectiveId === obj.id);
+    expect(links).toHaveLength(1);
+    const crit = r.data.entities.criteria.filter((c) => c.assessmentId === links[0]!.assessmentId).map((c) => c.label);
+    expect(crit).toEqual(["La grille couvre chaque objectif", "Les objectifs sont formulés avec un verbe observable"]);
+    expect(r.data.entities.assessments.length).toBe(4);
+    expect(validateProject(r.data).errors).toEqual([]);
+  });
+
+  it("dans un référentiel Word, un critère de deux phrases n'est pas coupé (pas de fiche compétence)", () => {
+    const x = extractReferentiel("CRITÈRES D'ÉVALUATION\nLes obligations légales sont respectées. Le cas échéant les erreurs sont identifiées.");
+    expect(x.criteria.map((c) => c.text)).toEqual(["Les obligations légales sont respectées. Le cas échéant les erreurs sont identifiées"]);
+  });
+});
+
 describe("G2-27 ajout au projet", () => {
   const sel = () => keepAll(extractReferentiel(SAMPLE));
 
