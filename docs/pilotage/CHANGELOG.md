@@ -1,5 +1,19 @@
 # Journal
 
+## G2-27 étape 4 : lecture des PDF d'après leurs cellules : 02/12/2026 (branche `g2/pdf-grille`)
+- Les tableaux des PDF exportés de Word ou d'Acrobat sont lus d'après leurs cellules (rectangles de découpe relevés par pdf.js) ; repli sur les gouttières sinon ; l'écran indique la méthode.
+- Nettoyage : pieds et en-têtes répétés, cellules coupées par la page recollées, en-têtes de colonnes reportés par position, codes et changements de compétence qui ouvrent un paragraphe.
+- Règles : « Activité 1. », en-têtes mal orthographiés, consignes d'épreuve écartées, listes de puces d'une compétence, blocs RNCP et rattachement des compétences.
+- Mesure sur trois vrais documents de la direction : VFR 12/12 et 12/12, RRH 24/24 et 26/26 (aucune tâche, aucun fragment de critère), fiche RNCP 4/4 blocs et 26/26 compétences (23 rattachées). Décision DEC-G2-022 ; banc `scripts/banc-referentiel.mts`.
+
+## G2-27 import d'un référentiel, étape 1 : 02/12/2026 (branche `g2/import-referentiel`)
+- Bouton « Importer un référentiel » (espace Carte) : texte collé, repérage local des compétences, verbes d'action et critères, relecture (on décoche, on corrige), aperçu, ajout sans rien remplacer, un seul « Annuler ».
+- Modèle `src/domain/referentiel.ts` ; composant `ReferentielImport` ; texte collé non conservé, source en une ligne de la note interne. Décision DEC-G2-020, rapport `reports/G2-27_RAPPORT.md`, maquette `5ni6CyYhLcE75junsnhgX4`.
+- Tests : 15 sur le modèle et 5 de bout en bout, avec contrôle par mutation.
+- **Étape 2 (même journée)** : lecture des **PDF** (pdf.js dans le navigateur, texte extrait montré et modifiable avant l'analyse, tableaux lus colonne par colonne) et repérage par rubriques (« Compétences attestées », « Critères d'évaluation ») rendu nécessaire par un vrai extrait de fiche RS : 3 compétences sur 8 reconnues avant, 8 sur 8 après. Dépendance `pdfjs-dist` (Apache-2.0). Décision DEC-G2-021.
+- **Étape 3 : essai sur un vrai référentiel de la direction** (PDF de 9 pages, tableau à quatre colonnes) : colonnes repérées par gouttières, en-têtes reportés d'une page à l'autre, règles de référentiel d'activités. 2 critères trouvés au départ, **33** à l'arrivée ; 12 éléments pour la carte, 23 objectifs (dont 12 tâches d'évaluation à décocher). Test de poids ramené au premier chargement. Voir `reports/G2-27_RAPPORT.md`.
+- Fusionné dans `main` avant cette étape : G2-29 « Établi par » (demande de fusion n° 4).
+
 ## G2-29 « Établi par » : 01/12/2026 (branche `g2/etabli-par`)
 - Demande de la direction : que chaque PDF (et Word) porte le nom de la structure et de la personne qui l'ont réalisé, pour ne pas le confondre avec un programme FormaSwift.
 - Fiche de l'organisme : deux champs ajoutés, `name` et `author` (carte « Établi par » de l'espace Export, saisie une fois pour tous les projets, hors JSON du projet).

@@ -321,15 +321,22 @@ describe("G2-03 dupliquer et supprimer (T14)", () => {
 });
 
 describe("G2-03 poids de l'application", () => {
-  it("JavaScript de l'export statique mesuré (gzip), sans Zod complet", () => {
+  it("JavaScript de l'export statique mesuré (gzip) : premier chargement sous 400 Ko, bibliothèques à la demande comptées à part, sans Zod complet", () => {
     const dir = join(ROOT, "out/_next/static");
-    let bytes = 0, gz = 0, zodClassic = 0;
-    const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith(".js")) { const b = readFileSync(p); bytes += b.length; gz += gzipSync(b).length; if (b.includes("zod/v4/classic")) zodClassic++; } } };
+    // « à la demande » : les morceaux de bibliothèques que l'application ne télécharge qu'au clic (Word : docx ; lecture des PDF : pdf.js), jamais au chargement d'une page
+    let bytes = 0, initial = 0, word = 0, pdf = 0, zodClassic = 0;
+    const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith(".js")) {
+      const b = readFileSync(p); const g = gzipSync(b).length; const t = b.toString("latin1"); bytes += b.length;
+      if (t.includes("InvalidPDFException")) pdf += g; else if (t.includes("word/document.xml")) word += g; else initial += g;
+      if (b.includes("zod/v4/classic")) zodClassic++;
+    } } };
     walk(dir);
     mkdirSync(join(ROOT, "reports"), { recursive: true });
-    writeFileSync(join(ROOT, "reports/g2-03-app-bundle.json"), JSON.stringify({ octetsJsMinifies: bytes, octetsJsGzip: gz, fichiersAvecZodComplet: zodClassic }, null, 2) + "\n");
+    writeFileSync(join(ROOT, "reports/g2-03-app-bundle.json"), JSON.stringify({ octetsJsMinifies: bytes, octetsJsGzipPremierChargement: initial, octetsJsGzipWordALaDemande: word, octetsJsGzipPdfALaDemande: pdf, fichiersAvecZodComplet: zodClassic }, null, 2) + "\n");
     expect(zodClassic).toBe(0);
-    expect(gz).toBeLessThan(400 * 1024);
+    expect(initial).toBeLessThan(400 * 1024);
+    expect(word).toBeGreaterThan(0); expect(pdf).toBeGreaterThan(0); // les deux bibliothèques sont bien isolées dans leurs morceaux
+    expect(word + pdf).toBeLessThan(300 * 1024);
   });
 });
 void exportJson; void createProject;

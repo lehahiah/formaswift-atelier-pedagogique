@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fixtureToAtelier, programmeBlocks, type DocKind, type ProjectData } from "../src/domain/index.ts";
 import { buildProgrammeDocx } from "../src/exports/programmeDocx.ts";
 import fixture from "../fixtures/T01_fixture.json" with { type: "json" };
+import { sofficeToPdf } from "./soffice.ts";
 
 const WORK = mkdtempSync(join(tmpdir(), "prog-docx-"));
 const unzip = (f: string, part: string) => execFileSync("unzip", ["-p", f, part], { encoding: "utf8", maxBuffer: 1 << 26 });
@@ -91,7 +92,7 @@ describe("G2-18 export Word du programme et du syllabus", () => {
 
   it.runIf(existsSync("/usr/bin/soffice"))("rendu LibreOffice : copyright en pied de chaque page, texte du programme présent, aucune page vide", () => {
     for (const f of [draft, final]) {
-      execFileSync("soffice", ["--headless", "--convert-to", "pdf", "--outdir", WORK, f], { stdio: "ignore", timeout: 120000 });
+      sofficeToPdf(f, WORK);
       const pdf = f.replace(/\.docx$/, ".pdf");
       const t = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" });
       const pages = (t.match(/\f/g) ?? []).length;

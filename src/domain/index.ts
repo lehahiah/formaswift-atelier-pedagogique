@@ -17,3 +17,6 @@ export { ACTIVITY_FORMAT_LABELS, ACTIVITY_FORMAT_PLURALS, orderedScenario, addSe
 
 export { programmeBlocks, establishedBy, establishedByText, blocksGaps, inlineText, COPYRIGHT, type Block, type Inline, type DocKind } from "./programme";
 export { dossierBlocks, documentBlocks, isDossier, DOSSIER_LABEL, type AnyDocKind } from "./dossier";
+export { extractReferentiel, importReferentiel, keepAll, MAX_REFERENTIEL_CHARS, type Extraction, type Selection, type Kept, type RefComp, type RefObjective, type RefCriterion, type ImportCounts } from "./referentiel";
+export { layoutPdfText, type PdfItem, type PdfPage, type LayoutStats } from "./pdftext";
+export { clipRects, type CellRect, type OpIds, type PdfOps } from "./pdfcells";

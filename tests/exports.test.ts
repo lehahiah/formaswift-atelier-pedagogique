@@ -16,6 +16,7 @@ import { fontFaceCss, manrope } from "../spikes/shared/fonts.ts";
 import { useManrope } from "../spikes/export-pdf/reactpdf.ts";
 import { coverBackground } from "../spikes/shared/charte-node.ts";
 import { bigDeroule, draftProject, t01, t04 } from "./helpers.ts";
+import { sofficeToPdf } from "./soffice.ts";
 
 const OUT = new URL("../artifacts/g1-03/", import.meta.url).pathname;
 const OUT_PDF = new URL("../artifacts/g1-04/", import.meta.url).pathname;
@@ -34,7 +35,7 @@ const norm = (s: string) => s.replace(/ /g, " ").replace(/\s+/g, " ");
 const hasSoffice = existsSync("/usr/bin/soffice");
 
 function loPdf(docx: string): string {
-  execFileSync("soffice", ["--headless", "--convert-to", "pdf", "--outdir", WORK, docx], { stdio: "ignore", timeout: 120000 });
+  sofficeToPdf(docx, WORK);
   return join(WORK, docx.split("/").pop()!.replace(/\.docx$/, ".pdf"));
 }
 

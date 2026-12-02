@@ -441,3 +441,24 @@ ul.ml .src { font-size: .72rem; color: var(--muted); }
 .sc ul.al { margin: 0; padding-left: 18px; font-size: .85rem; }
 .sc ul.ml li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; font-size: .85rem; }
 @media (max-width: 1000px) { .sc-cols { grid-template-columns: minmax(0, 1fr); } .sc-side { position: static; } }
+
+/* Import d'un référentiel (G2-27) */
+.refimp { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--surface); display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.refsteps { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.refsteps li { flex: 1 1 130px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: .82rem; color: var(--muted); }
+.refsteps li[aria-current="step"] { border-color: var(--accent); background: var(--sel); color: var(--accent); font-weight: 700; }
+.refsteps li[data-done="1"]::after { content: " ✓"; color: var(--accent); }
+.refbody { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.refbody h3 { margin: 0; font-size: 1rem; }
+.refmsg { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--rose-soft); color: var(--fg); font-size: .88rem; }
+.refcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.refcol { border: 0; padding: 0; margin: 0; min-width: 0; }
+.refcol legend { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 700; padding: 0 0 6px; }
+.refit { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; margin-bottom: 8px; background: var(--surface); }
+.refit[data-off] { opacity: .55; }
+.refit textarea { width: 100%; resize: none; overflow: hidden; color: inherit; border: 1px solid transparent; background: transparent; font: inherit; font-size: .88rem; border-radius: 4px; padding: 2px 4px; }
+.refit textarea:hover, .refit textarea:focus { border-color: var(--line); background: var(--bg); }
+.refsrc { grid-column: 2; font-size: .76rem; color: var(--muted); }
+.refsrc .chip.w { background: var(--rose-soft); color: var(--warn-fg); }
+ul.plain { margin: 0; padding-left: 18px; } ul.plain li { margin: 4px 0; }
+.refimp .chip { display: inline-block; font-size: .7rem; font-weight: 700; padding: 1px 9px; border-radius: 99px; background: var(--sel); color: var(--accent); margin-right: 6px; }

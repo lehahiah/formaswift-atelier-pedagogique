@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { dossierBlocks, documentBlocks, fixtureToAtelier, inlineText, type Block, type ProjectData } from "../src/domain/index.ts";
 import { renderSvg } from "../src/domain/mindmap/svg.ts";
 import { buildProgrammeDocx } from "../src/exports/programmeDocx.ts";
+import { sofficeToPdf } from "./soffice.ts";
 import { svgToPng } from "../scripts/svg-to-png.ts";
 import fixture from "../fixtures/T01_fixture.json" with { type: "json" };
 
@@ -110,7 +111,7 @@ describe("G2-18 dossier de conception : fichier Word", () => {
   it("rendu LibreOffice : copyright sur chaque page, carte et texte présents, aucune page vide", () => {
     for (const aud of ["concepteur", "apprenant"]) {
       const dir = mkdtempSync(join(tmpdir(), `lo-${aud}-`));
-      execFileSync("soffice", ["--headless", "--convert-to", "pdf", "--outdir", dir, files[aud]!], { stdio: "ignore", timeout: 120000 });
+      sofficeToPdf(files[aud]!, dir);
       const pdf = join(dir, readdirSync(dir).find((f) => f.endsWith(".pdf"))!);
       const pages = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" }).split("\f").filter((p) => p.trim() !== "");
       expect(pages.length).toBeGreaterThan(2);

@@ -9,6 +9,7 @@ import { ObjectivesEditor } from "../components/ObjectivesEditor";
 import { ParcoursWidget } from "../components/ParcoursWidget";
 import { ProgrammeEditor } from "../components/ProgrammeEditor";
 import { DossierEditor } from "../components/DossierEditor";
+import { ReferentielImport } from "../components/ReferentielImport";
 import { ScenarioEditor } from "../components/ScenarioEditor";
 import { loadOrganization, saveOrganization } from "../../storage/organization";
 import { downloadText, formatDate, noteExport, noteSaveSafe, reminderFor, safeFilename } from "../lib/home";
@@ -323,6 +324,7 @@ function Project() {
           <section className="card" aria-labelledby="h-carte">
             <h2 id="h-carte" tabIndex={-1}>Carte des compétences</h2>
             <p className="meta">Décomposez la situation professionnelle visée en compétences et composantes. L'ordre et la profondeur sont libres : une branche ne correspond pas forcément à un module.</p>
+            <ReferentielImport data={live} onApply={(next) => changeMap(next)} />
             <MindMapEditor data={live} onChange={(next, _m, coalesce) => changeMap(next, coalesce)} {...undoProps}
               initialSelected={mapSel.current} onSelectedChange={rememberSel}
               onAddObjective={(nodeId) => { const cur = dataRef.current; if (!cur) return; const r = addObjective(cur, "Nouvel objectif", [nodeId]); if (r.ok) { changeMap(r.data); setFocusObjective(r.id ?? null); go("objectifs"); } }} />

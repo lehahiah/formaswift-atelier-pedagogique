@@ -1,8 +1,8 @@
 # Registre des dépendances et licences (G1)
 
-Généré par `npm run g1:licences` le 2026-12-01 depuis `node_modules` (versions exactes verrouillées dans package-lock.json).
+Généré par `npm run g1:licences` le 2026-12-02 depuis `node_modules` (versions exactes verrouillées dans package-lock.json).
 
-115 paquets dans l'arbre (dont 82 atteints depuis une dépendance de production).
+118 paquets dans l'arbre (dont 85 atteints depuis une dépendance de production).
 
 | Paquet | Version | Licence | Portée | Directe | Permissive |
 |---|---|---|---|---|---|
@@ -16,6 +16,8 @@ Généré par `npm run g1:licences` le 2026-12-01 depuis `node_modules` (version
 | @jridgewell/resolve-uri | 3.1.3 | MIT | développement | non | oui |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT | développement | non | oui |
 | @jridgewell/trace-mapping | 0.3.31 | MIT | développement | non | oui |
+| @napi-rs/canvas | 1.2.1 | MIT | production | non | oui |
+| @napi-rs/canvas-linux-x64-gnu | 1.2.1 | MIT | production | non | oui |
 | @next/env | 16.4.6 | MIT | production | non | oui |
 | @next/swc-linux-x64-gnu | 16.4.6 | MIT | production | non | oui |
 | @next/swc-linux-x64-musl | 16.4.6 | MIT | production | non | oui |
@@ -86,6 +88,7 @@ Généré par `npm run g1:licences` le 2026-12-01 depuis `node_modules` (version
 | object-assign | 4.1.1 | MIT | production | non | oui |
 | obug | 3.0.0 | MIT | développement | non | oui |
 | parse-svg-path | 0.1.2 | MIT | production | non | oui |
+| pdfjs-dist | 6.5.438 | Apache-2.0 | production | oui | oui |
 | pdfkit | 0.21.0 | MIT | production | non | oui |
 | picocolors | 1.1.1 | ISC | production | non | oui |
 | picomatch | 4.0.7 | MIT | développement | non | oui |
