@@ -83,3 +83,42 @@ Comparaison avec l'outil de référence de la skill PDF (pdfplumber) sur les pag
 
 ## Prochaine action
 Corriger les points 1 à 3 en s'appuyant sur ce fichier, puis essayer d'autres référentiels (fiche RNCP, REAC de titre professionnel) pour ne pas régler les règles sur un seul document.
+
+---
+
+# Étape 4 : lecture par cellules, essai sur trois vrais documents (02/12/2026)
+
+## Documents d'essai (non versionnés, documents de tiers)
+1. Référentiel « VFR » (juriste) : Word pour Microsoft 365, 9 pages, tableau à 4 colonnes.
+2. Référentiel « RRH » (responsable des ressources humaines, niveau 6) : Acrobat PDFMaker, 15 pages, tableau à 4 colonnes, pied de page répété.
+3. Fiche RNCP39108 (Product builder no-code) : imprimée depuis Chrome, 8 pages, rubriques et blocs de compétences, pas de critères (normal pour une fiche publique).
+
+## Mesure (attendu établi en relevant les codes A et C du document)
+| Document | Carte | Objectifs | Critères | Remarque |
+|---|---|---|---|---|
+| VFR, étape 3 | 12 (une ligne fusionnée) | 23 (11 compétences sur 12 + 12 tâches) | 33 (4 fragments) | |
+| **VFR, étape 4** | **12 / 12** | **12 / 12**, aucune tâche | **44**, aucun fragment | lu par cellules |
+| RRH, première lecture | 17 | 28 | 108 | |
+| **RRH, étape 4** | **24 / 24** (5 activités, 19 sous-activités) | **26 / 26**, aucune tâche | **120**, 1 critère court (vrai critère) | lu par cellules |
+| Fiche RNCP, première lecture | 1 | 26 (non rattachées) | 0 | |
+| **Fiche RNCP, étape 4** | **4 / 4 blocs** | **26 / 26**, 23 rattachées à leur bloc | 0 (normal) | lue par gouttières (pas de cellules) |
+
+Les deux critères les plus longs du RRH (338 et 519 caractères) ont été relus : ce sont des critères uniques (énumérations), pas des fusions. Le comptage exact des critères attendus n'a pas été fait (pas de numérotation dans les documents) : seuls les fragments et les fusions ont été recherchés.
+
+## Comparaison avec l'outil de référence de la skill PDF
+pdfplumber (Python) découpe le tableau du VFR en morceaux incohérents ; il n'est pas utilisable dans l'application (navigateur, sans serveur) mais a servi d'étalon.
+
+## Ce qui reste
+- Fiche RNCP : 3 compétences sur 26 ne sont pas rattachées à leur bloc (la colonne étroite « Modalités » y est mêlée au texte ; sans cellules, la séparation n'est faite que sur une page sur deux).
+- Lecture par gouttières (PDF sans cellules) moins bonne que par cellules : sur le RRH, 16 objectifs sur 26 sans les cellules.
+- Pas de lecture optique des scans.
+
+## Tests
+`tests/pdfcells.test.ts` (5 : relevé des rectangles, matrice, chemin sans découpe, PDF fabriqué à cellules lu juste, preuve qu'à 3 points d'écart les cellules changent le résultat), `tests/pdftext.test.ts` (12), `tests/referentiel.test.ts` (32), `tests/referentiel-pdf.browser.test.ts` (8, dont le PDF fabriqué « comme Word » et l'indication à l'écran). Générateur de PDF de test : `tests/pdf-fixture.ts`. Mutations vérifiées : recollage entre pages, pieds de page, consigne d'épreuve, boîtes de cellules, doublons par préfixe, puces de liste (chacune fait échouer au moins un test).
+
+## Anomalies trouvées en route
+- Une limite de ligne prise sur une autre colonne (cellule fusionnée « Activité 5 ») coupait une compétence : limites prises colonne par colonne.
+- Les petits rectangles d'une ligne de texte coupaient les critères en morceaux : exclus des limites.
+- Mémoire des en-têtes remise à zéro quand le nombre de colonnes variait d'une page à l'autre : colonnes repérées par leur position.
+- « Blocs de compétences » pris pour un bloc : un numéro est exigé.
+- Trois de mes tests étaient mal conçus (colonnes pas assez serrées, cellule coupée au mauvais endroit, deux mutations qui ne compilaient pas) : corrigés.

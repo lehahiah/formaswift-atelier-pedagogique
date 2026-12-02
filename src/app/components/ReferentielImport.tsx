@@ -36,7 +36,8 @@ export function ReferentielImport({ data, onApply }: { data: ProjectData; onAppl
       const r = await readPdfText(file);
       setText(r.text);
       if (!name.trim()) setName(file.name.replace(/\.pdf$/i, ""));
-      setFileInfo(`${file.name} : ${r.pages} page(s) lue(s)${r.truncated ? " (les pages au-delà de 80 sont ignorées)" : ""}. Le texte extrait est ci-dessous : relisez-le, corrigez-le au besoin, puis analysez-le. Dans un tableau, les colonnes sont lues l'une après l'autre.`);
+      const tables = r.tables === "cellules" ? " Tableaux lus d'après leurs cellules (grille du document)." : r.tables === "colonnes" ? " Tableaux : colonnes déduites de la mise en page, à vérifier avec attention." : "";
+      setFileInfo(`${file.name} : ${r.pages} page(s) lue(s)${r.truncated ? " (les pages au-delà de 80 sont ignorées)" : ""}.${tables} Le texte extrait est ci-dessous : relisez-le, corrigez-le au besoin, puis analysez-le. Dans un tableau, les colonnes sont lues l'une après l'autre.`);
     } catch (e) { setMsg((e as Error).message || "Ce fichier n'a pas pu être lu."); }
     finally { setReading(false); }
   }

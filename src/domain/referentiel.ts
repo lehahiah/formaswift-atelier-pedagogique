@@ -24,15 +24,19 @@ const CRIT_HEAD = /^crit[èe]res?\b[^:]*:\s*(.*)$/i;
 /** En-tête de colonne ou de rubrique « Critères d'évaluation » sans deux-points (texte d'un tableau). */
 const CRIT_COLUMN = /^crit[èe]res?\b.{0,40}$/i;
 /** Rubrique qui liste des compétences : « Compétences attestées : », « Capacités visées », ou l'en-tête de colonne « Compétences ». */
-const SEC_COMP = /^(?:comp[ée]tences?|capacit[ée]s?|activit[ée]s?)\s+(?:attest[ée]e?s?|vis[ée]e?s?|[ée]valu[ée]e?s?|professionnelle?s?)\b\s*:?\s*(.*)$/i;
-const SEC_COMP_COLUMN = /^(?:comp[ée]tences?|capacit[ée]s?)\s*:?$/i;
+const SEC_COMP = /^(?:comp[ée]tences?|capacit[ée]s?)\s+(?:attest[ée]e?s?|vis[ée]e?s?|[ée]valu[ée]e?s?|professionnelle?s?)\b\s*:?\s*(.*)$/i;
+const SEC_COMP_COLUMN = /^(?:(?:liste\s+(?:des?\s+)?)?comp[ée]tences?|capacit[ée]s?)\s*:?$/i;
 /** « Activité N° 2 : titre » et « A2.1 titre » (référentiel d'activités) ; « Référentiel de compétences … » et « Modalités d'évaluation » (en-têtes de colonnes). */
-const ACT = /^activit[ée]\s*n[°o]?\s*(\d+)\s*[:\-–.]?\s*(.+)$/i;
+const ACT = /^activit[ée]\s*(?:n[°o]\s*)?(\d+)\s*[:\-–.]?\s*(.+)$/i;
+/** Bloc d'une fiche RNCP ou RS : « RNCP39108BC01 - Concevoir et piloter un projet ». */
+const RNCP_BLOC = /^(?:RNCP|RS)\d+BC(\d+)\s*[-–:]\s*(.+)$/i;
 const ACODE = /^A(\d+(?:\.\d+)*)\s+(.+)$/;
-const REF_HEAD = /^r[ée]f[ée]rentiels?\b/i;
+const REF_HEAD = /^r[ée]f[ée]?r?entiels?\b/i; // tolère une lettre oubliée (« RÉFÉENTIEL ») : vu dans un vrai référentiel
 const MOD_HEAD = /^modalit[ée]s?\b.{0,40}$/i;
+/** Consigne d'une épreuve (« Mise en situation professionnelle : », « … le candidat devra : ») : ce qui suit décrit des tâches d'évaluation, pas des objectifs. */
+const TASK_INTRO = /^(?:mise en situation|[ée]tude de cas|cas pratique|soutenance|dossier (?:de|professionnel)|[ée]preuve)\b|\ble candidat (?:devra|doit)\b/i;
 const PURPOSE = /\s*,?\s+afin\s+(?:de\s|d['’])/i;
-const BLOC = /^bloc(?:\s+de\s+comp[ée]tences?)?\s*\d*\s*[:\-–.]?\s*(.*)$/i;
+const BLOC = /^bloc\b(?:\s+de\s+comp[ée]tences?)?\s*\d+\s*[:\-–.]?\s*(.*)$/i; // un numéro est exigé : « Blocs de compétences » seul est un intitulé, pas un bloc
 const CODE = /^(?:comp[ée]tence|c)\s*(\d+(?:\.\d+)*)\s*[:\-–.]?\s+(.+)$/i;
 const INFINITIVE = /^[a-zàâçéèêëîïôûùüÿœ'’-]+(?:er|ir|re|oir)$/;
 const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
@@ -43,9 +47,10 @@ export function extractReferentiel(text: string): Extraction {
   const out: Extraction = { competencies: [], objectives: [], criteria: [] };
   const stack: RefComp[] = [];
   let inCrit = false, inSec = false, inMod = false, blocSeen = false, lastComp: number | null = null;
+  let openList: number | null = null; // objectif terminé par « : » : les puces qui suivent le complètent (« en s'appuyant sur : - … - … »)
   const actNode = new Map<string, number>();
   // dans un référentiel d'activités, les « C1.1 Verbe … » sont des compétences à atteindre (objectifs) rattachées à leur activité, et non des titres pour la carte
-  const hasActivities = /^(?:activit[ée]\s*n[°o]?\s*\d+|A\d+\.\d+)\s/im.test(text);
+  const hasActivities = /^(?:activit[ée]\s*(?:n[°o]\s*)?\d+|A\d+\.\d+)[\s.:]/im.test(text);
   const seen = { o: new Set<string>(), c: new Set<string>(), k: new Set<string>() };
   const addCrit = (raw: string, source: string) => {
     const t = cap(clean(raw)); if (t.length < 4 || seen.c.has(t.toLowerCase())) return;
@@ -62,9 +67,15 @@ export function extractReferentiel(text: string): Extraction {
     let label = label0, warn: string | undefined, verb = first;
     if (first === "savoir" && verbWords[1] && INFINITIVE.test(verbWords[1].toLowerCase())) { label = verbWords.slice(1).join(" "); verb = verbWords[1].toLowerCase(); warn = "Le verbe « savoir » a été retiré : vérifiez que le verbe qui suit se constate."; }
     else if (NON_OBSERVABLE_VERBS.includes(first)) warn = `Le verbe « ${first} » est peu observable : choisissez un verbe qu'on peut constater.`;
-    label = cap(clean(label.split(PURPOSE)[0]!)); if (label.length < 5 || seen.o.has(label.toLowerCase())) return;
+    label = cap(clean(label.split(PURPOSE)[0]!)); if (label.length < 5) return;
+    // la même compétence revue plus loin (dans son bloc, parfois avec du texte d'une colonne voisine collé à la fin) : reconnue à ses 50 premiers caractères,
+    // on garde la version déjà relevée et on la rattache au bloc
+    const key = (t: string) => t.toLowerCase().replace(/\s+/g, " ").slice(0, 50);
+    const twin = label.length >= 50 ? out.objectives.find((o) => key(o.text) === key(label)) : out.objectives.find((o) => o.text.toLowerCase() === label.toLowerCase());
+    if (twin) { if (twin.under === null && under !== null) twin.under = under; return; }
     seen.o.add(label.toLowerCase());
     const v = findVerb(verb);
+    if (/:\s*$/.test(label0.split(PURPOSE)[0]!)) openList = out.objectives.length;
     out.objectives.push({ text: label, source: clip(source), under, level: v ? `Marche ${v.level} · ${BLOOM_LEVELS[v.level - 1]!.name}` : warn ? "Verbe peu observable" : "Verbe absent de la liste de Bloom", ...(warn ? { warn } : {}) });
   };
   /** Élément d'une rubrique « compétences attestées » : un verbe d'action en tête, la finalité (« afin de … ») est écartée de l'objectif. */
@@ -76,14 +87,21 @@ export function extractReferentiel(text: string): Extraction {
     const line = rawLine.trim(); if (!line) continue;
     const bullet = BULLET.test(line);
     const body = bullet ? line.replace(BULLET, "").trim() : line;
+    if (bullet && openList !== null && !inMod && !inCrit) {
+      const o = out.objectives[openList]!; o.text = `${o.text.replace(/\s*:$/, " :")}${o.text.endsWith(":") ? " " : ", "}${clean(body)}`; continue;
+    }
+    openList = null;
     const ch = !bullet ? (line.match(CRIT_HEAD) ?? (CRIT_COLUMN.test(line) ? ([line, ""] as RegExpMatchArray) : null)) : null;
     if (ch) { inCrit = true; inSec = false; inMod = false; for (const part of (ch[1] ?? "").split(";")) addCrit(part, line); continue; }
     if (!bullet) {
       const sc = line.match(SEC_COMP) ?? (SEC_COMP_COLUMN.test(line) ? ([line, ""] as RegExpMatchArray) : null);
       if (sc) { inSec = true; inCrit = false; inMod = false; if ((sc[1] ?? "").trim()) addSec(sc[1]!, line); continue; }
+      if (/\bliste\s+(?:des?\s+)?comp[ée]tences\b/i.test(line) && line.length < 80) { inSec = true; inCrit = false; inMod = false; continue; } // en-tête de colonne, même mêlé à « Modalités d'évaluation »
       if (REF_HEAD.test(line) && line.length < 160) { inSec = false; inCrit = false; inMod = false; continue; }
-      if (MOD_HEAD.test(line)) { inMod = true; inSec = false; inCrit = false; continue; } // colonne ou rubrique des modalités : tâches d'évaluation, pas des objectifs
+      if (MOD_HEAD.test(line) || TASK_INTRO.test(line)) { inMod = true; inSec = false; inCrit = false; continue; } // colonne ou rubrique des modalités : tâches d'évaluation, pas des objectifs
       if (!inMod && /:$/.test(line) && line.length < 90 && !BLOC.test(line) && !CODE.test(line)) { inSec = false; inCrit = false; continue; } // autre rubrique : la liste s'arrête
+      const rb = line.match(RNCP_BLOC);
+      if (rb) { addComp(1, rb[2]!, line, null); inSec = true; continue; } // un bloc RNCP liste ses compétences
       const act = line.match(ACT);
       if (act) { const k = out.competencies.length; addComp(1, act[2]!, line, null); actNode.set(act[1]!, k); continue; }
       const ac = line.match(ACODE);

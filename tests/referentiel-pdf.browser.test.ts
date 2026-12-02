@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Page } from "playwright";
 import { fresh, openExample, startApp, type App } from "./app-helpers.ts";
+import { tightReferentiel } from "./pdf-fixture.ts";
 
 let app: App;
 beforeAll(async () => { app = await startApp(); }, 60000);
@@ -107,5 +108,27 @@ describe("G2-27 import d'un référentiel depuis un PDF", () => {
     await pick(p, "fiche.pdf", await makePdf(FICHE));
     await p.waitForFunction(() => (document.querySelector("#ref-text") as HTMLTextAreaElement).value.length > 10);
     expect(await hasPdfjs()).toBe(true);
+  });
+
+  it("PDF dont les cellules sont découpées (comme un export Word) : lu d'après ses cellules, l'écran l'indique, le résultat est juste", async () => {
+    const p = await fresh(app);
+    await open(p);
+    await pick(p, "referentiel-word.pdf", tightReferentiel());
+    await p.waitForFunction(() => (document.querySelector("#ref-text") as HTMLTextAreaElement).value.includes("Evaluer les acquis"));
+    expect(await p.locator(".refimp").textContent()).toContain("Tableaux lus d'après leurs cellules");
+    await p.getByRole("button", { name: "Analyser le texte" }).click();
+    await p.waitForSelector(".refit");
+    const objs = await p.locator("textarea[aria-label^='Texte retenu, Objectifs']").evaluateAll((els) => els.map((e) => (e as HTMLTextAreaElement).value));
+    expect(objs).toEqual(["Concevoir le deroule d'un atelier en fonction du public", "Animer un atelier en groupe", "Evaluer les acquis des participants en fin d'atelier"]);
+    const crit = await p.locator("textarea[aria-label^='Texte retenu, Critères']").evaluateAll((els) => els.map((e) => (e as HTMLTextAreaElement).value));
+    expect(crit).toHaveLength(5);
+  });
+
+  it("PDF sans cellules découpées (imprimé depuis un navigateur) : l'écran indique des colonnes déduites de la mise en page", async () => {
+    const p = await fresh(app);
+    await open(p);
+    await pick(p, "tableau.pdf", await makePdf(TABLE));
+    await p.waitForFunction(() => (document.querySelector("#ref-text") as HTMLTextAreaElement).value.includes("Chaque décision"));
+    expect(await p.locator(".refimp").textContent()).toContain("colonnes déduites de la mise en page");
   });
 });

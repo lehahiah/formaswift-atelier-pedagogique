@@ -140,6 +140,44 @@ La participation de chacun est favorisée.`;
   });
 });
 
+describe("G2-27 variantes vues dans de vrais référentiels et fiches", () => {
+  it("« Activité 1. » sans « N° », et un en-tête « RÉFÉENTIEL » mal orthographié, sont reconnus", () => {
+    const x = extractReferentiel("RÉFÉENTIEL DE COMPÉTENCES\nActivité 1. Gestion administrative des ressources humaines.\nA1.1 Veille juridique\nC1.1 Mettre en œuvre une veille juridique afin d'anticiper les évolutions");
+    expect(x.competencies.map((c) => [c.depth, c.text])).toEqual([[1, "Gestion administrative des ressources humaines"], [2, "Veille juridique"]]);
+    expect(x.objectives.map((o) => [o.text, o.under])).toEqual([["Mettre en œuvre une veille juridique", 0]]);
+  });
+
+  it("« Mise en situation… le candidat devra : » ouvre les tâches d'évaluation, qui ne sont pas des objectifs", () => {
+    const x = extractReferentiel("Activité 1. Animer\nC1.1 Animer un atelier\nMise en situation professionnelle :\nDans le cadre d'un atelier, le candidat devra :\n- Identifier la méthodologie d'enquête\n- Analyser les résultats\nCRITÈRES D'ÉVALUATION\nLa participation est favorisée.");
+    expect(x.objectives.map((o) => o.text)).toEqual(["Animer un atelier"]);
+    expect(x.criteria.map((c) => c.text)).toEqual(["La participation est favorisée"]);
+  });
+
+  it("une compétence qui annonce une liste (« en s'appuyant sur : ») est complétée par ses puces", () => {
+    const x = extractReferentiel("Activité 1. Paie\nC1.5 Établir la paie, en s'appuyant sur :\n- le contrôle des éléments variables,\n- la réalisation des calculs\nC1.6 Effectuer les déclarations sociales");
+    expect(x.objectives.map((o) => o.text)).toEqual(["Établir la paie, en s'appuyant sur : le contrôle des éléments variables,, la réalisation des calculs".replace(",,", ","), "Effectuer les déclarations sociales"]);
+  });
+
+  it("fiche RNCP : les blocs vont dans la carte, chaque compétence est rattachée à son bloc, sans doublon avec « Compétences attestées »", () => {
+    const fiche = `Compétences attestées :
+Analyser les besoins d'un projet de conception d'un produit sans code, en recueillant les exigences techniques
+Concevoir une maquette du parcours utilisateur de la solution afin de valider les orientations
+Modalités d'évaluation :
+Mise en situation professionnelle - Livrables
+Blocs de compétences
+RNCP00000BC01 - Concevoir et piloter un projet
+Modalités Liste de compétences d'évaluation
+Analyser les besoins d'un projet de conception d'un produit sans code, en recueillant les exigences techniques Mise en situation
+RNCP00000BC02 - Réaliser le développement
+Modalités Liste de compétences d'évaluation
+Concevoir une maquette du parcours utilisateur de la solution afin de valider les orientations`;
+    const x = extractReferentiel(fiche);
+    expect(x.competencies.map((c) => c.text)).toEqual(["Concevoir et piloter un projet", "Réaliser le développement"]); // « Blocs de compétences » seul n'est pas un bloc
+    expect(x.objectives.map((o) => o.text)).toEqual(["Analyser les besoins d'un projet de conception d'un produit sans code, en recueillant les exigences techniques", "Concevoir une maquette du parcours utilisateur de la solution"]);
+    expect(x.objectives.map((o) => o.under)).toEqual([0, 1]);
+  });
+});
+
 describe("G2-27 ajout au projet", () => {
   const sel = () => keepAll(extractReferentiel(SAMPLE));
 

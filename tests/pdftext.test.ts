@@ -93,6 +93,33 @@ describe("G2-27 texte d'un PDF reconstruit à partir des fragments positionnés"
     expect(paras.filter((x) => x === "COMPETENCES").length).toBe(1); // en-tête reporté sur la page 2 : le préfixe en capitales de la phrase d'origine de la page 1
   });
 
+  it("un en-tête ou un pied de page répété sur chaque page (titre, « Page 2 sur 3 ») est retiré", () => {
+    const pg = (n: number, body: string) => page(line("Référentiel fictif niveau 6", 50, 30), line(body, 50, 100), line(`Page ${n} sur 3`, 50, 800));
+    const t = layoutPdfText([pg(1, "Premier texte."), pg(2, "Deuxième texte."), pg(3, "Troisième texte.")]);
+    expect(t).toBe("Premier texte.\n\nDeuxième texte.\n\nTroisième texte.");
+  });
+
+  it("« A1.2 », « C2.1 », « Activité 3 » ou un bloc RNCP ouvrent toujours un paragraphe, même sans espace au-dessus", () => {
+    const t = layoutPdfText([page(line("Activité 1. Gestion administrative", 50, 100), line("A1.1 Veille juridique", 50, 100 + LH), line("C1.1 Mettre en oeuvre une veille", 50, 100 + 2 * LH))]);
+    expect(t.split("\n\n")).toEqual(["Activité 1. Gestion administrative", "A1.1 Veille juridique", "C1.1 Mettre en oeuvre une veille"]);
+  });
+
+  it("une ligne qui s'arrête bien avant le bord, suivie d'un verbe à l'infinitif, termine un paragraphe (compétences d'une même cellule)", () => {
+    const full = "Analyser les besoins du projet en recueillant les exigences du client et";
+    const t = layoutPdfText([page(line(full, 50, 100), line("des utilisateurs finaux", 50, 100 + LH), line("Évaluer les plateformes selon les besoins du projet en analysant", 50, 100 + 2 * LH), line("les fonctionnalités", 50, 100 + 3 * LH))]);
+    expect(t.split("\n\n")).toEqual([`${full} des utilisateurs finaux`, "Évaluer les plateformes selon les besoins du projet en analysant les fonctionnalités"]);
+  });
+
+  it("une cellule coupée par le changement de page est recollée à sa colonne (la suite commence par une minuscule)", () => {
+    const span = [[50, 320], [330, 600]] as const;
+    const cell = (y: number, ...t: string[]): PdfItem[] => t.map((str, i) => ({ str, x: span[i]![0], y, w: span[i]![1] - span[i]![0], h: H }));
+    const p1 = page(cell(100, "COMPETENCES", "CRITERES D'EVALUATION"), cell(130, "C1.1 Concevoir un atelier", "La participation est favorisee."), cell(160, "C1.2 Animer un groupe", "Le deroule est coherent avec les"));
+    const p2 = page(cell(100, "C1.3 Evaluer les acquis", "objectifs fixes par le commanditaire"), cell(130, "C1.4 Conseiller", "Le bilan est complet."), cell(160, "C1.5 Rediger", "Le document est clair."));
+    const paras = layoutPdfText([p1, p2]).split("\n\n");
+    expect(paras).toContain("Le deroule est coherent avec les objectifs fixes par le commanditaire");
+    expect(paras).not.toContain("objectifs fixes par le commanditaire");
+  });
+
   it("plusieurs pages : séparées par une ligne vide ; page vide ou sans texte : rien", () => {
     expect(layoutPdfText([page(line("Page un.", 50, 100)), page(line("Page deux.", 50, 100))])).toBe("Page un.\n\nPage deux.");
     expect(layoutPdfText([{ items: [] }, { items: [{ str: "  ", x: 1, y: 1, w: 3, h: 10 }] }])).toBe("");
