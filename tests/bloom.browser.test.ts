@@ -104,8 +104,9 @@ describe("G2-24 choix du verbe d'action (taxonomie de Bloom)", () => {
     await p.locator('.objcard[data-label="Distinguer faits et interprétations"] button.objhead').click();
     await p.locator('.objcard[data-label="Distinguer faits et interprétations"]').getByRole("button", { name: "Choisir un verbe (taxonomie de Bloom)" }).click();
     await dlg(p).waitFor();
-    expect(await dlg(p).locator("#bl-compl").inputValue()).toBe("faits et interprétations"); // verbe repris, complément prérempli
-    expect(await dlg(p).locator(".bl-step[aria-pressed=true]").textContent()).toContain("Analyser");
+    // la fenêtre se remplit juste après son ouverture : on attend la valeur au lieu de la lire à l'instant de l'ouverture
+    await expect.poll(() => dlg(p).locator("#bl-compl").inputValue()).toBe("faits et interprétations"); // verbe repris, complément prérempli
+    await expect.poll(async () => (await dlg(p).locator(".bl-step[aria-pressed=true]").textContent()) ?? "").toContain("Analyser");
     await dlg(p).getByRole("button", { name: "relier", exact: true }).click();
     await dlg(p).getByRole("button", { name: "Utiliser cet objectif" }).click();
     await expect.poll(async () => (await savedData(p, projectId(p))).entities.objectives.find((x: any) => x.id === o.id)?.label, { timeout: 8000 }).toBe("Relier faits et interprétations");
