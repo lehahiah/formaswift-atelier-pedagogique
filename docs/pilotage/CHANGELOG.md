@@ -3,6 +3,7 @@
 ## G2-31 versions adaptées à un groupe : 02/12/2026 (branche `g2/versions-groupe`)
 - « + Adapter pour un groupe » crée une version à partir de la référence (analyse des besoins en texte libre) ; la référence reste intacte.
 - Panneau « Adaptation au groupe » : durée comparée, niveau visé par objectif, écarts calculés (ordre, durées, activités, formats, lieux, évaluations, niveau) avec leur justification.
+- Parcours simplifié et guidé (consigne de la direction) : création en un clic, trois étapes qui se cochent, raisons proposées en un clic, facultatif replié.
 - Documents : mention « Version adaptée » partout ; section « Adaptations au groupe » dans le syllabus et le dossier concepteur. Duplication de variante réparée. Décision DEC-G2-025, rapport `reports/G2-31_RAPPORT.md`.
 
 ## G2-30 corrections rapides de l'audit utilisateur : 02/12/2026 (branche `g2/ergonomie-rapide`)

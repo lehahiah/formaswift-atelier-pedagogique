@@ -20,20 +20,53 @@ async function adaptExample(p: Page) {
   await openExample(p, "activites");
   await p.getByRole("button", { name: "+ Adapter pour un groupe" }).click();
   const dlg = p.locator("dialog.vdlg[open]");
-  await dlg.getByLabel("Nom de la version").fill("Groupe managers");
-  await dlg.getByLabel(/Analyse des besoins du groupe/).fill("Managers déjà formés à l'écoute : besoin de pratique.");
+  await dlg.getByLabel("Nom du groupe").fill("Groupe managers");
   await dlg.getByRole("button", { name: "Créer la version" }).click();
   await p.waitForSelector("section.adapt");
+  await panel(p).getByLabel("Besoins du groupe").pressSequentially("Managers déjà formés à l'écoute : besoin de pratique.");
 }
+const nextStep = (p: Page) => panel(p).locator(".astep.next .astep-h");
 
 describe("G2-31 versions adaptées dans l'application", () => {
+  it("créer une version en un clic : nom déjà proposé, puis guidage en trois étapes", async () => {
+    const p = await fresh(app);
+    await openExample(p, "activites");
+    expect(await p.locator(".vbar .vhint").textContent()).toContain("sans toucher à votre version de référence");
+    await p.getByRole("button", { name: "+ Adapter pour un groupe" }).click();
+    const dlg = p.locator("dialog.vdlg[open]");
+    expect(await dlg.getByLabel("Nom du groupe").inputValue()).toBe("Groupe 1");
+    expect(await dlg.locator("input, textarea, select").count()).toBe(1); // un seul champ : rien d'inutile à ce moment-là
+    await dlg.getByLabel("Nom du groupe").press("Enter");
+    await p.waitForSelector("section.adapt");
+    expect(await p.locator(".vbar").getByRole("button", { name: "Groupe 1" }).getAttribute("aria-pressed")).toBe("true");
+    expect(await nextStep(p).textContent()).toContain("Notez les besoins du groupe");
+    expect(await panel(p).locator(".astep").count()).toBe(3);
+    expect(await panel(p).locator("details[open]").count()).toBe(0); // le facultatif est replié
+  });
+
+  it("le guide avance : besoins notés, puis déroulé modifié, puis raison choisie en un clic", async () => {
+    const p = await fresh(app);
+    await adaptExample(p);
+    expect(await panel(p).getByLabel("Besoins du groupe").inputValue()).toBe("Managers déjà formés à l'écoute : besoin de pratique."); // la saisie n'est pas interrompue
+    await expect.poll(() => nextStep(p).textContent(), { timeout: 5000 }).toContain("Modifiez le déroulé");
+    await act(p, "Simulation guidée").getByLabel("Durée en minutes").fill("60");
+    await act(p, "Simulation guidée").getByLabel("Durée en minutes").press("Enter");
+    await expect.poll(() => nextStep(p).textContent(), { timeout: 5000 }).toContain("Dites pourquoi (0 sur 1)");
+    await panel(p).locator("ul.adiff li").first().getByRole("button", { name: "Besoin de pratique" }).click();
+    await expect.poll(() => panel(p).locator(".astep.next").count(), { timeout: 5000 }).toBe(0);
+    expect(await panel(p).locator(".astep.done").count()).toBe(3);
+    expect(await panel(p).locator("ul.adiff li").first().getByRole("textbox").inputValue()).toBe("Besoin de pratique");
+    await expect.poll(async () => Object.values((await saved(p)).entities.variants[1].justifications ?? {}), { timeout: 8000 }).toEqual(["Besoin de pratique"]);
+    expect((await saved(p)).entities.variants[1].needs).toBe("Managers déjà formés à l'écoute : besoin de pratique.");
+  });
+
   it("créer une version : la copie est choisie, le panneau d'adaptation s'affiche, aucun écart au départ", async () => {
     const p = await fresh(app);
     await adaptExample(p);
     expect(await p.locator(".vbar").getByRole("button", { name: "Groupe managers" }).getAttribute("aria-pressed")).toBe("true");
     expect(await p.locator(".vbar").getByRole("button", { name: "Référence" }).getAttribute("aria-pressed")).toBe("false");
     expect(await panel(p).locator("h3").textContent()).toBe("Adaptation au groupe : Groupe managers");
-    expect(await panel(p).textContent()).toContain("Écarts avec la référence (0)");
+    expect(await panel(p).textContent()).toContain("Les changements apparaîtront ici.");
     expect(await p.locator(".sc-act").count()).toBe(5);
     await expect.poll(async () => (await saved(p)).entities.variants.length, { timeout: 8000 }).toBe(2);
   });
@@ -45,9 +78,9 @@ describe("G2-31 versions adaptées dans l'application", () => {
     await d.fill("60"); await d.press("Enter");
     const item = panel(p).locator("ul.adiff li").first();
     await expect.poll(() => txt(item), { timeout: 5000 }).toContain("« Simulation guidée » : 30 min → 60 min (+30 min)");
-    expect(await panel(p).locator(".adur").textContent()).toContain("écart : +30 min");
-    await item.getByLabel(/Pourquoi/).fill("Le groupe a besoin de plus de pratique.");
-    await item.getByLabel(/Pourquoi/).blur();
+    expect(await panel(p).locator(".adur").textContent()).toContain("(référence 2 h 00, écart +30 min)");
+    await item.getByRole("textbox").fill("Le groupe a besoin de plus de pratique.");
+    await item.getByRole("textbox").blur();
     await expect.poll(async () => Object.values((await saved(p)).entities.variants[1].justifications ?? {}), { timeout: 8000 }).toEqual(["Le groupe a besoin de plus de pratique."]);
     const data = await saved(p);
     const refSeq = new Set(data.entities.sequences.filter((s: { variantId: string }) => s.variantId === data.entities.variants[0].id).map((s: { id: string }) => s.id));
@@ -63,7 +96,7 @@ describe("G2-31 versions adaptées dans l'application", () => {
     await adaptExample(p);
     await panel(p).locator("details.alv summary").click();
     const row = panel(p).locator(".alv-row", { hasText: "Distinguer faits et interprétations" });
-    await row.getByLabel("Pour ce groupe").selectOption("5");
+    await row.getByLabel("Niveau pour ce groupe").selectOption("5");
     await expect.poll(() => txt(panel(p).locator("ul.adiff")), { timeout: 5000 }).toContain("niveau visé 4 · Analyser → 5 · Évaluer");
   });
 
@@ -97,6 +130,7 @@ describe("G2-31 versions adaptées dans l'application", () => {
   it("supprimer la version ramène à la référence ; « Annuler » la fait revenir", async () => {
     const p = await fresh(app);
     await adaptExample(p);
+    await panel(p).locator("details.amanage summary").click();
     await panel(p).getByRole("button", { name: "Supprimer cette version" }).click();
     await p.locator("dialog[open]").getByRole("button", { name: "Supprimer la version" }).click();
     expect(await panel(p).count()).toBe(0);
