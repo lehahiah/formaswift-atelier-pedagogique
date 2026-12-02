@@ -1,4 +1,4 @@
-import { documentBlocks, establishedByText, isDossier, DOSSIER_LABEL, type AnyDocKind, type Organization, type ProjectData } from "../../domain";
+import { documentBlocks, establishedByText, isDossier, DOSSIER_LABEL, type AdaptationInfo, type AnyDocKind, type Organization, type ProjectData } from "../../domain";
 import { renderSvg } from "../../domain/mindmap/svg";
 import { downloadBlob, safeFilename } from "./home";
 
@@ -37,7 +37,7 @@ export async function mapPng(data: ProjectData, regular?: Uint8Array): Promise<{
  * Produit le fichier Word du programme, du syllabus ou du dossier de conception et le télécharge. La bibliothèque de document est chargée à la demande (chunk séparé).
  * Polices Manrope et logo : repris de l'application ; s'ils manquent, le document se produit quand même (police de repli).
  */
-export async function exportProgrammeWord(data: ProjectData, org: Organization, kind: AnyDocKind, draft: boolean): Promise<string> {
+export async function exportProgrammeWord(data: ProjectData, org: Organization, kind: AnyDocKind, draft: boolean, adaptation?: AdaptationInfo): Promise<string> {
   const [{ buildProgrammeDocx }, regular, bold, logo, cover] = await Promise.all([
     import("../../exports/programmeDocx"), bytes("/fonts/Manrope-Regular.ttf"), bytes("/fonts/Manrope-Bold.ttf"), bytes("/logo-formaswift.png"), bytes("/charte/a4_couverture_pedagogie_fond.png"),
   ]);
@@ -45,12 +45,12 @@ export async function exportProgrammeWord(data: ProjectData, org: Organization, 
   const date = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).toUpperCase();
   const updated = data.project.offer?.updatedOn;
   const dateLine = dossier ? `${DOSSIER_LABEL[kind].toUpperCase()}  |  ${date}` : updated ? `MIS À JOUR LE ${new Date(updated).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).toUpperCase()}` : date;
-  const coverMeta = [`${dateLine}${draft ? "  |  BROUILLON" : ""}`, ...(establishedByText(org) ? [`Établi par : ${establishedByText(org)}`] : []), ...(data.project.audience ? [`Public : ${data.project.audience}`] : [])];
+  const coverMeta = [`${dateLine}${draft ? "  |  BROUILLON" : ""}`, ...(establishedByText(org) ? [`Établi par : ${establishedByText(org)}`] : []), ...(adaptation ? [`Version adaptée : ${adaptation.version}`] : []), ...(data.project.audience ? [`Public : ${data.project.audience}`] : [])];
   const map = dossier ? await mapPng(data, regular) : undefined;
-  const out = await buildProgrammeDocx(documentBlocks(data, org, kind), {
+  const out = await buildProgrammeDocx(documentBlocks(data, org, kind, undefined, adaptation), {
     kind, title: data.project.title, draft, coverMeta, ...(establishedByText(org) ? { establishedBy: establishedByText(org) } : {}), ...(map ? { map } : {}), ...(logo ? { logo } : {}), ...(cover ? { cover } : {}), ...(regular && bold ? { fonts: { regular, bold } } : {}),
   });
-  const name = safeFilename(`${data.project.title} ${dossier ? `dossier de conception ${kind}` : kind === "programme" ? "programme" : "syllabus"}${draft ? " brouillon" : ""}`, "docx");
+  const name = safeFilename(`${data.project.title}${adaptation ? ` ${adaptation.version}` : ""} ${dossier ? `dossier de conception ${kind}` : kind === "programme" ? "programme" : "syllabus"}${draft ? " brouillon" : ""}`, "docx");
   downloadBlob(new Blob([out as BlobPart], { type: MIME }), name);
   return name;
 }

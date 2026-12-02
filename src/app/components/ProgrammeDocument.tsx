@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { documentBlocks, type AnyDocKind, type Block, type DocKind, type Inline, type Organization, type ProjectData } from "../../domain";
+import { documentBlocks, type AdaptationInfo, type AnyDocKind, type Block, type DocKind, type Inline, type Organization, type ProjectData } from "../../domain";
 
 export type { DocKind };
 
@@ -7,8 +7,8 @@ export type { DocKind };
  * Le document tel qu'il est produit : programme de formation (information du public) ou syllabus (document pédagogique).
  * Il affiche le modèle `programmeBlocks`, le même que celui de l'export Word. Chaque mention absente est un encadré « À compléter » cliquable.
  */
-export function ProgrammeDocument({ data, org, kind, onGap }: { data: ProjectData; org: Organization; kind: AnyDocKind; onGap?: (field: string) => void }) {
-  const blocks = documentBlocks(data, org, kind);
+export function ProgrammeDocument({ data, org, kind, onGap, adaptation }: { data: ProjectData; org: Organization; kind: AnyDocKind; onGap?: (field: string) => void; adaptation?: AdaptationInfo | undefined }) {
+  const blocks = documentBlocks(data, org, kind, undefined, adaptation);
   const inline = (xs: Inline[]) => xs.map((x, i) => {
     if (x.t === "text") return <Fragment key={i}>{x.bold ? <strong>{x.text}</strong> : x.text}</Fragment>;
     if (x.t === "br") return <br key={i} />;

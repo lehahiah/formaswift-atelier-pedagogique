@@ -26,6 +26,7 @@ Les originaux de la phase G0 restent **sur le Drive** (voir `references/SOURCES.
 - La carte mentale est un outil actif de granularisation, jamais une simple illustration. Le modèle métier n'est pas enfermé dans celui d'une bibliothèque graphique.
 - Relations plusieurs-à-plusieurs entre compétences, objectifs, grains, activités, ressources et évaluations. Pas de correspondance rigide compétence / grain / séquence.
 - Mode guidé et mode libre sur les mêmes données. L'utilisateur garde la maîtrise ; conseils explicables, modifiables, non bloquants.
+- **Faciliter le parcours, guider, ne pas compliquer** (direction, 02/12) : chaque fonction se fait en un minimum d'étapes ; on ne demande rien deux fois ni rien d'inutile à ce moment-là ; valeurs proposées par défaut et suggestions cliquables plutôt que champs vides ; le facultatif est replié ; l'écran dit toujours quelle est la prochaine étape. Toute nouvelle fonction est relue avec cette grille avant d'être livrée.
 - Calculs sur les **occurrences planifiées** : jamais d'addition naïve des grains, alternatives ou évaluations intégrées. Durée inconnue : `null`, jamais zéro implicite, total signalé partiel.
 - Accessibilité dès la conception : clavier, focus visible, alternative textuelle équivalente à la carte, pas de couleur seule, pas de glisser-déposer obligatoire. Aucune revendication de conformité (WCAG, PDF/UA, RGAA) sans audit.
 - Exports Word et PDF réels, issus d'un **instantané commun** (`buildSnapshot`). JSON réimportable, import atomique.

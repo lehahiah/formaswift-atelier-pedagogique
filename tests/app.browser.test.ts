@@ -136,7 +136,7 @@ describe("G2-03 créer, ouvrir, enregistrer (F01)", () => {
     }
     await page.reload(); await page.waitForSelector("h1");
     expect(await page.textContent("main")).toContain("Aucune sauvegarde externe");
-    await goSpace(page, "export"); await download(page, () => page.getByRole("button", { name: "Exporter en JSON" }).click());
+    await goSpace(page, "export"); await download(page, () => page.getByRole("button", { name: "Télécharger une sauvegarde" }).click());
     await page.waitForFunction(() => !document.body.textContent?.includes("Aucune sauvegarde externe"));
   });
 
@@ -152,7 +152,7 @@ describe("G2-03 créer, ouvrir, enregistrer (F01)", () => {
     await page.getByRole("button", { name: /Ouvrir l'exemple/ }).click();
     await page.waitForURL(/\/projet\/\?id=/); await page.waitForSelector("dl.sum");
     const dd = await page.$$eval("dl.sum dd", (d) => d.map((x) => x.textContent));
-    expect(dd).toEqual(["4", "3", "5", "2", "1", "2 h 00"]);
+    expect(dd).toEqual(["4", "3", "5", "2", "2 h 00"]); // « Variantes » n'est affiché que s'il y en a plusieurs (audit du 02/12)
     expect(await page.textContent("h1")).toBe("Exemple : Gérer un désaccord professionnel");
     const first = projectId(page);
     await page.goto(base + "/"); await page.getByRole("button", { name: /Ouvrir l'exemple/ }).click();
@@ -183,7 +183,7 @@ describe("G2-03 export, import et refus (T08)", () => {
     let name = "";
     await goSpace(page, "export");
     const text = await (async () => {
-      const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exporter en JSON" }).click()]);
+      const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Télécharger une sauvegarde" }).click()]);
       name = dl.suggestedFilename();
       return readFileSync((await dl.path())!, "utf8");
     })();
@@ -208,7 +208,7 @@ describe("G2-03 export, import et refus (T08)", () => {
     const { page } = await fresh();
     await create(page, "Projet à protéger");
     const id = projectId(page);
-    await goSpace(page, "export"); const text = await download(page, () => page.getByRole("button", { name: "Exporter en JSON" }).click());
+    await goSpace(page, "export"); const text = await download(page, () => page.getByRole("button", { name: "Télécharger une sauvegarde" }).click());
     const before = await rawRecord(page, id);
     await page.goto(base + "/"); await page.waitForSelector(".proj");
 
@@ -244,7 +244,7 @@ describe("G2-03 export, import et refus (T08)", () => {
     const { page } = await fresh();
     await create(page, "Original");
     const id = projectId(page);
-    await goSpace(page, "export"); const text = await download(page, () => page.getByRole("button", { name: "Exporter en JSON" }).click());
+    await goSpace(page, "export"); const text = await download(page, () => page.getByRole("button", { name: "Télécharger une sauvegarde" }).click());
     await page.goto(base + "/"); await page.waitForSelector(".proj");
     await upload(page, text);
     await page.waitForSelector("dialog[open]");

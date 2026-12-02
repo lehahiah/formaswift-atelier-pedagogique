@@ -131,7 +131,7 @@ export default function Home() {
         <p className="pillnote"><span className="dot" aria-hidden="true" />Vos projets restent dans ce navigateur : rien n'est envoyé nulle part</p>
         <h1>Quelle <mark>formation</mark> concevons-nous ?</h1>
         <div className="bar" aria-hidden="true" />
-        <p className="lead">Concevez une formation en construisant la vôtre : situation professionnelle, compétences, objectifs. Exportez vos projets régulièrement en JSON.</p>
+        <p className="lead">Concevez une formation en construisant la vôtre : situation professionnelle, compétences, objectifs. Téléchargez régulièrement une sauvegarde de vos projets.</p>
       </header>
 
       <div role="status" aria-live="polite">
@@ -143,7 +143,7 @@ export default function Home() {
             <span className="meta">Possible tant que cette page reste ouverte.</span>
           </p>
         )}
-        {!storageOk && <p className="notice">Le stockage local de ce navigateur est indisponible (navigation privée ou données bloquées). Vous pouvez ouvrir un fichier JSON, mais rien ne sera conservé.</p>}
+        {!storageOk && <p className="notice">Le stockage local de ce navigateur est indisponible (navigation privée ou données bloquées). Vous pouvez ouvrir une sauvegarde, mais rien ne sera conservé.</p>}
       </div>
 
       {errors && (
@@ -189,7 +189,7 @@ export default function Home() {
             <span><b>Ouvrir l'exemple « Gérer un désaccord professionnel »</b><span className="sub">Un projet complet : carte, objectifs, activités</span></span>
           </button>
         </div>
-        <label className="f">Importer un fichier JSON exporté depuis l'atelier
+        <label className="f">Ouvrir une sauvegarde (fichier téléchargé depuis l'atelier)
           <input ref={fileRef} type="file" accept="application/json,.json" onChange={(e) => void onFile(e.target.files?.[0])} />
           <span className="hint">Le fichier est contrôlé en entier avant toute écriture : s'il est invalide ou altéré, vos projets restent intacts.</span>
         </label>
@@ -203,7 +203,7 @@ export default function Home() {
       <section className="card" aria-labelledby="h-reprendre">
         <h2 id="h-reprendre">Reprendre un projet</h2>
         {items === null ? <p className="meta">Chargement de vos projets.</p> : items.length === 0 ? (
-          <p className="meta">Aucun projet pour l'instant. Créez-en un ci-dessous, ouvrez l'exemple ou importez un fichier JSON.</p>
+          <p className="meta">Aucun projet pour l'instant. Créez-en un ci-dessous, ouvrez l'exemple ou ouvrez une sauvegarde.</p>
         ) : (
           <ul className="plain">
             {items.map((it) => (
@@ -213,7 +213,7 @@ export default function Home() {
                 <div className="row">
                   <button type="button" onClick={() => open(it.id)}>Ouvrir</button>
                   <button type="button" className="secondary" onClick={() => void onDuplicate(it)}>Dupliquer</button>
-                  <button type="button" className="secondary" onClick={() => void onExport(it)}>Exporter en JSON</button>
+                  <button type="button" className="secondary" onClick={() => void onExport(it)}>Télécharger une sauvegarde</button>
                   <button type="button" className="secondary" onClick={() => setToDelete(it)}>Supprimer</button>
                 </div>
               </li>
@@ -230,7 +230,7 @@ export default function Home() {
         open={toDelete !== null} title="Supprimer ce projet ?" onCancel={() => setToDelete(null)}
         actions={[{ label: "Supprimer", onClick: () => void confirmDelete() }, { label: "Annuler", secondary: true, onClick: () => setToDelete(null) }]}
       >
-        <p>« {toDelete?.title} » et ses {toDelete?.revisions} révision(s) locale(s) seront supprimés de ce navigateur. Un export JSON que vous auriez fait n'est pas concerné. Vous pourrez annuler tant que cette page reste ouverte.</p>
+        <p>« {toDelete?.title} » et ses {toDelete?.revisions} révision(s) locale(s) seront supprimés de ce navigateur. Une sauvegarde que vous auriez téléchargée n'est pas concernée. Vous pourrez annuler tant que cette page reste ouverte.</p>
       </ConfirmDialog>
 
       <ConfirmDialog

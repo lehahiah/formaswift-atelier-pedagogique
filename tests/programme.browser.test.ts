@@ -101,7 +101,7 @@ describe("G2-22 programme de formation et syllabus", () => {
     await goSpace(p, "export");
     expect(await stateOf(p, "Contacts")).toBe("Présent");
     expect(await p.locator(".paper").textContent()).toContain("Relations stagiaires : 04 00 00 00 00 (fictif)");
-    const json = await download(p, () => p.getByRole("button", { name: "Exporter en JSON" }).click());
+    const json = await download(p, () => p.getByRole("button", { name: "Télécharger une sauvegarde" }).click());
     expect(json).not.toContain("Relations stagiaires");
   });
 
