@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutPdfText, type PdfItem } from "../src/domain/index.ts";
+import { layoutPdfText, type PdfItem } from "../src/domain/pdftext.ts";
 
 const H = 10, LH = 12;
 /** Une ligne de texte à (x, y) : un fragment par mot, avec des largeurs réalistes. */

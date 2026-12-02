@@ -9,6 +9,7 @@ import { buildSnapshot, formatMinutes, compactList, type Audience } from "./snap
 import { buildView, flatten } from "./mindmap/model.ts";
 import { renderSvg } from "./mindmap/svg.ts";
 import { ACTIVITY_FORMAT_LABELS } from "./scenario.ts";
+import { objectiveLevel, smartSummary } from "./objectiveDetails.ts";
 import { COPYRIGHT, establishedBy, programmeBlocks, type Block, type DocKind, type Inline } from "./programme.ts";
 import type { Organization } from "./mentions.ts";
 
@@ -58,8 +59,24 @@ export function dossierBlocks(data: ProjectData, audience: Audience, generatedAt
 
   B.push({ t: "h", text: apprenant ? "Ce que vous saurez faire" : "Compétences et objectifs" });
   if (s.objectives.length === 0) B.push({ t: "p", inline: [T(MISSING)] });
-  else if (apprenant) B.push({ t: "ul", items: s.objectives.map((o) => ({ depth: 0, inline: [T(o.label)] })) });
-  else B.push({ t: "table", headers: ["Objectif", "Compétence", "Activités liées"], rows: s.objectives.map((o) => [[T(o.label)], cell(o.competencies), cell(compactList(o.activities))]) });
+  else if (apprenant) B.push({ t: "ul", items: s.objectives.map((o) => {
+    // version apprenant : une phrase lisible, avec les conditions et « comment saurez-vous que c'est acquis ? » quand ils sont écrits (G2-25)
+    const full = data.entities.objectives.find((x) => x.id === o.id);
+    return { depth: 0, inline: [T(o.label, true),
+      ...(full?.conditions ? [{ t: "br" } as Inline, T(`Dans quelles conditions : ${full.conditions}`)] : []),
+      ...(full?.successCriterion ? [{ t: "br" } as Inline, T(`Comment saurez-vous que c'est acquis ? ${full.successCriterion}`)] : [])] };
+  }) });
+  else B.push({ t: "table", headers: ["Objectif", "Conditions et critère de réussite", "Niveau", "SMART", "Activités liées"], rows: s.objectives.map((o) => {
+    const full = data.entities.objectives.find((x) => x.id === o.id)!;
+    const lv = objectiveLevel(full), sm = smartSummary(full);
+    return [
+      [T(o.label), ...(o.competencies.length ? [{ t: "br" } as Inline, T(`Compétence : ${o.competencies.join(", ")}`)] : [])],
+      [T("Conditions : ", true), T(full.conditions ?? MISSING), { t: "br" }, T("Critère : ", true), T(full.successCriterion ?? MISSING)],
+      [T(lv ? `${lv.level} · ${lv.name}` : MISSING)],
+      [T(`${sm.checked} sur 5${sm.missing.length ? ` (à revoir : ${sm.missing.join(", ")})` : ""}`)],
+      cell(compactList(o.activities)),
+    ];
+  }) });
 
   B.push({ t: "h", text: "Carte des compétences" });
   if (tree.length > 0) {

@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { readPdfText } from "../lib/pdf";
-import { extractReferentiel, importReferentiel, keepAll, MAX_REFERENTIEL_CHARS, type ProjectData, type Selection } from "../../domain";
+import type { ProjectData } from "../../domain";
+import { extractReferentiel, importReferentiel, keepAll, MAX_REFERENTIEL_CHARS, type Selection } from "../../domain/referentiel";
 
 type Group = "competencies" | "objectives" | "criteria";
 const GROUPS: { k: Group; title: string }[] = [

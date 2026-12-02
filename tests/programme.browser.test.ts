@@ -126,7 +126,7 @@ describe("G2-22 programme de formation et syllabus", () => {
     expect(doc).toContain("Plan développé");
     expect(doc).toContain("Alignement objectifs, activités, évaluations");
     expect(doc).toContain("Classe les faits sans attribuer d’intention");
-    expect(await p.locator(".paper table").count()).toBe(2);
+    expect(await p.locator(".paper table").count()).toBe(3); // objectifs (G2-25), plan développé, alignement
   });
 
   it("PDF : seul le document est imprimé, avec le copyright en pied de chaque page et les mentions manquantes en « À compléter » pour un brouillon", async () => {
@@ -214,7 +214,7 @@ describe("G2-18 export Word depuis l'application", () => {
     expect(name).toContain("syllabus brouillon");
     const t = unzipText(file, "word/document.xml");
     expect(t).toContain("Marche 4 · Analyser"); expect(t).toContain("Plan développé"); expect(t).toContain("Alignement objectifs, activités, évaluations");
-    expect((execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8" }).match(/<w:tbl>/g) ?? []).length).toBe(2);
+    expect((execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8" }).match(/<w:tbl>/g) ?? []).length).toBe(3); // objectifs (G2-25), plan développé, alignement
   });
 });
 

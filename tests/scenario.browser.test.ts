@@ -49,7 +49,7 @@ describe("G2-22 suite : éditeur du déroulé (espace Activités)", () => {
     expect(doc).toContain("mises en situation (65 min)");
     expect(doc).toContain("apports théoriques (10 min)");
     await p.getByRole("tab", { name: /Syllabus/ }).click();
-    expect(await p.locator(".paper table").first().textContent()).toContain("Mise en situation");
+    expect(await p.locator(".paper table", { hasText: "Format" }).first().textContent()).toContain("Mise en situation"); // tableau du plan développé (le premier est celui des objectifs depuis G2-25)
   });
 
   it("ajouter une activité : saisie du titre prête, aucune donnée inventée, objectif à relier, enregistrée", async () => {
