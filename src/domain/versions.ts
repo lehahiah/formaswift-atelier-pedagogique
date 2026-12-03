@@ -9,7 +9,7 @@ import type { ProjectData } from "./schema.ts";
 import { duplicateVariant } from "./variants.ts";
 import { variantActivities } from "./compute.ts";
 import { objectiveLevel } from "./objectiveDetails.ts";
-import { BLOOM_LEVELS } from "./bloom.ts";
+import { BLOOM_STEPS } from "./bloom.ts";
 import type { OpResult } from "./objectives.ts";
 
 export const referenceId = (d: ProjectData): string => d.entities.variants[0]!.id;
@@ -169,7 +169,7 @@ export function versionDiff(d: ProjectData, vid: string): VersionDiff[] {
     const lv = v.objectiveLevels?.[o.id];
     if (!lv) continue;
     const base = objectiveLevel(o);
-    if (base?.level !== lv) push(`lvl:${o.id}`, "niveau", `« ${o.label} » : niveau visé ${base ? `${base.level} · ${base.name}` : "non défini"} → ${lv} · ${BLOOM_LEVELS[lv - 1]!.name}`);
+    if (base?.level !== lv) push(`lvl:${o.id}`, "niveau", `« ${o.label} » : niveau visé ${base ? `${base.level} · ${base.name}` : "non défini"} → ${lv} · ${BLOOM_STEPS[lv - 1]!.name}`);
   }
   return out;
 }

@@ -8,7 +8,7 @@ import type { ProjectData } from "./schema.ts";
 import { addNode, type OpResult } from "./mindmap/model.ts";
 import { addObjective } from "./objectives.ts";
 import { addAssessment, addCriterion, setAssessmentObjective } from "./scenario.ts";
-import { BLOOM_LEVELS, findVerb } from "./bloom.ts";
+import { BLOOM_STEPS, findVerb } from "./bloom.ts";
 import { NON_OBSERVABLE_VERBS } from "./objectives.ts";
 
 export const MAX_REFERENTIEL_CHARS = 60000;
@@ -91,7 +91,7 @@ export function extractReferentiel(text: string): Extraction {
     seen.o.add(label.toLowerCase());
     const v = findVerb(verb);
     if (/:\s*$/.test(label0.split(PURPOSE)[0]!)) openList = out.objectives.length;
-    out.objectives.push({ text: label, source: clip(source), under, level: v ? `Marche ${v.level} · ${BLOOM_LEVELS[v.level - 1]!.name}` : warn ? "Verbe peu observable" : "Verbe absent de la liste de Bloom", ...(warn ? { warn } : {}) });
+    out.objectives.push({ text: label, source: clip(source), under, level: v ? `Marche ${v.level} · ${BLOOM_STEPS[v.level - 1]!.name}` : warn ? "Verbe peu observable" : "Verbe absent de la liste de Bloom", ...(warn ? { warn } : {}) });
   };
   /** Élément d'une rubrique « compétences attestées » : un verbe d'action en tête, la finalité (« afin de … ») est écartée de l'objectif. */
   const addSec = (raw: string, source: string) => {

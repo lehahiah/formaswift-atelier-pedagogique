@@ -1,5 +1,9 @@
 # Journal
 
+## G2-35 noyau allégé, test instable corrigé : 03/12/2026 (branche `g2/noyau-allege`)
+- Textes d'aide de la taxonomie de Bloom sortis du noyau (`bloomGuide.ts`) : noyau à 36,5 Ko gzip au lieu de 39,4 ; garde de poids renforcée.
+- Accueil : après un import ou une duplication, la liste des projets est à jour avant le message (cause d'un test instable). Rapport `reports/G2-35_RAPPORT.md`.
+
 ## G2-34 modalités d'évaluation selon le niveau visé : 03/12/2026 (branche `g2/modalites-evaluation`)
 - Sous chaque évaluation : modalités proposées selon le niveau de Bloom des objectifs jugés, plusieurs choix en un clic, modalité libre.
 - Conseil non bloquant quand la modalité reste sous le niveau (Remplacer, Ajouter, Garder) ; écart rappelé dans les Contrôles.
