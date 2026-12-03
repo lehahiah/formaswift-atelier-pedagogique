@@ -61,6 +61,8 @@ describe("G2-02 : le code de production n'embarque jamais Zod complet", () => {
       out[name] = { entree: entry, octetsMinifies: m.bytes, octetsGzip: m.gzip, modulesZodClassique: m.zodClassic.length };
       expect(m.zodClassic, `${name} embarque Zod complet`).toEqual([]);
       if (!name.startsWith("exports")) expect(m.gzip, `${name} dépasse le plafond (100 Ko gzip)`).toBeLessThan(100 * 1024);
+      // G2-35 : les textes d'aide de Bloom restent hors du noyau (chargés par la fenêtre de choix du verbe)
+      if (entry === "src/domain/index.ts") expect(m.inputs.filter((i) => i.endsWith("bloomGuide.ts")), "le noyau embarque les textes d'aide de Bloom").toEqual([]);
     }
     writeFileSync(join(ROOT, "reports/g2-02-bundles.json"), JSON.stringify(out, null, 2) + "\n");
     // le noyau doit rester très léger : c'est la preuve que le schéma complet ne revient pas par un import indirect

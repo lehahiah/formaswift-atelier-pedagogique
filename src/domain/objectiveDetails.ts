@@ -6,7 +6,7 @@
  */
 import type { ProjectData } from "./schema.ts";
 import type { Objective } from "./schema.ts";
-import { bloomLevelOf, BLOOM_LEVELS } from "./bloom.ts";
+import { bloomLevelOf, BLOOM_STEPS } from "./bloom.ts";
 import { computeDuration } from "./compute.ts";
 import { addAssessment, addCriterion, setAssessmentObjective } from "./scenario.ts";
 import type { OpResult } from "./objectives.ts";
@@ -47,7 +47,7 @@ export function updateObjectiveDetails(d: ProjectData, id: string, patch: Object
 
 /** Niveau de Bloom de l'objectif : celui choisi par le concepteur, sinon celui du verbe s'il est dans la liste, sinon null. */
 export function objectiveLevel(o: Objective): { level: number; name: string; chosen: boolean } | null {
-  if (o.bloomLevel) return { level: o.bloomLevel, name: BLOOM_LEVELS[o.bloomLevel - 1]!.name, chosen: true };
+  if (o.bloomLevel) return { level: o.bloomLevel, name: BLOOM_STEPS[o.bloomLevel - 1]!.name, chosen: true };
   const b = bloomLevelOf(o.label);
   return b ? { level: b.level, name: b.name, chosen: false } : null;
 }

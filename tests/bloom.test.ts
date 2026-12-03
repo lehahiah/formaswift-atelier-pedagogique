@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BLOOM_LEVELS, adviseObjective, bloomLevelOf, composeObjective, findVerb, isObservableVerb, splitObjective } from "../src/domain/index.ts";
+import { BLOOM_STEPS, adviseObjective, bloomLevelOf, composeObjective, findVerb, isObservableVerb, splitObjective } from "../src/domain/index.ts";
+import { BLOOM_LEVELS, verbGuide } from "../src/domain/bloomGuide.ts";
 
 describe("G2-24 taxonomie de Bloom : données et règles", () => {
   it("six marches numérotées de 1 à 6, chacune avec des verbes, une définition, une preuve observable et une hésitation", () => {
@@ -59,3 +60,13 @@ describe("G2-24 taxonomie de Bloom : données et règles", () => {
     }
   });
 });
+
+describe("G2-35 noyau allégé : marches et verbes dans le noyau, textes d'aide à part", () => {
+  it("les marches de l'aide reprennent exactement celles du noyau, et chaque verbe y a son sens et son exemple", () => {
+    expect(BLOOM_LEVELS.map((l) => [l.level, l.name, l.verbs.map((v) => v.verb)])).toEqual(BLOOM_STEPS.map((s) => [s.level, s.name, [...s.verbs]]));
+    expect(verbGuide("Distinguer")).toMatchObject({ verb: "distinguer", level: 4 });
+    expect(verbGuide("distinguer")!.gloss.length).toBeGreaterThan(10);
+    expect(verbGuide("négocier")).toBeNull();
+  });
+});
+

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BLOOM_LEVELS, SMART_HINTS, composeObjective, findVerb, isObservableVerb, splitObjective } from "../../domain";
+import { composeObjective, findVerb, isObservableVerb, splitObjective } from "../../domain";
+import { BLOOM_LEVELS, SMART_HINTS, verbGuide } from "../../domain/bloomGuide";
 import { burst } from "../lib/fx";
 
 /**
@@ -34,7 +35,7 @@ export function BloomPicker({ open, initialLabel, onUse, onClose }: { open: bool
   }, [open, initialLabel]);
 
   const lv = BLOOM_LEVELS[level - 1]!;
-  const entry = verb ? findVerb(verb) : null;
+  const entry = verb ? verbGuide(verb) : null;
   const observable = verb ? isObservableVerb(verb) : false;
   const label = verb ? composeObjective(verb, complement) : "";
   const canUse = Boolean(verb && observable && complement.trim());

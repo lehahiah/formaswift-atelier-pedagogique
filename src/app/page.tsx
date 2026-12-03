@@ -97,8 +97,8 @@ export default function Home() {
     const s = await saveProject(d);
     if (!s.ok) { setMsg({ kind: "notice", text: `Enregistrement impossible : ${s.message}` }); return; }
     noteSaveSafe(d.project.id);
+    await refresh(); // la liste d'abord : le message n'annonce jamais un projet encore absent de la liste
     setMsg({ kind: "ok", text: `Projet « ${d.project.title} » importé${migrated ? ` (fichier de la version ${migrated}, converti sans perte)` : ""}.` });
-    await refresh();
   }
 
   async function onDuplicate(it: Item) {
@@ -107,8 +107,8 @@ export default function Home() {
     const copy = duplicateProject(r.data, { title: `${r.data.project.title} (copie)` });
     const s = await saveProject(copy);
     if (!s.ok) { setMsg({ kind: "notice", text: `Duplication impossible : ${s.message}` }); return; }
-    setMsg({ kind: "ok", text: `Copie créée : « ${copy.project.title} ».` });
     await refresh();
+    setMsg({ kind: "ok", text: `Copie créée : « ${copy.project.title} ».` });
   }
 
   async function onExport(it: Item) {

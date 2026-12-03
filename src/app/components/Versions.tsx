@@ -4,7 +4,7 @@ import {
   createVersion, deleteVersion, objectiveLevel, referenceId, renameVersion, setVersionJustification, setVersionNeeds, setVersionObjectiveLevel, versionDiff, versionDurations,
   type OpResult, type ProjectData,
 } from "../../domain";
-import { BLOOM_LEVELS } from "../../domain/bloom";
+import { BLOOM_STEPS } from "../../domain/bloom";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 const hm = (m: number) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
@@ -121,7 +121,7 @@ export function AdaptationPanel({ data, vid, onChange, onDeleted }: {
                       <label className="alv-sel">Niveau pour ce groupe
                         <select value={cur ?? ""} onChange={(e) => apply(setVersionObjectiveLevel(data, vid, o.id, e.target.value ? Number(e.target.value) : null))}>
                           <option value="">Comme la référence{base ? ` (${base.level} · ${base.name})` : ""}</option>
-                          {BLOOM_LEVELS.map((b, i) => <option key={b.name} value={i + 1}>{i + 1} · {b.name}</option>)}
+                          {BLOOM_STEPS.map((b, i) => <option key={b.name} value={i + 1}>{i + 1} · {b.name}</option>)}
                         </select>
                       </label>
                     </li>
