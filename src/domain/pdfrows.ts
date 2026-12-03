@@ -71,32 +71,78 @@ function mergeWrappedRows(lines: { y: number; h: number; cells: Cell[] }[]): { y
   return out.map((l) => ({ ...l, cells: l.cells.filter((c, n, a) => c.text || a.slice(n + 1).some((d) => d.text)) }));
 }
 
+/**
+ * Mise en page sur deux colonnes (plaquette : programme à gauche, informations pratiques à droite) : une gouttière verticale où
+ * commence, ligne après ligne, la seconde colonne. On la reconnaît sur au moins 8 lignes et un quart de la page, dans le tiers central ;
+ * ce n'est pas une colonne de page si les lignes ont souvent trois cellules ou plus, ou des durées (c'est alors un tableau),
+ * ou si du texte la traverse souvent (paragraphes sur toute la largeur). Renvoie l'abscisse et l'étendue verticale de la gouttière.
+ */
+const DUR_CELL = /^\(?\s*(?:\d{1,3}(?:[.,]\d{1,2})?\s*(?:h|heures?)(?:\s*\d{2})?|\d{1,3}\s*(?:min(?:utes?)?|mn))\s*\)?$/i;
+function pageGutter(p: PdfPage, items: PdfItem[]): { x: number; top: number; bottom: number } | null {
+  const W = p.width;
+  if (!W) return null;
+  const rs = rows(items).map((r) => ({ r, cells: lineCells(r) }));
+  if (rs.length < 8) return null;
+  const bins = new Map<number, Set<number>>();
+  rs.forEach(({ cells }, i) => cells.forEach((c, k) => {
+    if (c.x > W * 0.3 && c.x < W * 0.8) {
+      const b = Math.round(c.x / 8);
+      for (const bb of [b - 1, b, b + 1]) { if (!bins.has(bb)) bins.set(bb, new Set()); bins.get(bb)!.add(i); }
+    }
+  }));
+  let best: [number, Set<number>] | null = null;
+  for (const e of bins) if (!best || e[1].size > best[1].size) best = e;
+  if (!best || best[1].size < 8 || best[1].size < rs.length * 0.25) return null;
+  const members = [...best[1]];
+  const xs = members.flatMap((i) => rs[i]!.cells.filter((c) => Math.abs(c.x / 8 - best![0]) <= 1.5).map((c) => c.x));
+  const x = Math.min(...xs);
+  const top = Math.min(...members.map((i) => rs[i]!.r.y)), bottom = Math.max(...members.map((i) => rs[i]!.r.y));
+  const inside = rs.filter(({ r }) => r.y >= top && r.y <= bottom);
+  if (members.filter((i) => rs[i]!.cells.length >= 3).length > members.length * 0.3) return null;
+  if (inside.filter(({ cells }) => cells.some((c) => DUR_CELL.test(c.text))).length >= 3) return null;
+  const crossing = inside.filter(({ r }) => r.items.some((it) => it.x < x - 8 && it.x + it.w > x + 8)).length;
+  if (crossing > inside.length * 0.15) return null;
+  return { x, top, bottom };
+}
+
 /** Une page : les cellules (rectangles qui contiennent du texte) donnent les rangées du tableau ; le reste est lu ligne par ligne. */
 function pageLines(p: PdfPage): { y: number; text: string }[] {
   const items = p.items.filter((i) => i.str.trim());
   const boxes = (p.boxes ?? []).filter((b) => b.x1 - b.x0 > 4 && b.y1 - b.y0 > 4);
   const used = new Set<PdfItem>();
-  const cells: { b: PdfBox; text: string }[] = [];
+  const cells: { b: PdfBox; text: string; lines: string[] }[] = [];
   // les plus petites cellules d'abord : un cadre de page qui englobe tout ne doit pas absorber le texte
   for (const b of [...boxes].sort((a, c) => (a.x1 - a.x0) * (a.y1 - a.y0) - (c.x1 - c.x0) * (c.y1 - c.y0))) {
     if (p.width && b.x1 - b.x0 > p.width * 0.9) continue;
     const mine = items.filter((it) => !used.has(it) && inBox(b, it));
     if (!mine.length) continue;
     mine.forEach((it) => used.add(it));
-    cells.push({ b, text: rows(mine).map(lineText).join(" ").replace(/\t/g, " ").replace(/\s+/g, " ").trim() });
+    cells.push({ b, text: rows(mine).map(lineText).join(" ").replace(/\t/g, " ").replace(/\s+/g, " ").trim(), lines: rows(mine).map(lineText) });
   }
-  const out: { y: number; text: string }[] = [];
+  const free = items.filter((it) => !used.has(it));
+  const g = pageGutter(p, free);
+  // zones lues dans l'ordre : au-dessus de la gouttière, colonne de gauche, colonne de droite, en dessous (sans gouttière : une seule zone)
+  const zoneOf = (x: number, y: number) => (!g ? 0 : y < g.top - 14 ? 0 : y > g.bottom + 14 ? 3 : x < g.x - 4 ? 1 : 2);
+  const out: { z: number; y: number; text: string }[] = [];
   // rangées : cellules dont le haut est au même niveau (à 3 points près), lues de gauche à droite
   const sorted = cells.sort((a, c) => a.b.y0 - c.b.y0 || a.b.x0 - c.b.x0);
-  const bands: { y: number; cells: typeof cells }[] = [];
+  const bands: { z: number; y: number; cells: typeof cells }[] = [];
   for (const c of sorted) {
-    const band = bands.find((r) => Math.abs(r.y - c.b.y0) <= 3);
-    if (band) band.cells.push(c); else bands.push({ y: c.b.y0, cells: [c] });
+    const z = zoneOf(c.b.x0, c.b.y0 + 8);
+    const band = bands.find((r) => r.z === z && Math.abs(r.y - c.b.y0) <= 3);
+    if (band) band.cells.push(c); else bands.push({ z, y: c.b.y0, cells: [c] });
   }
-  for (const band of bands) out.push({ y: band.y, text: band.cells.sort((a, c) => a.b.x0 - c.b.x0).map((c) => c.text).join("\t") });
-  const free = rows(items.filter((it) => !used.has(it))).map((r) => ({ y: r.y, h: r.h, cells: lineCells(r) }));
-  for (const l of mergeWrappedRows(free)) out.push({ y: l.y - l.h, text: l.cells.map((c) => c.text).join("\t").replace(/^ +| +$/g, "") });
-  return out.sort((a, b) => a.y - b.y);
+  for (const band of bands) {
+    // un encadré seul sur sa rangée, de plusieurs lignes, n'est pas une cellule de tableau : ses lignes sont gardées
+    if (band.cells.length === 1 && band.cells[0]!.lines.length >= 3) { band.cells[0]!.lines.forEach((t, k) => out.push({ z: band.z, y: band.y + k * 0.01, text: t })); continue; }
+    out.push({ z: band.z, y: band.y, text: band.cells.sort((a, c) => a.b.x0 - c.b.x0).map((c) => c.text).join("\t") });
+  }
+  for (const z of [0, 1, 2, 3]) {
+    const mine = free.filter((it) => zoneOf(it.x, it.y) === z);
+    const lines = rows(mine).map((r) => ({ y: r.y, h: r.h, cells: lineCells(r) }));
+    for (const l of mergeWrappedRows(lines)) out.push({ z, y: l.y - l.h, text: l.cells.map((c) => c.text).join("\t").replace(/^ +| +$/g, "") });
+  }
+  return out.sort((a, b) => a.z - b.z || a.y - b.y).map(({ y, text }) => ({ y, text }));
 }
 
 /** Texte d'un document PDF en lignes ; en-têtes et pieds de page répétés (même texte, chiffres mis à part, dans les marges d'au moins 3 pages) retirés. */

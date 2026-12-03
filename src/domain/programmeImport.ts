@@ -37,14 +37,15 @@ export interface ProgrammeDraft {
 /* ---------- Normalisation ---------- */
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[’']/g, "'");
 const clean = (s: string) => s.replace(/[  ]+/g, " ").trim();
-const BULLET = /^\s*(?:[-•*–·▪►➢✓✔o□]|\d{1,2}[.)]|[a-z][.)])\s+/i;
+const BULLET = /^\s*(?:[-•*–·▪►➢➤✓✔o□●○◦■▶›»>]|\d{1,2}[.)]|[a-z][.)])\s+/i;
 const stripBullet = (s: string) => s.replace(BULLET, "").trim();
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---------- Durées ---------- */
 /** Durée en minutes lue dans un texte (« 1 h 30 », « 1h30 », « 2 heures », « 3,5 h », « 45 min », « 45' ») ; null si aucune. Les jours ne sont jamais convertis. */
 export function parseDuration(s: string): number | null {
-  const t = fold(s);
+  // horaires (« 8h30-12h30 », « de 9h à 17h », « 8H30/12H30 ») : ce ne sont pas des durées
+  const t = fold(s).replace(/\b\d{1,2}\s*h\s*\d{0,2}\s*(?:-|–|\/|a)\s*\d{1,2}\s*h\s*\d{0,2}/g, " ").replace(/\bde\s+\d{1,2}\s*h\s*\d{0,2}\b/g, " ");
   let m = t.match(/(\d{1,3})\s*h(?:eures?)?\s*(\d{2})\b/);
   if (m) return Number(m[1]) * 60 + Number(m[2]);
   m = t.match(/(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:h\b|heures?\b|hrs?\b)/);
@@ -86,26 +87,27 @@ type Key = "title" | "audience" | "prereq" | "duration" | "objectives" | "plan" 
 /** Intitulés de rubrique reconnus (texte replié : minuscules, sans accents). L'ordre compte : le plus précis d'abord. */
 const HEADINGS: [RegExp, Key][] = [
   [/^(?:intitule|titre)(?: de la formation| du programme)?$/, "title"],
-  [/^(?:public(?: vise| concerne| cible| beneficiaire)?s?|publics?|pour qui|destinataires?|participants)$/, "audience"],
+  [/^(?:public(?: vise| concerne| cible| beneficiaire)?s?|publics?|pour qui|destinataires?|participants)$|^publics? (?:vises?|concernes?|cibles?)\b/, "audience"],
   [/^pre-?requis(?: et modalites d'acces)?$|^prerequis$|^niveau requis$/, "prereq"],
   [/^duree(?: de la formation| totale)?$/, "duration"],
-  [/^objectifs?(?: pedagogiques?| de la formation| operationnels?| professionnels?| vises)?$|^competences visees$|^a l'issue de la formation/, "objectives"],
+  [/^objectifs?(?: pedagogiques?| de la formation| operationnels?| professionnels?| vises)*$|^competences visees$|^a l'issue de la formation/, "objectives"],
   [/^(?:programme|contenus?|deroule|deroulement|plan|progression|sequencage|deroule pedagogique)(?: (?:detaille|pedagogique|de la formation|de formation|developpe))?$|^syllabus$/, "plan"],
-  [/^(?:modalites|methodes|moyens) d'evaluation$|^modalites d'evaluation(?: des acquis)?$|^evaluation(?: des acquis)?$|^suivi et evaluation$|^modalites de suivi et d'evaluation$/, "evaluationText"],
-  [/^(?:methodes|moyens|outils) (?:pedagogiques|mobilises|et outils pedagogiques)$|^methodes et moyens pedagogiques$|^moyens pedagogiques et techniques$|^methodes mobilisees$/, "methodsText"],
+  [/^(?:modalites|methodes|moyens) d'evaluation$|^modalites d'evaluation(?: des acquis)?$|^evaluation(?: des acquis)?$|^suivi et evaluation$|^modalites de suivi et d'evaluation$|^evaluations? (?:de la formation|des acquis|des apprentissages|ecrite|orale|finale)\b|^modalites d'evaluation\b/, "evaluationText"],
+  [/^evaluation pre-?formative$|^positionnement$/, "ignore"],
+  [/^(?:methodes|moyens|outils) (?:pedagogiques|mobilises|et outils pedagogiques)$|^methodes et moyens pedagogiques$|^moyens pedagogiques et techniques$|^methodes mobilisees$|^(?:outils|methodes|moyens)(?: (?:et|&) (?:outils|methodes|moyens))? (?:pedagogiques|mobilises)$/, "methodsText"],
   [/^modalites(?: pedagogiques| de formation| d'organisation| de deroulement)?$|^format$|^lieu$|^modalite$/, "modalitiesText"],
   [/^(?:sanction|validation|certification|attestation)(?: de la formation| visee| delivree)?$/, "sanction"],
-  [/^(?:tarifs?|prix|cout(?: de la formation)?|cout pedagogique)$/, "price"],
-  [/^delais? d'acces$|^modalites et delais d'acces$|^modalites d'acces$/, "accessDelay"],
+  [/^(?:tarifs?|prix|cout(?: de la formation)?|cout pedagogique)$|^tarifs? (?:\d|20\d\d|formations?|de la formation|inter|intra)/, "price"],
+  [/^delais? d'acces$|^modalites et delais d'acces$|^modalites d'acces$|^modalites d'inscription$|^inscriptions?(?: et delais?\b.*)?$/, "accessDelay"],
   [/^(?:effectifs?|nombre de participants|taille du groupe|nombre de stagiaires)$/, "groupSize"],
   [/^horaires?$/, "schedule"],
-  [/^(?:formateurs?|intervenants?|animateurs?|formateur referent)$/, "trainers"],
+  [/^(?:formateurs?|formatrices?|formateurs? et formatrices?|intervenants?|intervenant\(e\)s?|animateurs?|formateur referent)$|^qualification des (?:formateurs|intervenants)$|^profil des? (?:formateurs?|intervenants?)$/, "trainers"],
   [/^(?:financements?|prise en charge|modalites de financement)$/, "financing"],
   [/^(?:resultats|indicateurs(?: de resultats)?|taux de satisfaction|chiffres cles)$/, "results"],
   [/^referent pedagogique$/, "refPedagogical"],
   [/^referent administratif$/, "refAdministrative"],
-  [/^accessibilite(?: aux personnes (?:en situation de )?handicap(?:ees)?)?$|^(?:personnes en situation de )?handicap$|^accessibilite handicap$/, "handicap"],
-  [/^contacts?$|^renseignements$|^inscriptions?$/, "contact"],
+  [/^accessibilite\b|^(?:personnes en situation de )?handicap$|^referente? handicap$|^referent\(e\) handicap$/, "handicap"],
+  [/^contacts?$|^renseignements$|^besoin d'informations?\b|^pour (?:tout renseignement|nous contacter)\b/, "contact"],
   [/^(?:date de )?mis(?:e)? a jour(?: le)?$|^derniere mise a jour$|^version(?: du)?$/, "updatedOn"],
 ];
 function headingOf(raw: string): { key: Key; value: string } | null {
@@ -115,6 +117,8 @@ function headingOf(raw: string): { key: Key; value: string } | null {
   if (up) return { key: "updatedOn", value: up[1]! };
   // « Rubrique : valeur » ou « Rubrique » seule (éventuellement suivie de « : »)
   const m = line.match(/^([^:]{2,60}?)\s*:\s*(.*)$/);
+  // sans deux-points, une fin de phrase (« formateurs. ») ou une suite de ligne en minuscule n'est pas une rubrique
+  if (!m && (/[.;,]$/.test(line) || /^[a-zà-ÿœ]/.test(line))) return null;
   const cand = [m ? m[1]! : line.replace(/\s*:$/, "")];
   for (const label of cand) {
     const f = fold(stripBullet(label)).replace(/[.]$/, "").trim();
@@ -122,10 +126,18 @@ function headingOf(raw: string): { key: Key; value: string } | null {
   }
   return null;
 }
+/** Rubrique non reconnue (« LES PLUS DE CETTE FORMATION », « Documents : ») : elle ferme la rubrique précédente sans rien remplir. */
+function genericHeading(raw: string): "caps" | "colon" | null {
+  const t = clean(raw);
+  if (!t || raw.includes("\t") || BULLET.test(raw) || t.length > 70) return null;
+  const letters = t.replace(/[^A-Za-zÀ-ÖØ-öø-ÿŒœ]/g, "");
+  if (letters.length >= 4 && letters === letters.toUpperCase() && !/\d{3}/.test(t)) return "caps";
+  return /^[A-ZÀ-ÖØ-Þ][^:.;]{2,60}:$/.test(t) ? "colon" : null;
+}
 
 /* ---------- Plan ---------- */
 const SEQ_START = /^(?:jour|journee|demi-journee|module|sequence|partie|seance|session|etape|chapitre|bloc|unite|theme|matin(?:ee)?|apres-midi|j\d|m\d|s\d)\b/;
-const NUMBERED_TOP = /^(?:\d{1,2}|[IVX]{1,4})\s*(?:[.)\-–]|\s)\s*\S/;
+const NUMBERED_TOP = /^(?:\d{1,2}|[IVX]{1,4})(?:\s*[.)\-–]\s*\S|\s+[A-ZÀ-Ý])/;
 const isSeqLine = (raw: string) => !BULLET.test(raw) && (SEQ_START.test(fold(raw.trim())) || NUMBERED_TOP.test(raw.trim()) && !/^\d{1,2}[.,]\d/.test(raw.trim()));
 
 function parseObjectives(lines: string[], firstValue: string): DraftObjective[] {
@@ -188,13 +200,16 @@ function parsePlan(lines: string[]): DraftSequence[] {
   const seqs: DraftSequence[] = [];
   const st: { cur: DraftSequence | null } = { cur: null };
   let cols: Cols | null = null;
+  const auto = new Set<DraftSequence>();
   const seq = (title: string, announcedMin: number | null) => { const n: DraftSequence = { title, announcedMin, activities: [] }; st.cur = n; seqs.push(n); return n; };
   const act = (text: string, durationMin: number | null, formatText?: string) => {
     const title = capital(stripDuration(stripBullet(text)).replace(/[;.]+$/, ""));
     if (!title) return;
     const g = guessFormat(formatText || title);
-    (st.cur ?? seq("Séquence 1", null)).activities.push({ title, durationMin, format: g?.format ?? null, ...(g ? { formatWord: g.word } : {}) });
+    (st.cur ?? (() => { const n = seq("Séquence 1", null); auto.add(n); return n; })()).activities.push({ title, durationMin, format: g?.format ?? null, ...(g ? { formatWord: g.word } : {}) });
   };
+  // plan en liste à puces : une ligne sans puce (qui ne prolonge pas la précédente) est l'intitulé d'une partie
+  const bulleted = lines.filter((l) => BULLET.test(l)).length >= 3;
   for (const raw of lines) {
     const line = raw.replace(/\s+$/, "");
     if (!clean(line)) continue;
@@ -217,18 +232,24 @@ function parsePlan(lines: string[]): DraftSequence[] {
       continue;
     }
     const text = clean(line);
-    if (isSeqLine(text)) {
+    // une ligne d'horaires seuls (« 8h30-12h30 13h30-16h30 ») ne décrit pas d'activité
+    if (/^[\d\s.hH:/–\-àa]+$/.test(text) && /\d\s*h/i.test(text)) continue;
+    if (isSeqLine(text) || !BULLET.test(line) && genericHeading(line) && !/:$/.test(text) || bulleted && !BULLET.test(line) && /^[A-ZÀ-Ý0-9]/.test(text) && parseDuration(text) === null && text.length < 160) {
       const announced = parseDuration(text);
       seq(capital(stripDuration(text.replace(/[:]\s*$/, ""))), announced);
       continue;
     }
     if (!BULLET.test(line) && /:$/.test(text) && text.length < 90) { seq(capital(text.replace(/:$/, "").trim()), null); continue; }
     const prev = st.cur?.activities[st.cur.activities.length - 1];
+    // suite de l'intitulé d'une séquence (« MODULE 1 : apprendre … » / « et la confiance dans le groupe »)
+    if (st.cur && !prev && !BULLET.test(line) && /^[a-zàâçéèêëîïôûùüÿœ]/.test(text)) { st.cur.title = `${st.cur.title} ${text}`; continue; }
     // retour à la ligne d'un intitulé d'activité
     if (prev && !BULLET.test(line) && /^[a-zàâçéèêëîïôûùüÿœ(]/.test(text) && parseDuration(text) === null) { prev.title = `${prev.title} ${text}`; continue; }
     act(text, parseDuration(text));
   }
-  return seqs.filter((s) => s.activities.length > 0 || s.announcedMin !== null);
+  // une phrase d'introduction avant la première séquence nommée (« 3 modules de 7 heures… ») n'est pas une séquence
+  const named = seqs.filter((s) => !auto.has(s));
+  return seqs.filter((s) => (s.activities.length > 0 || s.announcedMin !== null) && !(auto.has(s) && named.length > 0 && s.activities.length <= 2));
 }
 
 /* ---------- Extraction ---------- */
@@ -241,9 +262,10 @@ function parseUpdated(s: string): string | undefined {
 }
 
 export function extractProgramme(text: string): ProgrammeDraft {
-  const lines = text.replace(/\r/g, "").split("\n");
+  // puces de toute sorte (« ● », « › », « > », suivies d'une tabulation ou d'espaces) ramenées à « - »
+  const lines = text.replace(/\r/g, "").split("\n").map((l) => l.replace(/^\s*[•●○◦▪■□►▶➢➤✓✔›»>·]\s*\t?\s*/, "- "));
   const draft: ProgrammeDraft = { title: "", announcedMin: null, objectives: [], sequences: [], offer: {}, org: {} };
-  type Block = { key: Key; value: string; lines: string[] };
+  type Block = { key: Key; value: string; lines: string[]; label?: string };
   const blocks: Block[] = [];
   const head: string[] = [];
   let cur: Block | null = null;
@@ -254,30 +276,54 @@ export function extractProgramme(text: string): ProgrammeDraft {
     if (raw.includes("\t") && headerCols(raw.split("\t").map(clean)) && cur?.key !== "plan") { cur = { key: "plan", value: "", lines: [raw] }; blocks.push(cur); continue; }
     const h = clean(raw) ? headingOf(raw) : null;
     // une ligne de plan (« Module 1 : … ») n'est jamais une rubrique, même si son intitulé ressemble à un mot reconnu
-    if (h && !(cur?.key === "plan" && isSeqLine(clean(raw)) && h.key !== "plan")) { cur = { key: h.key, value: h.value, lines: [] }; blocks.push(cur); continue; }
+    // dans le plan, une ligne de séquence ou une ligne à puce n'est jamais une rubrique (« - Évaluation finale : QCM (1 h) »)
+    if (h && !(cur?.key === "plan" && (isSeqLine(clean(raw)) || BULLET.test(raw)) && h.key !== "plan")) {
+      // deux rubriques de même nature à la suite (« Évaluation de la formation », « Évaluation écrite ») : une seule
+      if (cur && cur.key === h.key && h.key !== "plan") { cur.lines.push(h.value ? clean(raw) : clean(raw).replace(/\s*:$/, "")); continue; }
+      cur = { key: h.key, value: h.value, lines: [], label: fold(clean(raw)) }; blocks.push(cur); continue;
+    }
+    // une rubrique inconnue ferme la précédente (sauf dans le plan, où une ligne en capitales est un intitulé de partie)
+    // « Utilisation des supports suivants : » dans un texte de rubrique est un sous-titre : seules les rubriques courtes (objectifs, public…) se ferment ainsi
+    const g = !h && cur && cur.key !== "plan" ? genericHeading(raw) : null;
+    // intitulé sur deux lignes (« MODALITÉS D'ÉVALUATION » / « DES ACQUIS DE FORMATION ») : la seconde ligne complète la rubrique
+    if (g === "caps" && cur && !cur.value && cur.lines.length === 0 && cur.key !== "ignore") continue;
+    if (g === "caps" || g === "colon" && cur && ["objectives", "audience", "title", "prereq", "duration", "ignore"].includes(cur.key)) { cur = { key: "ignore", value: "", lines: [] }; blocks.push(cur); continue; }
     if (cur) cur.lines.push(raw); else head.push(raw);
   }
   // titre : rubrique « Intitulé » ou première ligne parlante avant toute rubrique
   const tb = blocks.find((b) => b.key === "title");
-  draft.title = clean(tb?.value || tb?.lines.find((l) => clean(l)) || head.map(clean).find((l) => l.length >= 6 && l.length <= 140 && !GENERIC_TITLE.test(fold(l)) && !l.includes("\t")) || "");
-  const textOf = (b: Block) => clean([b.value, ...b.lines.map((l) => l.replace(/\t/g, " : "))].filter((x) => clean(x)).join("\n").replace(/\n+/g, "\n")).replace(/ ?\n ?/g, "\n");
+  draft.title = clean(tb?.value || tb?.lines.find((l) => clean(l)) || head.map(clean).find((l) => l.length >= 6 && l.length <= 140 && !GENERIC_TITLE.test(fold(l)) && !l.includes("\t") && /\S\s+\S/.test(l)) || "");
+  // texte d'une rubrique : les retours à la ligne du document (ligne suivante en minuscule) sont recollés
+  const textOf = (b: Block) => clean([b.value, ...b.lines.map((l) => l.replace(/\t/g, " : "))].filter((x) => clean(x)).join("\n").replace(/\n+/g, "\n")).replace(/ ?\n ?/g, "\n").replace(/([^.:;!?])\n(?=[a-zà-ÿœ(])/g, "$1 ");
   for (const b of blocks) {
     const t = textOf(b);
     switch (b.key) {
       case "title": case "ignore": break;
-      case "audience": if (t && !draft.audience) draft.audience = t; break;
+      case "audience": if (t && !draft.audience) draft.audience = t.split("\n").map(stripBullet).join(" "); break;
       case "prereq":
-        if (/^(?:aucun|pas de|sans)\b/.test(fold(t))) draft.noPrerequisites = true; else if (t) draft.offer.prerequisites ??= t;
+        if (/^(?:aucun|pas de|sans)\b/.test(fold(stripBullet(t)))) draft.noPrerequisites = true; else if (t) draft.offer.prerequisites ??= t;
         break;
       case "duration":
         if (t) { draft.offer.durationText ??= t; draft.announcedMin ??= parseDuration(t); }
         break;
       case "objectives": draft.objectives.push(...parseObjectives(b.lines, b.value)); break;
-      case "plan": draft.sequences.push(...parsePlan(b.value ? [b.value, ...b.lines] : b.lines)); break;
+      case "plan": {
+        // un programme résumé suivi d'un « Programme détaillé » : seul le détaillé est repris
+        const detailed = blocks.filter((x) => x.key === "plan" && /detaille|developpe/.test(x.label ?? ""));
+        if (detailed.length && !detailed.includes(b)) break;
+        draft.sequences.push(...parsePlan(b.value ? [b.value, ...b.lines] : b.lines));
+        break;
+      }
       case "updatedOn": { const u = parseUpdated(t); if (u) draft.updatedOn = u; break; }
       case "handicap": case "contact": if (t) draft.org[b.key] ??= t; break;
       default: if (t) draft.offer[b.key] ??= t;
     }
+  }
+  // public écrit en phrase en tête du document (« Ce module s'adresse à toute personne chargée de… »)
+  if (!draft.audience) {
+    const pool = [...head, ...blocks.filter((b) => b.key === "ignore" || b.key === "title").flatMap((b) => b.lines)].map(clean);
+    const k = pool.findIndex((l) => /s'adresse a|destinee? a|concerne (?:les|toute)/.test(fold(l)));
+    if (k >= 0) { let t = pool[k]!; for (let j = k + 1; j < pool.length && /^[a-zà-ÿœ]/.test(pool[j]!) && t.length < 400; j++) t += ` ${pool[j]}`; draft.audience = t; }
   }
   // un document sans rubrique « Programme » mais avec des séquences reconnaissables (syllabus en tableau) : le plan est cherché partout hors rubriques connues
   if (draft.sequences.length === 0) {

@@ -65,3 +65,46 @@ Module 2 : Repérer les signaux (3 h 30)
 - les signaux faibles
 - les acteurs de la prévention
 Tarif : nous consulter`;
+
+/** Plaquette « à la manière » des programmes réels essayés le 03/12 : rubriques en capitales terminées par « : », puces « ● » suivies
+ * d'une tabulation, rubriques inconnues, intitulé sur deux lignes, horaires, programme résumé puis détaillé (texte inventé). */
+export const PLAQUETTE_CAPITALES = `GESTION DES CONFLITS
+Cette formation s'adresse aux managers et aux responsables d'équipe
+qui souhaitent prévenir et traiter les tensions.
+OBJECTIF OPÉRATIONNELS :
+À l'issue de cette formation le ou la stagiaire sera capable de :
+●\tRepérer les signes d'un conflit naissant
+●\tConduire un entretien de médiation entre deux
+collaborateurs
+LES PLUS DE CETTE FORMATION :
+Une approche concrète et ludique.
+FORMATRICES :
+Anne Exemple : formatrice en communication.
+OUTILS ET MÉTHODES MOBILISÉS :
+Les journées sont animées en présentiel. Nous limitons le nombre de participants pour favoriser les échanges avec les
+formateurs.
+Utilisation des supports suivants :
+●\tVidéoprojecteur
+●\tJeux de rôle
+PROGRAMME
+› Comprendre le conflit
+› Agir en médiateur
+MODALITÉS D'ÉVALUATION
+DES ACQUIS DE FORMATION
+› Mises en situation observées
+PRÉ-REQUIS
+› Pas de pré-requis
+PROGRAMME DÉTAILLÉ
+2 modules de 7 heures pour un groupe de 10 personnes maximum
+8h30-12h30 13h30-16h30
+Comprendre le conflit, ses causes
+et ses étapes
+› Identifier les sources de tension
+› Distinguer faits, opinions et sentiments
+Agir en médiateur
+› Préparer l'entretien de médiation
+› Évaluation finale : jeu de rôle filmé
+QUALIFICATION DES FORMATEURS
+› Consultantes certifiées en médiation.
+Accessibilité situation de handicap : contactez notre référente.
+Tarif : 1 500 €`;
