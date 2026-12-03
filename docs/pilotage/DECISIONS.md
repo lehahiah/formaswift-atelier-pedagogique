@@ -32,3 +32,4 @@ Décisions G0 (D001 à D010) : voir `DECISIONS.md` sur le Drive, inchangées. Mi
 | DEC-G2-025 | Versions adaptées à un groupe dans le même projet ; écarts calculés et justifiés | **Décidé avec la direction (02/12)** | Oui | |
 | DEC-G2-026 | Créer un projet à partir d'un programme ou d'un syllabus existant ; relecture avant création, rien d'inventé | **Décidé avec la direction (02/12)** | Oui | |
 | DEC-G2-027 | Modalités d'évaluation proposées selon le niveau visé (correspondance FormaSwift d'après Bloom), conseil non bloquant, mention du programme proposée | **Décidé avec la direction (03/12)** | Oui | |
+| DEC-G2-028 | Copier le document ou une partie : HTML propre et texte simple, mentions entre crochets, copyright sur le document entier seulement | **Décidé avec la direction (03/12)** | Oui | |

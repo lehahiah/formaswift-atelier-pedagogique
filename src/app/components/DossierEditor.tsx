@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { CopyAllButton, CopyToast, useDocumentCopy } from "./DocumentCopy";
 import { createPortal } from "react-dom";
-import { DOSSIER_LABEL, type AdaptationInfo, type Audience, type Organization, type ProjectData } from "../../domain";
+import { DOSSIER_LABEL, documentBlocks, type AdaptationInfo, type Audience, type Organization, type ProjectData } from "../../domain";
 import { ProgrammeDocument } from "./ProgrammeDocument";
 import { exportProgrammeWord } from "../lib/word";
 import { printEstablishedBy } from "../lib/print";
@@ -21,6 +22,8 @@ export function DossierEditor({ data, org, adaptation }: { data: ProjectData; or
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => setMounted(true), []);
+  const blocks = useMemo(() => documentBlocks(data, org, audience, undefined, adaptation), [data, org, audience, adaptation]);
+  const copy = useDocumentCopy(blocks);
   const empty = data.entities.nodes.length === 0 && data.entities.activities.length === 0 && data.entities.objectives.length === 0;
 
   async function word() {
@@ -50,9 +53,11 @@ export function DossierEditor({ data, org, adaptation }: { data: ProjectData; or
       <div className="row">
         <button type="button" disabled={busy || empty} onClick={() => void word()}>Exporter le dossier (Word)</button>
         <button type="button" className="secondary" disabled={empty} onClick={print}>Imprimer le dossier (PDF)</button>
+        <CopyAllButton disabled={empty} onClick={() => void copy.copyAll()} />
       </div>
       <p className="meta" role="status" aria-live="polite">{note || (empty ? "Le projet est encore vide : ajoutez une carte, des objectifs ou un déroulé." : "")}</p>
-      <div className="prog-view dossier-view"><div className="dpaper"><ProgrammeDocument data={data} org={org} kind={audience} adaptation={adaptation} /></div></div>
+      <div className="prog-view dossier-view"><div className="dpaper"><ProgrammeDocument data={data} org={org} kind={audience} adaptation={adaptation} onCopyPart={empty ? undefined : copy.copyPart} /></div></div>
+      <CopyToast msg={copy.msg} />
       {mounted && createPortal(<div id="print-dossier"><ProgrammeDocument data={data} org={org} kind={audience} adaptation={adaptation} /></div>, document.body)}
     </div>
   );

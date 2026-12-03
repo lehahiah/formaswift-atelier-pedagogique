@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { CopyPartButton } from "./DocumentCopy";
 import { documentBlocks, type AdaptationInfo, type AnyDocKind, type Block, type DocKind, type Inline, type Organization, type ProjectData } from "../../domain";
 
 export type { DocKind };
@@ -7,7 +8,7 @@ export type { DocKind };
  * Le document tel qu'il est produit : programme de formation (information du public) ou syllabus (document pédagogique).
  * Il affiche le modèle `programmeBlocks`, le même que celui de l'export Word. Chaque mention absente est un encadré « À compléter » cliquable.
  */
-export function ProgrammeDocument({ data, org, kind, onGap, adaptation }: { data: ProjectData; org: Organization; kind: AnyDocKind; onGap?: (field: string) => void; adaptation?: AdaptationInfo | undefined }) {
+export function ProgrammeDocument({ data, org, kind, onGap, adaptation, onCopyPart }: { data: ProjectData; org: Organization; kind: AnyDocKind; onGap?: (field: string) => void; adaptation?: AdaptationInfo | undefined; onCopyPart?: ((title: string) => void) | undefined }) {
   const blocks = documentBlocks(data, org, kind, undefined, adaptation);
   const inline = (xs: Inline[]) => xs.map((x, i) => {
     if (x.t === "text") return <Fragment key={i}>{x.bold ? <strong>{x.text}</strong> : x.text}</Fragment>;
@@ -22,7 +23,7 @@ export function ProgrammeDocument({ data, org, kind, onGap, adaptation }: { data
         switch (b.t) {
           case "kicker": return <span key={i} className="meta">{b.text}</span>;
           case "title": return <Fragment key={i}><h2>{title}</h2><div className="rb" aria-hidden="true" /></Fragment>;
-          case "h": return <h3 key={i}>{b.text}</h3>;
+          case "h": return onCopyPart ? <div key={i} className="hcopy"><h3>{b.text}</h3><CopyPartButton title={b.text} onCopy={onCopyPart} /></div> : <h3 key={i}>{b.text}</h3>;
           case "p": return <p key={i} className={b.muted ? "meta" : undefined} style={b.muted && b.inline[0]?.t === "text" && b.inline[0].text.startsWith("Mis à jour") ? { marginTop: 12 } : undefined}>{inline(b.inline)}</p>;
           case "ul": return <ul key={i}>{b.items.map((it, j) => <li key={j} style={it.depth ? { marginLeft: it.depth * 14 } : undefined}>{inline(it.inline)}</li>)}</ul>;
           case "table": return (

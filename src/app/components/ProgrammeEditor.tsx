@@ -2,8 +2,9 @@
 import { evaluationSummary } from "../../domain/assessmentMethods";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { allMentionsPresent, countOk, programmeMentions, syllabusMentions, CERT_FIELDS, type AdaptationInfo, type Mention, type Offer, type Organization, type ProjectData } from "../../domain";
+import { allMentionsPresent, countOk, documentBlocks, programmeMentions, syllabusMentions, CERT_FIELDS, type AdaptationInfo, type Mention, type Offer, type Organization, type ProjectData } from "../../domain";
 import { ProgrammeDocument, type DocKind } from "./ProgrammeDocument";
+import { CopyAllButton, CopyToast, useDocumentCopy } from "./DocumentCopy";
 import { exportProgrammeWord } from "../lib/word";
 import { printEstablishedBy } from "../lib/print";
 
@@ -50,6 +51,8 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate, adaptat
   const [busy, setBusy] = useState(false);
   useEffect(() => setMounted(true), []);
   const o = data.project.offer ?? {};
+  const blocks = useMemo(() => documentBlocks(data, org, kind, undefined, adaptation), [data, org, kind, adaptation]);
+  const copy = useDocumentCopy(blocks);
   const mentions = useMemo<Mention[]>(() => (kind === "programme" ? programmeMentions(data, org) : syllabusMentions(data, org)), [data, org, kind]);
   const ok = countOk(mentions);
   const established = !!org.name?.trim() && !!org.author?.trim();
@@ -138,6 +141,11 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate, adaptat
               <button type="button" className="secondary" disabled={!ready} onClick={() => print(false)}>Imprimer pour diffusion (PDF)</button>
             </div>
             <p className="meta" role="status" aria-live="polite">{note || "Word : fichier à ouvrir et retoucher. PDF : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF »."}</p>
+            <div className="copybox">
+              <b>Reprendre dans un autre logiciel</b>
+              <p className="meta">Copiez le document entier, ou une seule partie avec le bouton à côté de son titre, puis collez-le dans Word, Google Docs, votre site ou votre logiciel de gestion (Ctrl+V).</p>
+              <CopyAllButton onClick={() => void copy.copyAll()} />
+            </div>
           </section>
           <section className="card" aria-labelledby="h-liste">
             <h3 id="h-liste">Liste des mentions et leur source</h3>
@@ -180,7 +188,8 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate, adaptat
             </details>
           ))}
         </div>
-        <div className="prog-view"><div className="paper"><ProgrammeDocument data={data} org={org} kind={kind} adaptation={adaptation} onGap={focusField} /></div></div>
+        <div className="prog-view"><div className="paper"><ProgrammeDocument data={data} org={org} kind={kind} adaptation={adaptation} onGap={focusField} onCopyPart={copy.copyPart} /></div></div>
+      <CopyToast msg={copy.msg} />
       </div>
       {mounted && createPortal(<div id="print-root">{!ready && <p className="print-draft">BROUILLON : des mentions restent à renseigner.</p>}<ProgrammeDocument data={data} org={org} kind={kind} adaptation={adaptation} /></div>, document.body)}
     </div>

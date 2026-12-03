@@ -1,5 +1,9 @@
 # Journal
 
+## G2-36 copier le document ou une partie : 03/12/2026 (branche `g2/copier-documents`)
+- « Copier le document » dans l'espace Export et « Copier cette partie » à côté de chaque intertitre, pour le programme, le syllabus et les deux dossiers.
+- Collage propre dans Word ou Google Docs (vrais titres, listes, tableaux) et en texte simple ailleurs ; mentions absentes entre crochets ; copyright sur le document entier seulement. Décision DEC-G2-028, rapport `reports/G2-36_RAPPORT.md`.
+
 ## G2-35 noyau allégé, test instable corrigé : 03/12/2026 (branche `g2/noyau-allege`)
 - Textes d'aide de la taxonomie de Bloom sortis du noyau (`bloomGuide.ts`) : noyau à 36,5 Ko gzip au lieu de 39,4 ; garde de poids renforcée.
 - Accueil : après un import ou une duplication, la liste des projets est à jour avant le message (cause d'un test instable). Rapport `reports/G2-35_RAPPORT.md`.

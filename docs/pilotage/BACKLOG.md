@@ -58,7 +58,8 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-32 | P1 | Importer un programme ou un syllabus existant (Word, PDF) pour créer la référence (objectifs, plan avec durées, modalités) sans ressaisie. **Fait et fusionné (03/12, PR 9)** | G2-31, G2-27 | idée de la direction du 02/12 |
 | G2-33 | P1 | Import d'un programme : réglages sur deux programmes réels (deux colonnes, rubriques, puces, horaires). **Fait et fusionné (03/12, PR 10)** | G2-32 | essai de la direction du 03/12 |
 | G2-34 | P2 | Suggérer des modalités d'évaluation selon le niveau visé de l'objectif (Bloom). **Fait et fusionné (03/12, PR 11)**, DEC-G2-027 | G2-25 | idée de la direction du 03/12 |
-| G2-35 | P0 | Noyau de données allégé (textes d'aide de Bloom chargés à part, 36,5 Ko gzip au lieu de 39,4) ; test instable de l'import corrigé à la racine. **Fait (03/12, branche `g2/noyau-allege`, non fusionnée)** | G2-34 | garde de poids verte avec marge |
+| G2-35 | P0 | Noyau de données allégé (textes d'aide de Bloom chargés à part, 36,5 Ko gzip au lieu de 39,4) ; test instable de l'import corrigé à la racine. **Fait et fusionné (03/12, PR 12)** | G2-34 | garde de poids verte avec marge |
+| G2-36 | P1 | Copier le document ou une partie vers Word, Google Docs ou un champ simple (quatre documents, mentions entre crochets). **Fait (03/12, branche `g2/copier-documents`, non fusionnée)**, DEC-G2-028 | G2-35 | point « ensuite » de l'audit |
 | G2-28 | P0 | Éditeur du déroulé : séquences, activités (durée, format, lieu, objectifs), évaluations et critères. **Accepté techniquement (01/12)**, voir `reports/G2-28_RAPPORT.md`. Reste : ressources éditables, critère propre à un objectif, séances, intervenants, parcours alternatifs | G2-22 | demande de la direction du 01/12 |
 
 ## Reste du backlog G0 (inchangé)
