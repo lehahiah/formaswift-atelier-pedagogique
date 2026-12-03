@@ -37,7 +37,7 @@ const create = async (p: Page, title: string) => {
   await goSpace(p, "fiche");
 };
 const projectId = (p: Page) => new URL(p.url()).searchParams.get("id")!;
-const upload = (p: Page, text: string, name = "projet.json") => p.setInputFiles('input[type="file"]', { name, mimeType: "application/json", buffer: Buffer.from(text) });
+const upload = (p: Page, text: string, name = "projet.json") => p.getByLabel("Ouvrir une sauvegarde (fichier téléchargé depuis l'atelier)").setInputFiles({ name, mimeType: "application/json", buffer: Buffer.from(text) });
 async function download(p: Page, click: () => Promise<void>): Promise<string> {
   const [dl] = await Promise.all([p.waitForEvent("download"), click()]);
   const path = await dl.path();
@@ -235,7 +235,7 @@ describe("G2-03 export, import et refus (T08)", () => {
 
   it("T08 : un fichier trop volumineux est refusé avant lecture", async () => {
     const { page } = await fresh();
-    await page.setInputFiles('input[type="file"]', { name: "enorme.json", mimeType: "application/json", buffer: Buffer.alloc(6 * 1024 * 1024, 32) });
+    await page.getByLabel("Ouvrir une sauvegarde (fichier téléchargé depuis l'atelier)").setInputFiles({ name: "enorme.json", mimeType: "application/json", buffer: Buffer.alloc(6 * 1024 * 1024, 32) });
     await page.waitForSelector("[role=alert]");
     expect(await page.textContent("[role=alert]")).toContain("dépasse 5 Mo");
   });

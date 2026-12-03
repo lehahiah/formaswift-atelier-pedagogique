@@ -1,5 +1,10 @@
 # Journal
 
+## G2-32 créer un projet à partir d'un programme existant : 03/12/2026 (branche `g2/import-programme`)
+- Accueil : « Partir de zéro » ou « J'ai déjà un programme ou un syllabus » (PDF, Word, texte collé).
+- Relecture sur une page avant création : objectifs, plan avec formats et durées, mentions ; rien d'inventé, écart à la durée annoncée montré.
+- Projet créé comme version de référence ; encart « Votre projet est prêt » qui propose d'adapter pour un groupe. Décision DEC-G2-026, rapport `reports/G2-32_RAPPORT.md`.
+
 ## G2-31 versions adaptées à un groupe : 02/12/2026 (branche `g2/versions-groupe`)
 - « + Adapter pour un groupe » crée une version à partir de la référence (analyse des besoins en texte libre) ; la référence reste intacte.
 - Panneau « Adaptation au groupe » : durée comparée, niveau visé par objectif, écarts calculés (ordre, durées, activités, formats, lieux, évaluations, niveau) avec leur justification.

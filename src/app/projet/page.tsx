@@ -50,6 +50,8 @@ function Project() {
   const [space, setSpace] = useState<Space>("vue");
   const [guided, setGuided] = useState(true);
   const [welcome, setWelcome] = useState(false);
+  const [imported, setImported] = useState<string | null>(null);
+  const [adaptNow, setAdaptNow] = useState(0);
   const [pcOpen, setPcOpen] = useState(false);
   const [org, setOrg] = useState<Organization>({});
   const [chosenVersion, setChosenVersion] = useState<string | null>(null);
@@ -129,6 +131,7 @@ function Project() {
       setState({ savedAt: r.savedAt, recovered: r.recoveredFromPrevious });
       setReminder(reminderFor(id));
       try { setChosenVersion(window.sessionStorage.getItem(`fs-version-${id}`)); } catch { /* sans effet */ }
+      try { const src = window.sessionStorage.getItem(`fs-imported-${id}`); if (src !== null) { setImported(src); window.sessionStorage.removeItem(`fs-imported-${id}`); } } catch { /* sans effet */ }
       try { if (window.sessionStorage.getItem("fs-welcome") === id) { setWelcome(true); setPcOpen(true); window.sessionStorage.removeItem("fs-welcome"); } } catch { /* sans effet */ }
       document.title = `${r.data.project.title} | Atelier FormaSwift`;
     })();
@@ -239,7 +242,7 @@ function Project() {
   const sum = summarizeProject(proj);
   const cov = computeCoverage(proj);
   const multi = live.entities.variants.length > 1;
-  const versionBar = <VersionBar data={live} active={active} onSelect={selectVersion} onChange={(next) => changeMap(next)} />;
+  const versionBar = <VersionBar data={live} active={active} onSelect={selectVersion} onChange={(next) => changeMap(next)} startSignal={adaptNow} />;
   const pc = (n: number, d: number) => (d === 0 ? 0 : Math.round((100 * n) / d));
   const nObj = live.entities.objectives.length;
   const linked = live.entities.objectives.filter((o) => o.nodeIds.length > 0).length;
@@ -293,6 +296,20 @@ function Project() {
         {state.recovered && <p className="notice" role="alert">La dernière sauvegarde de ce projet était altérée : la version précédente a été restaurée. Le fichier altéré est conservé dans le navigateur.</p>}
         {problem && <p className="notice" role="alert">{problem}</p>}
         {reminder && <p className="notice">{reminder}</p>}
+        {imported !== null && (
+          <section className="card ready" aria-labelledby="h-ready">
+            <div className="row between">
+              <h2 id="h-ready">Votre projet est prêt</h2>
+              <button type="button" className="linkbtn" onClick={() => setImported(null)}>Fermer</button>
+            </div>
+            <p className="meta">Le programme {imported ? `« ${imported} » ` : ""}est devenu votre version de référence : {live.entities.objectives.length} objectif{live.entities.objectives.length > 1 ? "s" : ""}, {live.entities.sequences.length} séquence{live.entities.sequences.length > 1 ? "s" : ""}, {live.entities.activities.length} activité{live.entities.activities.length > 1 ? "s" : ""}. Et maintenant ?</p>
+            <div className="nexts">
+              <button type="button" className="nx main" onClick={() => { setImported(null); go("activites"); setAdaptNow((n) => n + 1); }}><b>Adapter pour un groupe</b><span>Un groupe a des besoins particuliers : l'atelier copie le déroulé et vous guide.</span></button>
+              <button type="button" className="nx" onClick={() => { setImported(null); go("controles"); }}><b>Compléter ce qui manque</b><span>Durées, formats, évaluations : les contrôles disent quoi reprendre.</span></button>
+              <button type="button" className="nx" onClick={() => { setImported(null); go("export"); }}><b>Produire les documents</b><span>Programme, déroulé, dossier, aux couleurs de votre structure.</span></button>
+            </div>
+          </section>
+        )}
 
         {space === "vue" && (
           <>

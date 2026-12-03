@@ -1,7 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "./components/ConfirmDialog";
-import { createProject, duplicateProject, fixtureToAtelier, importJson, exportJson, type Issue, type ProjectData } from "../domain";
+import { ProgrammeImport } from "./components/ProgrammeImport";
+import { loadOrganization, saveOrganization } from "../storage/organization";
+import { createProject, duplicateProject, fixtureToAtelier, importJson, exportJson, type Issue, type Organization, type ProjectData } from "../domain";
 import { deleteProject, listProjects, loadProject, requestPersistence, restoreRecord, saveProject, type StoredRecord } from "../storage/store";
 import { downloadText, formatDate, MAX_IMPORT_BYTES, noteExport, noteSaveSafe, safeFilename } from "./lib/home";
 import { burst, EXAMPLES } from "./lib/fx";
@@ -22,6 +24,8 @@ export default function Home() {
   const [undo, setUndo] = useState<{ rec: StoredRecord; title: string } | null>(null);
   const [pending, setPending] = useState<{ data: ProjectData; migrated?: string } | null>(null);
   const [exSel, setExSel] = useState(-1);
+  const [org, setOrg] = useState<Organization | null>(null);
+  const [reviewing, setReviewing] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => {
@@ -41,6 +45,7 @@ export default function Home() {
     }
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { setOrg(loadOrganization()); }, []);
 
   const open = (id: string) => { window.location.href = `/projet/?id=${encodeURIComponent(id)}`; };
 
@@ -56,6 +61,12 @@ export default function Home() {
     if (!title.trim()) { setMsg({ kind: "notice", text: "Donnez un titre à votre projet." }); return; }
     const d = createProject({ title, need, audience });
     try { sessionStorage.setItem("fs-welcome", d.project.id); } catch { /* sans effet */ } // l'encart d'accueil du parcours s'affiche une fois
+    await persistAndOpen(d);
+  }
+
+  async function onImported(d: ProjectData, orgPatch: Partial<Organization>, source: string) {
+    if (org && Object.keys(orgPatch).length) saveOrganization({ ...org, ...orgPatch });
+    try { sessionStorage.setItem(`fs-imported-${d.project.id}`, source); } catch { /* sans effet */ } // l'encart « Votre projet est prêt » s'affiche une fois
     await persistAndOpen(d);
   }
 
@@ -156,7 +167,9 @@ export default function Home() {
 
       <section className="card composer" aria-labelledby="h-nouveau">
         <h2 id="h-nouveau">Nouveau projet</h2>
-        <form onSubmit={(e) => void onCreate(e)} className="card" style={{ border: 0, padding: 0 }}>
+        <div className={reviewing ? "" : "choices"}>
+        {!reviewing && <form onSubmit={(e) => void onCreate(e)} className="card choice" style={{ border: 0, padding: 0 }}>
+          <h3>Partir de zéro</h3>
           <div className="ex">
             <span className="lbl" id="l-ex">Partir d'un exemple : un clic remplit les champs, vous les modifiez ensuite</span>
             <div className="exrow" role="group" aria-labelledby="l-ex">
@@ -178,7 +191,9 @@ export default function Home() {
             </label>
           </div>
           <div><button type="submit">Créer le projet</button></div>
-        </form>
+        </form>}
+        {org && <ProgrammeImport org={org} onReview={setReviewing} onCreate={(d, patch, source) => void onImported(d, patch, source)} />}
+        </div>
       </section>
 
       <section className="card" aria-labelledby="h-ouvrir">

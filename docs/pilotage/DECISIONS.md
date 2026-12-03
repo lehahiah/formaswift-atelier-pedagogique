@@ -30,3 +30,4 @@ Décisions G0 (D001 à D010) : voir `DECISIONS.md` sur le Drive, inchangées. Mi
 | DEC-G2-010 | Une seule définition du schéma (zod/mini) ; domaine dans `src/domain` | Décision technique | Oui | |
 | DEC-G2-011 | Éditeur de carte sans glisser-déposer ; historique en mémoire | Décision technique | Oui | |
 | DEC-G2-025 | Versions adaptées à un groupe dans le même projet ; écarts calculés et justifiés | **Décidé avec la direction (02/12)** | Oui | |
+| DEC-G2-026 | Créer un projet à partir d'un programme ou d'un syllabus existant ; relecture avant création, rien d'inventé | **Décidé avec la direction (02/12)** | Oui | |

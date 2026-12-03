@@ -1,6 +1,6 @@
 {
   "noeuds": 150,
-  "quarantePressionsFlecheMs": 453,
-  "replierRacineMs": 6,
+  "quarantePressionsFlecheMs": 320,
+  "replierRacineMs": 5,
   "noeudsDansLaBranche": 85
 }

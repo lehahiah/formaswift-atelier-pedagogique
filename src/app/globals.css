@@ -523,3 +523,74 @@ ul.plain { margin: 0; padding-left: 18px; } ul.plain li { margin: 4px 0; }
 .adapt .whys { display: flex; flex-wrap: wrap; gap: 6px; }
 .adapt .why { min-height: 34px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font-weight: 600; font-size: .85rem; }
 .adapt .amanage .row { margin-top: 8px; align-items: flex-end; }
+
+/* G2-32 import d'un programme ou d'un syllabus : deux façons de commencer, relecture sur une page, encart « Votre projet est prêt » */
+.choices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+@media (max-width: 760px) { .choices { grid-template-columns: minmax(0, 1fr); } }
+.choice h3 { margin: 0; font-size: 1.1rem; }
+.choices > .choice { border: 1px solid var(--line) !important; border-radius: 8px; padding: 16px !important; background: var(--surface); }
+.pimp { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pimp > p.meta { margin: 0; }
+.linkbtn { background: none; border: 0; color: var(--accent); font-weight: 700; padding: 4px 2px; min-height: 36px; text-decoration: underline; text-underline-offset: 3px; }
+.drop { border: 2px dashed var(--accent); border-radius: 8px; padding: 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; background: var(--bg); }
+.drop.over { background: var(--sel); }
+.drop .meta { font-size: .85rem; }
+.drop .fmts { display: flex; gap: 6px; }
+.drop .fmts span { font-size: .72rem; font-weight: 800; letter-spacing: .06em; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 2px 8px; color: var(--muted); }
+.row.center { justify-content: center; }
+.pimp-paste { display: flex; flex-direction: column; gap: 8px; }
+.pimp-paste textarea { min-height: 160px; }
+.pimp-review { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pimp-review h2:focus { outline: none; }
+.pimp-review .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pimp-review .pill { font-size: .85rem; font-weight: 700; background: var(--sel); color: var(--fg); padding: 4px 12px; border-radius: 99px; }
+.pimp-review .pill.warn, .badge.warn { background: var(--rose-soft); color: var(--warn-fg); }
+.pimp-review .psec { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pimp-review .psec h3 { margin: 0; font-size: 1.05rem; }
+.pimp-review dl.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: .95rem; }
+.pimp-review dl.kv .kvr { display: contents; }
+.pimp-review dl.kv dt { font-weight: 700; color: var(--muted); }
+.pimp-review dl.kv dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .pimp-review dl.kv { grid-template-columns: minmax(0, 1fr); } .pimp-review dl.kv dd { margin-bottom: 6px; } }
+.pimp-review .missing { color: var(--warn-fg); font-style: italic; }
+.pobjs { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.pobjs li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: start; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.pobjs li.off, .pplan tr.off { opacity: .55; }
+.pobjs input[type="checkbox"], .pplan input[type="checkbox"], .pchk input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.pobjs .po-t { font-weight: 600; }
+.pobjs .po-m { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .9rem; color: var(--muted); }
+.tablebox { overflow-x: auto; max-width: 100%; }
+.pplan { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.pplan th { text-align: left; font-size: .8rem; color: var(--muted); font-weight: 700; padding: 6px 8px; border-bottom: 2px solid var(--line); }
+.pplan td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.pplan tr.pseq td { background: var(--bg); font-weight: 700; }
+.pplan .pseq-l { display: inline-flex; gap: 8px; align-items: center; }
+.pplan tr.pseq .linkbtn { margin-left: 8px; font-size: .88rem; }
+.pplan select, .pplan input[type="number"] { font: inherit; font-weight: 400; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); padding: 4px 8px; max-width: 100%; }
+.pplan input[type="number"] { width: 6.5rem; }
+.pplan input.isempty { border-color: var(--rose); }
+@media (max-width: 640px) {
+  .pplan thead { position: absolute; left: -9999px; }
+  .pplan tr:not(.pseq) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .pplan tr:not(.pseq) td { border: 0; padding: 0 4px; }
+  .pplan tr:not(.pseq) td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .pplan tr.pseq td { display: block; }
+}
+.ptot { margin: 0; }
+.pnote { margin: 0; background: var(--rose-soft); color: var(--fg); border-radius: 8px; padding: 10px 12px; font-size: .95rem; }
+.pchk { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; }
+.pbar { position: sticky; bottom: 0; z-index: 2; background: var(--surface); border-top: 1px solid var(--line); padding: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.card.ready { border-left: 6px solid var(--accent); }
+.card.ready h2 { margin: 0; }
+.card.ready p.meta { margin: 0; }
+.nexts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.nexts .nx { flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: var(--surface); color: var(--fg); border: 1px solid var(--line); padding: 12px 14px; height: 100%; }
+.nexts .nx span { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.nexts .nx.main { border: 2px solid var(--accent); }
+.nexts .nx.main b { color: var(--accent); }
+@media (max-width: 560px) {
+  .pbar { padding-top: 8px; }
+  .pbar > .meta { position: absolute; left: -9999px; }
+  .pbar > .row { width: 100%; flex-wrap: nowrap; gap: 8px; }
+  .pbar > .row button { flex: 1 1 0; justify-content: center; padding: 8px 10px; font-size: .95rem; }
+}
