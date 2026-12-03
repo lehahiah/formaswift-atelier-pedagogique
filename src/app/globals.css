@@ -594,3 +594,33 @@ ul.plain { margin: 0; padding-left: 18px; } ul.plain li { margin: 4px 0; }
   .pbar > .row { width: 100%; flex-wrap: nowrap; gap: 8px; }
   .pbar > .row button { flex: 1 1 0; justify-content: center; padding: 8px 10px; font-size: .95rem; }
 }
+
+/* G2-34 modalités d'évaluation : propositions selon le niveau, conseil, tableau de repères */
+.amth { border: 2px solid var(--accent); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+.amth p.meta { margin: 0; }
+.amth-h { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
+.amth-h b { font-size: 1.02rem; }
+.mchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mchip { min-height: 38px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font-weight: 600; font-size: .9rem; }
+.mchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 700; }
+.mchip[aria-pressed="true"]::before { content: "✓"; margin-right: .35em; }
+.mchip.strong { border-color: var(--accent); color: var(--accent); background: var(--surface); font-weight: 700; }
+@media (pointer: coarse) { .mchip { min-height: 44px; } }
+.mlow { font-size: .88rem; color: var(--muted); }
+.mother { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mother input { flex: 1 1 16rem; min-width: 0; }
+.madv { background: var(--rose-soft); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.madv .k { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--warn-fg); }
+.madv p { margin: 0; }
+dialog.mtable { border: 1px solid var(--line); border-radius: 8px; width: min(880px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 24px); background: var(--surface); color: var(--fg); padding: 20px; }
+dialog.mtable[open] { display: flex; flex-direction: column; gap: 12px; }
+dialog.mtable h2 { margin: 0; }
+dialog.mtable table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+dialog.mtable th, dialog.mtable td { text-align: left; vertical-align: top; padding: 8px 10px; border-top: 1px solid var(--line); }
+dialog.mtable thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-top: 0; }
+dialog.mtable .lvl { display: inline-block; white-space: nowrap; font-weight: 800; border-radius: 99px; padding: 2px 10px; }
+.lvl.lv1 { background: var(--bl1); color: var(--bl1t); } .lvl.lv2 { background: var(--bl2); color: var(--bl2t); } .lvl.lv3 { background: var(--bl3); color: var(--bl3t); }
+.lvl.lv4 { background: var(--bl4); color: var(--bl4t); } .lvl.lv5 { background: var(--bl5); color: var(--bl5t); } .lvl.lv6 { background: var(--bl6); color: var(--bl6t); }
+.mprop { border: 2px solid var(--accent); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.mprop p { margin: 0; }
+.mprop .ptext { background: var(--bg); border-radius: 8px; padding: 8px 10px; }

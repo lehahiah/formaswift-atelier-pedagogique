@@ -56,8 +56,8 @@ Aucune anomalie bloquante ouverte. Anomalies trouvées et corrigées pendant G1 
 | G2-30 | P0 | Corrections rapides de l'audit utilisateur (aide, parcours, vocabulaire, finitions). **Fait (02/12)**, voir `reports/G2-30_RAPPORT.md`. Suite de l'audit : copier vers Word et Google Docs, Export réorganisé, suppressions discrètes, exemple enrichi | audit 02/12 | artefact `71uWXbg975BFi56FkcCCT5` |
 | G2-31 | P1 | Versions adaptées à un groupe : référence intacte, version copiée, écarts calculés et justifiés, niveau visé par groupe, documents. **Fait (02/12)**, voir `reports/G2-31_RAPPORT.md` et DEC-G2-025 | G2-28, G2-25 | demande de la direction du 02/12 |
 | G2-32 | P1 | Importer un programme ou un syllabus existant (Word, PDF) pour créer la référence (objectifs, plan avec durées, modalités) sans ressaisie. **Fait (03/12, branche `g2/import-programme`, non fusionnée)** | G2-31, G2-27 | idée de la direction du 02/12 |
-| G2-33 | P1 | Import d'un programme : réglages sur deux programmes réels (deux colonnes, rubriques, puces, horaires). **Fait (03/12, branche `g2/import-programme-reels`, non fusionnée)** | G2-32 | essai de la direction du 03/12 |
-| G2-34 | P2 | Suggérer des modalités d'évaluation selon le niveau visé de l'objectif (Bloom). **À maquetter** | G2-25 | idée de la direction du 03/12 |
+| G2-33 | P1 | Import d'un programme : réglages sur deux programmes réels (deux colonnes, rubriques, puces, horaires). **Fait et fusionné (03/12, PR 10)** | G2-32 | essai de la direction du 03/12 |
+| G2-34 | P2 | Suggérer des modalités d'évaluation selon le niveau visé de l'objectif (Bloom). **Fait (03/12, branche `g2/modalites-evaluation`, non fusionnée)**, DEC-G2-027 | G2-25 | idée de la direction du 03/12 |
 | G2-28 | P0 | Éditeur du déroulé : séquences, activités (durée, format, lieu, objectifs), évaluations et critères. **Accepté techniquement (01/12)**, voir `reports/G2-28_RAPPORT.md`. Reste : ressources éditables, critère propre à un objectif, séances, intervenants, parcours alternatifs | G2-22 | demande de la direction du 01/12 |
 
 ## Reste du backlog G0 (inchangé)

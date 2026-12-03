@@ -72,7 +72,8 @@ export function programmeBlocks(data: ProjectData, org: Organization, kind: DocK
   const evalRows = data.entities.assessments.map((a) => ({
     acts: a.activityIds.map((id) => data.entities.activities.find((x) => x.id === id)?.title).filter(Boolean) as string[],
     crit: data.entities.criteria.filter((c) => c.assessmentId === a.id).map((c) => c.label),
-  })).filter((r) => r.crit.length > 0);
+    methods: a.methods ?? [],
+  })).filter((r) => r.crit.length > 0 || r.methods.length > 0);
   const c = o.certification ?? {};
   const certNeeded = o.recognition === "rncp" || o.recognition === "rs";
   const syl = kind === "syllabus";
@@ -129,7 +130,7 @@ export function programmeBlocks(data: ProjectData, org: Organization, kind: DocK
   if (data.entities.resources.length > 0) B.push({ t: "p", inline: [T(`Ressources : ${data.entities.resources.map((r) => r.title).join(", ")}.`)] });
 
   B.push({ t: "h", text: "Modalités d'évaluation" });
-  if (evalRows.length > 0) B.push({ t: "ul", items: evalRows.map((r) => ({ depth: 0, inline: [T(`${r.acts.length ? `${r.acts.join(", ")} : ` : ""}${r.crit.join(" ; ")}`)] })) });
+  if (evalRows.length > 0) B.push({ t: "ul", items: evalRows.map((r) => ({ depth: 0, inline: [T(`${r.acts.length ? `${r.acts.join(", ")} : ` : ""}${[r.methods.join(", "), r.crit.length ? `${r.methods.length ? "critères : " : ""}${r.crit.join(" ; ")}` : ""].filter(Boolean).join(" ; ")}`)] })) });
   else B.push({ t: "p", inline: txt(o.evaluationText, "offer.evaluationText", "modalités d'évaluation") });
   B.push({ t: "p", inline: [T("Sanction éventuelle : "), ...txt(o.sanction, "offer.sanction", "sanction éventuelle de la formation")] });
 

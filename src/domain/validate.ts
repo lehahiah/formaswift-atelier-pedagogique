@@ -1,3 +1,4 @@
+import { METHODS_BY_LEVEL, methodGap } from "./assessmentMethods.ts";
 import { ProjectDataSchema, type ProjectData } from "./schema.ts";
 import { err, warn, type Issue } from "./issues.ts";
 import { computeDuration, computePaths, variantActivities, variantAssessments, variantSequences } from "./compute.ts";
@@ -198,6 +199,8 @@ function checkDesign(d: ProjectData): Issue[] {
     for (const e of asms) {
       const crit = d.entities.criteria.filter((k) => k.assessmentId === e.id);
       if (crit.length === 0) issues.push(warn("C03_EVALUATION_SANS_CRITERE", `L'évaluation « ${e.id} » n'a aucun critère.${tag}`, `assessments.${e.id}`));
+      const adv = methodGap(d, e.id);
+      if (adv) issues.push(warn("EVALUATION_MODALITE_NIVEAU", `L'évaluation de l'objectif « ${adv.objectiveLabel} » (niveau ${adv.objectiveLevel}, ${METHODS_BY_LEVEL[adv.objectiveLevel - 1]!.name}) repose sur ${adv.methods.map((m) => `« ${m} »`).join(", ")}, plutôt adapté au niveau ${adv.methodsLevel} (${METHODS_BY_LEVEL[adv.methodsLevel - 1]!.name}). Proposition : ${adv.proposal}.${tag}`, `assessments.${e.id}`));
     }
     for (const a of acts) {
       if (a.durationMin === null) issues.push(warn("DUREE_INCONNUE", `Durée inconnue pour l'activité « ${a.title} » : total partiel.${tag}`, `activities.${a.id}`));

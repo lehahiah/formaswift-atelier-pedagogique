@@ -52,7 +52,7 @@ export interface Snapshot {
   paths: { activities: string[]; durationMin: number; complete: boolean }[];
   deroule: DerouleRow[];
   resources: { id: string; title: string; usedIn: string[] }[];
-  assessments: { id: string; where: string; objectives: string[]; criteria: string[] }[];
+  assessments: { id: string; where: string; objectives: string[]; criteria: string[]; methods: string[] }[];
 }
 
 export function formatMinutes(min: number | null): string {
@@ -144,6 +144,7 @@ export function buildSnapshot(
       where: e.activityIds.length ? e.activityIds.map((a) => act.get(a)?.title ?? a).join(", ") : "Évaluation autonome",
       objectives: assessmentObjectiveIds(d, e.id).map((o) => label.get(o) ?? o),
       criteria: critOf(e.id),
+      methods: e.methods ?? [],
     })),
   };
 }

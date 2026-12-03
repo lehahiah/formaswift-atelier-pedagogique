@@ -110,7 +110,7 @@ export function dossierBlocks(data: ProjectData, audience: Audience, generatedAt
 
   B.push({ t: "h", text: "Modalités d'évaluation" });
   if (s.assessments.length === 0) B.push({ t: "p", inline: [T("Aucune évaluation déclarée.")] });
-  else B.push({ t: "table", headers: ["Évaluation", "Intégrée à", "Objectifs évalués", "Critères observables"], rows: s.assessments.map((e, i) => [[T(`Évaluation ${i + 1}`)], [T(e.where)], cell(e.objectives), cell(e.criteria.length ? e.criteria : ["Aucun critère"])]) });
+  else B.push({ t: "table", headers: ["Évaluation", "Intégrée à", "Objectifs évalués", "Critères observables"], rows: s.assessments.map((e, i) => [[T(`Évaluation ${i + 1}`, true), ...(e.methods.length ? [{ t: "br" as const }, T(e.methods.join(", "))] : [])], [T(e.where)], cell(e.objectives), cell(e.criteria.length ? e.criteria : ["Aucun critère"])]) });
 
   B.push({ t: "p", muted: true, inline: [T("Les durées indiquées sont indicatives. Ce document ne constitue ni une convention, ni un contrat, ni une attestation de conformité.")] });
   B.push({ t: "foot", text: COPYRIGHT });

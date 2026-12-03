@@ -1,5 +1,10 @@
 # Journal
 
+## G2-34 modalités d'évaluation selon le niveau visé : 03/12/2026 (branche `g2/modalites-evaluation`)
+- Sous chaque évaluation : modalités proposées selon le niveau de Bloom des objectifs jugés, plusieurs choix en un clic, modalité libre.
+- Conseil non bloquant quand la modalité reste sous le niveau (Remplacer, Ajouter, Garder) ; écart rappelé dans les Contrôles.
+- Mention « Modalités d'évaluation » du programme proposée d'après les évaluations ; modalités dans le programme et le dossier concepteur. Décision DEC-G2-027, rapport `reports/G2-34_RAPPORT.md`.
+
 ## G2-33 import d'un programme réglé sur deux programmes réels : 03/12/2026 (branche `g2/import-programme-reels`)
 - PDF sur deux colonnes lus colonne par colonne ; rubriques en capitales, inconnues ou sur deux lignes ; puces « ● » et « › » ; horaires ignorés ; programme détaillé préféré au résumé.
 - Banc d'essai `scripts/banc-programme.mts` (documents de tiers jamais versionnés). Rapport `reports/G2-33_RAPPORT.md`.
