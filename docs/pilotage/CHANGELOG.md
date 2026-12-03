@@ -1,5 +1,9 @@
 # Journal
 
+## G2-33 import d'un programme réglé sur deux programmes réels : 03/12/2026 (branche `g2/import-programme-reels`)
+- PDF sur deux colonnes lus colonne par colonne ; rubriques en capitales, inconnues ou sur deux lignes ; puces « ● » et « › » ; horaires ignorés ; programme détaillé préféré au résumé.
+- Banc d'essai `scripts/banc-programme.mts` (documents de tiers jamais versionnés). Rapport `reports/G2-33_RAPPORT.md`.
+
 ## G2-32 créer un projet à partir d'un programme existant : 03/12/2026 (branche `g2/import-programme`)
 - Accueil : « Partir de zéro » ou « J'ai déjà un programme ou un syllabus » (PDF, Word, texte collé).
 - Relecture sur une page avant création : objectifs, plan avec formats et durées, mentions ; rien d'inventé, écart à la durée annoncée montré.

@@ -3,7 +3,7 @@ import { draftToProject, draftTotals, extractProgramme, guessFormat, parseDurati
 import { docxXmlText } from "../src/domain/docxtext.ts";
 import { pdfRowsText } from "../src/domain/pdfrows.ts";
 import { validateProject } from "../src/domain/validate.ts";
-import { PROGRAMME_MODULES, PROGRAMME_REDIGE, SYLLABUS_TABLEAU } from "./fixtures-programme/samples.ts";
+import { PLAQUETTE_CAPITALES, PROGRAMME_MODULES, PROGRAMME_REDIGE, SYLLABUS_TABLEAU } from "./fixtures-programme/samples.ts";
 
 let n = 0;
 const ids = (p: string) => `${p}${++n}`;
@@ -153,5 +153,46 @@ describe("G2-32 lecture d'un Word et d'un PDF en lignes", () => {
     // dans le corps de la page, des lignes qui ne diffèrent que par un chiffre ne sont pas des en-têtes
     const body = (k: number) => ({ width: 600, height: 800, items: [it(`Séquence ${k} : Pratiquer`, 40, 300)] });
     expect(pdfRowsText([body(1), body(2), body(3)])).toBe("Séquence 1 : Pratiquer\nSéquence 2 : Pratiquer\nSéquence 3 : Pratiquer");
+  });
+});
+
+describe("G2-32 plaquettes réelles : leçons des essais du 03/12 (documents inventés sur le même modèle)", () => {
+  const d = extractProgramme(PLAQUETTE_CAPITALES);
+  it("rubriques en capitales, puces « ● » et « › », rubriques inconnues qui ferment la précédente", () => {
+    expect(d.title).toBe("GESTION DES CONFLITS");
+    expect(d.audience).toBe("Cette formation s'adresse aux managers et aux responsables d'équipe qui souhaitent prévenir et traiter les tensions.");
+    expect(d.objectives.map((o) => o.label)).toEqual(["Repérer les signes d'un conflit naissant", "Conduire un entretien de médiation entre deux collaborateurs"]);
+    expect(d.offer.trainers).toBe("Anne Exemple : formatrice en communication.");
+    expect(d.noPrerequisites).toBe(true);
+  });
+  it("une fin de phrase (« formateurs. ») n'est pas une rubrique ; un sous-titre « … : » reste dans le texte de la rubrique", () => {
+    expect(d.offer.methodsText).toContain("échanges avec les formateurs.");
+    expect(d.offer.methodsText).toContain("Utilisation des supports suivants :\n- Vidéoprojecteur");
+  });
+  it("intitulé sur deux lignes, plan détaillé préféré au résumé, parties en lignes sans puce, horaires ignorés", () => {
+    expect(d.offer.evaluationText).toBe("- Mises en situation observées");
+    expect(d.sequences.map((x) => x.title)).toEqual(["Comprendre le conflit, ses causes et ses étapes", "Agir en médiateur"]);
+    expect(d.sequences.map((x) => x.activities.map((a) => a.title))).toEqual([["Identifier les sources de tension", "Distinguer faits, opinions et sentiments"], ["Préparer l'entretien de médiation", "Évaluation finale : jeu de rôle filmé"]]);
+    expect(draftTotals(d).found).toBe(0); // « 8h30-12h30 » et « 2 modules de 7 heures » ne sont pas des durées d'activité
+    expect(d.offer.price).toBe("1 500 €");
+    expect(d.org.handicap).toBe("contactez notre référente.");
+  });
+  it("horaires : jamais pris pour des durées", () => {
+    expect(parseDuration("8h30-12h30")).toBeNull();
+    expect(parseDuration("de 9h00 à 17h00")).toBeNull();
+    expect(parseDuration("8H30/12H30")).toBeNull();
+    expect(parseDuration("Atelier (1 h 30)")).toBe(90);
+  });
+  it("PDF sur deux colonnes : la colonne de gauche est lue en entier avant celle de droite ; un tableau n'est pas pris pour des colonnes", () => {
+    const it = (str: string, x: number, y: number, w = str.length * 4.5) => ({ str, x, y, w, h: 10 });
+    const items = [it("FORMATION D'EXEMPLE", 40, 60)];
+    for (let k = 0; k < 10; k++) { items.push(it(`Contenu du programme ${k + 1}`, 40, 100 + k * 14)); items.push(it(`Information pratique ${k + 1}`, 340, 100 + k * 14)); }
+    const out = pdfRowsText([{ width: 595, height: 842, items }]).split("\n");
+    expect(out[0]).toBe("FORMATION D'EXEMPLE");
+    expect(out.slice(1, 11)).toEqual(Array.from({ length: 10 }, (_, k) => `Contenu du programme ${k + 1}`));
+    expect(out.slice(11)).toEqual(Array.from({ length: 10 }, (_, k) => `Information pratique ${k + 1}`));
+    const table: ReturnType<typeof it>[] = [];
+    for (let k = 0; k < 10; k++) { table.push(it(`Activité ${k + 1}`, 40, 100 + k * 14)); table.push(it(`${k + 1} h`, 340, 100 + k * 14)); }
+    expect(pdfRowsText([{ width: 595, height: 842, items: table }]).split("\n")[0]).toBe("Activité 1\t1 h");
   });
 });
