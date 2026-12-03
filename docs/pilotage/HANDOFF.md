@@ -45,3 +45,5 @@ Faire trancher les points 1 à 3 (notamment l'écart au modèle V0.1, désormais
 Projet Vercel `formaswift-atelier-pedagogique` relié au dépôt privé. Chaque branche poussée donne un déploiement d'aperçu protégé par la connexion Vercel. La branche de production reste `main` (pas de mise en ligne publique). Les projets créés restent dans le navigateur de la personne qui les ouvre.
 
 **Mise à jour 03/12** : G2-30 et G2-31 fusionnés dans `main` (PR 8). G2-32 (import d'un programme ou d'un syllabus, DEC-G2-026) sur `g2/import-programme`, non fusionné ; rapport `reports/G2-32_RAPPORT.md`. Pistes suivantes : essai sur de vrais programmes d'organismes (non versionnés), points « ensuite » de l'audit (copier une partie, export réorganisé, boutons de suppression discrets, exemple enrichi, essai utilisateur).
+
+**Mise à jour 03/12 (suite)** : G2-32 et G2-33 fusionnés dans `main` (PR 9 et 10). G2-34 (modalités d'évaluation selon le niveau visé, DEC-G2-027) sur `g2/modalites-evaluation`, non fusionné ; rapport `reports/G2-34_RAPPORT.md`. Attention : le noyau de données est à 39,4 Ko gzip pour un plafond de 40 Ko. Pistes suivantes inchangées : points « ensuite » de l'audit.

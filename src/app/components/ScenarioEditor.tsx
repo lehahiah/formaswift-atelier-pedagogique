@@ -6,6 +6,7 @@ import {
   type ActivityPatch, type OpResult, type ProjectData,
 } from "../../domain";
 import { ACTIVITY_FORMATS } from "../../domain/constants";
+import { AssessmentMethods } from "./AssessmentMethods";
 
 const hm = (m: number) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
 const FORMAT_COLORS: Record<string, string> = { apport: "var(--bl2)", groupe: "var(--accent)", individuel: "#00B6A3", situation: "var(--rose)" };
@@ -142,6 +143,7 @@ export function ScenarioEditor({ data, onChange, onUndo, onRedo, canUndo, canRed
                     <button type="button" className="secondary sm" onClick={() => apply(deleteAssessment(data, e.id), "Évaluation supprimée. Vous pouvez annuler.")}>Supprimer l'évaluation</button>
                   </div>
                   {objChips(links, (oid, on) => apply(setAssessmentObjective(data, e.id, oid, on), on ? "Objectif jugé" : "Objectif retiré"), "Objectifs jugés")}
+                  <AssessmentMethods data={data} assessmentId={e.id} apply={apply} />
                   <div className="lbl">Critères de réussite</div>
                   {crit.map((c, i) => (
                     <div key={c.id} className="sc-crit">

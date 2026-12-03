@@ -53,7 +53,8 @@ const ActivitySchema = z.object({
   id: Id, sequenceId: Id, title: Str1, durationMin: Minutes, objectiveIds: Ids, resourceIds: Ids,
   format: opt(z.nullable(z.enum(ACTIVITY_FORMATS))), location: opt(z.nullable(z.enum(LOCATIONS))), synchronization: opt(z.nullable(z.enum(SYNCHRONIZATIONS))), situation: opt(z.nullable(z.enum(SITUATIONS))),
 });
-const AssessmentSchema = z.object({ id: Id, variantId: Id, activityIds: Ids, durationMin: opt(Minutes) });
+// G2-34 : modalités d'évaluation (« Mise en situation observée », « QCM »…) et choix de garder une modalité malgré le conseil de niveau
+const AssessmentSchema = z.object({ id: Id, variantId: Id, activityIds: Ids, durationMin: opt(Minutes), methods: opt(z.array(Str1)), methodsKept: opt(z.boolean()) });
 const ScaleSchema = z.object({ id: Id, levels: z.array(Str1).check(z.minLength(2)), decisionRule: opt(z.string()) });
 const CriterionSchema = z.object({ id: Id, assessmentId: Id, label: Str1, indicator: opt(z.string()), expectedLevel: opt(z.string()), scaleId: opt(z.nullable(Id)) });
 const AssessmentLinkSchema = z.object({ assessmentId: Id, objectiveId: Id, criterionIds: Ids });

@@ -1,4 +1,5 @@
 "use client";
+import { evaluationSummary } from "../../domain/assessmentMethods";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { allMentionsPresent, countOk, programmeMentions, syllabusMentions, CERT_FIELDS, type AdaptationInfo, type Mention, type Offer, type Organization, type ProjectData } from "../../domain";
@@ -91,7 +92,21 @@ export function ProgrammeEditor({ data, org, onOffer, onOrg, onNavigate, adaptat
   };
   const missing = (g: string) => FIELDS.filter((f) => f.group === g && f.kind !== "check").filter((f) => !value(f.ref).trim()).length;
 
-  const input = (f: Field) => f.kind === "check" ? (
+  // G2-34 : texte proposé d'après les évaluations du déroulé, tant qu'il n'est pas déjà dans le champ
+  const evalSummary = evaluationSummary(data);
+  const evalProposal = evalSummary && !value("offer.evaluationText").includes(evalSummary) ? (
+    <div key="eval-prop" className="mprop">
+      <b>Proposé d'après vos évaluations</b>
+      <p className="ptext">{evalSummary}</p>
+      <div className="row">
+        <button type="button" className="sm" onClick={() => change("offer.evaluationText", evalSummary)}>Utiliser ce texte</button>
+        {value("offer.evaluationText").trim() && <button type="button" className="secondary sm" onClick={() => change("offer.evaluationText", `${value("offer.evaluationText").trim()}\n${evalSummary}`)}>L'ajouter au texte existant</button>}
+      </div>
+      <span className="meta">Une fois repris, le texte est à vous : l'atelier ne le modifie plus.</span>
+    </div>
+  ) : null;
+  const input = (f: Field) => f.ref === "offer.evaluationText" && evalProposal ? [inputOf(f), evalProposal] : inputOf(f);
+  const inputOf = (f: Field) => f.kind === "check" ? (
     <label key={f.ref} className="f inline"><input id={idOf(f.ref)} type="checkbox" checked={o.noPrerequisites === true} onChange={(e) => change(f.ref, e.target.checked)} /> {f.label}</label>
   ) : (
     <label key={f.ref} className="f">{f.label}{f.hint && <span className="hint">{f.hint}</span>}
