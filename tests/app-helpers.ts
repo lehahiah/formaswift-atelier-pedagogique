@@ -24,7 +24,7 @@ export async function fresh(app: App, opts: { width?: number; height?: number; t
 }
 
 export const projectId = (p: Page) => new URL(p.url()).searchParams.get("id")!;
-export const upload = (p: Page, text: string, name = "projet.json") => p.setInputFiles('input[type="file"]', { name, mimeType: "application/json", buffer: Buffer.from(text) });
+export const upload = (p: Page, text: string, name = "projet.json") => p.getByLabel("Ouvrir une sauvegarde (fichier téléchargé depuis l'atelier)").setInputFiles({ name, mimeType: "application/json", buffer: Buffer.from(text) });
 export async function download(p: Page, click: () => Promise<void>): Promise<string> {
   const [dl] = await Promise.all([p.waitForEvent("download"), click()]);
   return readFileSync((await dl.path())!, "utf8");

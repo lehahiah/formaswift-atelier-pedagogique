@@ -19,8 +19,10 @@ const WHY_SUGGESTIONS = ["Niveau du groupe", "Temps disponible", "Besoin de prat
  * Choix de la version travaillée (G2-31) : la référence, ou une version adaptée à un groupe.
  * Créer une version demande un seul champ, déjà rempli : la suite est guidée dans le panneau d'adaptation.
  */
-export function VersionBar({ data, active, onSelect, onChange }: {
+export function VersionBar({ data, active, onSelect, onChange, startSignal = 0 }: {
   data: ProjectData; active: string; onSelect: (vid: string) => void; onChange: (next: ProjectData) => void;
+  /** chaque incrément ouvre « Adapter pour un groupe » (bouton de l'encart qui suit un import de programme) */
+  startSignal?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -35,6 +37,8 @@ export function VersionBar({ data, active, onSelect, onChange }: {
   }, [open]);
   const refId = referenceId(data);
   const start = () => { setName(`Groupe ${vs.length}`); setErr(""); setOpen(true); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (startSignal > 0) start(); }, [startSignal]);
   const create = () => {
     const r = createVersion(data, name.trim() || `Groupe ${vs.length}`, "");
     if (!r.ok) { setErr(r.reason); return; }
